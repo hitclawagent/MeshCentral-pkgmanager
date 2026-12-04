@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.2.21** — requires MeshCentral **1.3.1**
+Current version: **2.2.22** — requires MeshCentral **1.3.1**
 
+> **2.2.22**: PowerShell if-chain fix — the generated script joins lines with "; ", which turned the elseif chain after wusa into standalone statements ("Termine 'elseif' non riconosciuto") that fired AFTER wusa ran, masking the real exit code. Chain is now a single statement; invariant I6 added to the release script.
+>
 > **2.2.21**: deterministic version re-sync — opening the OS view re-requests the catalog (pkgList → handshake → one-shot auto-reload when the in-memory client code is older than the server), and «Installa aggiornamenti» refuses to run stale client logic with a clear reload hint instead of producing mysterious errors.
 >
 > **2.2.20**: Windows per-KB download fixed — Invoke-WebRequest (.NET HttpWebRequest) dies with "Connessione sottostante chiusa / operazione di invio" against the modern Node TLS stack; the download now uses native curl.exe first, BITS as fallback, and on failure reports the exact tool + exit code (curl(35)=TLS, curl(7)=connect, curl(28)=timeout...) in the progress section.

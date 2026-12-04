@@ -1,6 +1,12 @@
 /**
  * MeshCentral Package Manager plugin ("pkgmanager") — v2.0.3.
  *
+ *     v2.2.22 PS IF-CHAIN FIX: the generated PowerShell joins lines with
+ *     "; " — an elseif on its own statement is a CommandNotFound error
+ *     ("Termine 'elseif' non riconosciuto") that fires AFTER wusa already
+ *     ran, masking the real exit code. The if/elseif/else chain is now a
+ *     single statement.
+ *
  *     v2.2.21 VERSION GATE ON INSTALL: opening the OS view re-requests the
  *     catalog (pkgList -> handshake -> one-shot auto-reload), and
  *     pkgOsPlanInstall refuses to run when the in-memory client code is
@@ -525,8 +531,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.2.21'; };
-    obj.version = '2.2.21';
+    obj.pkgClientVersion = function () { return '2.2.22'; };
+    obj.version = '2.2.22';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2953,10 +2959,7 @@ module.exports.pkgmanager = function (parent) {
                 "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde');continue}",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
                 "  $c=$p.ExitCode",
-                "  if($c -eq 0){Write-Output ($f.n+': OK')}",
-                "  elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}",
-                "  elseif($c -eq 2359302){Write-Output ($f.n+': gia installato')}",
-                "  else{Write-Output ($f.n+': ERR wusa '+$c)}",
+                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': gia installato')}else{Write-Output ($f.n+': ERR wusa '+$c)}",
                 " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message)}",
                 "}",
                 "Write-Output '__pkgmInstallDone'"

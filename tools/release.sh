@@ -48,6 +48,12 @@ node --check pkgmanager.js
 echo "== I5: exports invariant (every obj.pkg* must be in exports) =="
 node tools/test-exports.js
 
+echo "== I6: PS statement chain invariant (no standalone elseif/else array element) =="
+if grep -nE '"\s*(elseif|else)[({]' pkgmanager.js; then
+  echo "VIOLAZIONE: elemento array PS con elseif/else staccato (la join '; ' rompe la catena if)"; exit 1
+fi
+echo "PS chain OK"
+
 echo "== build zips =="
 python3 - <<EOF
 import zipfile, shutil, os, json
