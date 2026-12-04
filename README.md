@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.2.22** — requires MeshCentral **1.3.1**
+Current version: **2.2.23** — requires MeshCentral **1.3.1**
 
+> **2.2.23**: wusa exit-code mapping — 2359302 (0x240006, WU_S_REBOOT_REQUIRED) is SUCCESS with reboot pending, not an error; the previous fleet-wide "ERR" was actually a completed install. Map now: 0 OK · 3010/2359302 OK-RIAVVIO NECESSARIO · 2359297 già installato · any positive WU success code · negative = real failure with hex code.
+>
 > **2.2.22**: PowerShell if-chain fix — the generated script joins lines with "; ", which turned the elseif chain after wusa into standalone statements ("Termine 'elseif' non riconosciuto") that fired AFTER wusa ran, masking the real exit code. Chain is now a single statement; invariant I6 added to the release script.
 >
 > **2.2.21**: deterministic version re-sync — opening the OS view re-requests the catalog (pkgList → handshake → one-shot auto-reload when the in-memory client code is older than the server), and «Installa aggiornamenti» refuses to run stale client logic with a clear reload hint instead of producing mysterious errors.
