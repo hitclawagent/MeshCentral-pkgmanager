@@ -564,8 +564,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.3.2'; };
-    obj.version = '2.3.2';
+    obj.pkgClientVersion = function () { return '2.4.0'; };
+    obj.version = '2.4.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3294,10 +3294,11 @@ module.exports.pkgmanager = function (parent) {
                 else if (tw != null) { tw.parentNode.insertBefore(bar, tw); }
                 else { bar.style.cssText += ';position:fixed;top:60px;left:40%;z-index:1000'; document.body.appendChild(bar); }
                 bar.innerHTML = '<span style="font-weight:bold">Piattaforma del downloader compilato:</span> <select id="pkgOsExportSel" style="padding:3px 5px">' +
+                    '<option value="wingui">WINDOWS - GUI PowerShell (.ps1) [consigliato]</option>' +
                     '<option value="linux-x64">Linux 64 bit (linux-x64)</option>' +
                     '<option value="linux-arm64">Linux ARM64 (linux-arm64)</option>' +
                     '<option value="linux-arm">Linux ARM (linux-arm)</option>' +
-                    '<option value="win-x64">Windows 64 bit (win-x64)</option>' +
+                    '<option value="win-x64">Binario Windows 64 bit [SOLO pacchetti Linux]</option>' +
                     '<option value="win-x86">Windows 32 bit (win-x86)</option>' +
                     '<option value="macos-x64">macOS Intel (macos-x64)</option>' +
                     '<option value="macos-arm64">macOS Apple Silicon (macos-arm64)</option>' +
@@ -3324,7 +3325,8 @@ module.exports.pkgmanager = function (parent) {
                 var m = run.machs[nid];
                 machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0) });
             }
-            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'exportdownloader', platform: xplat.trim(), machines: machines });
+            var xact = (xplat.trim() == 'wingui') ? 'winguiexport' : 'exportdownloader';
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: xact, platform: xplat.trim(), machines: machines });
             pluginHandler.pkgmanager.pkgMsg('Generazione del downloader ' + xplat.trim() + ' in corso (inventario incorporato)…');
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Esportazione fallita: ' + e); }
     };
@@ -3356,13 +3358,15 @@ module.exports.pkgmanager = function (parent) {
             }
             var script = String(m.script || '');
             if (script == '') { pluginHandler.pkgmanager.pkgMsg('Il server non ha prodotto il downloader.'); return; }
-            var blob2 = new Blob([script], { type: 'text/x-python' });
+            var isPs1 = (/\.ps1$/i.test(String(m.filename || '')));
+            var blob2 = new Blob([script], { type: (isPs1 ? 'text/plain' : 'text/x-python') });
             var a2 = document.createElement('a');
             a2.href = URL.createObjectURL(blob2);
             a2.download = String(m.filename || 'meshos-downloader.py');
             document.body.appendChild(a2); a2.click();
             setTimeout(function () { try { URL.revokeObjectURL(a2.href); a2.remove(); } catch (e4) { } }, 2000);
-            pluginHandler.pkgmanager.pkgMsg('Downloader Python esportato: ' + a2.download + ' (' + Math.round(script.length / 1024) + 'KB, inventario incorporato) — eseguilo con python3 su una macchina con internet, copia os-updates/ nello store (My Files) e «Importa manifest…».');
+            if (isPs1) { pluginHandler.pkgmanager.pkgMsg('Downloader WINDOWS (GUI) esportato: ' + a2.download + ' (' + Math.round(script.length / 1024) + 'KB, piano incorporato) — copialo su una macchina Windows con internet, click destro → Esegui con PowerShell (se bloccato: Proprietà → Sblocca), scegli la cartella e premi AVVIA; poi copia i file + manifest.json nello store e «Importa manifest…».'); }
+            else { pluginHandler.pkgmanager.pkgMsg('Downloader Python esportato: ' + a2.download + ' (' + Math.round(script.length / 1024) + 'KB, inventario incorporato) — eseguilo con python3 su una macchina con internet, copia os-updates/ nello store (My Files) e «Importa manifest…».'); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Esportazione fallita: ' + e); }
     };
 
@@ -4158,6 +4162,158 @@ module.exports.pkgmanager = function (parent) {
     // inventory EMBEDDED. Stdlib only. The generated source contains ZERO
     // backslash characters on purpose (splitlines() instead of split('\n')):
     // no escaping headaches in any direction, easy to audit.
+    // v2.4.0: genera meshos-downloader-win.ps1 — downloader Windows con GUI
+    // WinForms (PS 5.1+, solo ASCII per compatibilita'): piano INCORPORATO,
+    // avanzamento per-file e globale, scelta cartella, Avvia/Pausa/Annulla,
+    // resume dei .part via Range, sha384, manifest.json schema pkgmanager.
+    obj.buildWinGuiScript = function (items) {
+        var json = JSON.stringify(items);
+        if (json.indexOf("'@") >= 0) { throw new Error('piano non incorporabile (sequenza @\' nel JSON)'); }
+        var L = [];
+        L.push('# meshos-downloader-win.ps1 (pkgmanager v2.4.0) - downloader Windows per airgap');
+        L.push('#');
+        L.push('# USO (macchina Windows CON internet):');
+        L.push('#   1) click destro sul file -> "Esegui con PowerShell"  oppure da prompt:');
+        L.push('#      powershell -NoProfile -ExecutionPolicy Bypass -File .\meshos-downloader-win.ps1');
+        L.push('#      se Windows blocca il file: click destro -> Proprieta\' -> "Sblocca" -> OK');
+        L.push('#   2) scegli la cartella di destinazione e premi AVVIA');
+        L.push('#   3) a fine download copia TUTTI i file della cartella nello store del server');
+        L.push('#      (MeshCentral -> My Files -> plugins/pkgmanager/store/<nome-bundle>/)');
+        L.push('#      e nel plugin: Aggiornamenti OS -> "Importa manifest..." con manifest.json');
+        L.push('');
+        L.push("$ErrorActionPreference = 'Stop'");
+        L.push('[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12');
+        L.push("$PLAN_JSON = @'");
+        L.push(json);
+        L.push("'@");
+        L.push('');
+        L.push("Add-Type -AssemblyName System.Windows.Forms");
+        L.push("Add-Type -AssemblyName System.Drawing");
+        L.push("[System.Windows.Forms.Application]::EnableVisualStyles()");
+        L.push('');
+        L.push("$items = $PLAN_JSON | ConvertFrom-Json");
+        L.push("if ($items.Count -eq 0) { [System.Windows.Forms.MessageBox]::Show('Nessun aggiornamento Windows da scaricare (piano vuoto).'); exit }");
+        L.push("$script:Cancel = $false; $script:Paused = $false; $script:Running = $false");
+        L.push("$script:DoneEntries = @(); $script:SkippedEntries = @()");
+        L.push('');
+        L.push('# --- form ---');
+        L.push("$form = New-Object System.Windows.Forms.Form");
+        L.push("$form.Text = 'meshos-downloader - aggiornamenti Windows (pkgmanager)'");
+        L.push("$form.Size = New-Object System.Drawing.Size(760, 560)");
+        L.push("$form.StartPosition = 'CenterScreen'");
+        L.push("$form.FormBorderStyle = 'FixedDialog'");
+        L.push('');
+        L.push("$lblDest = New-Object System.Windows.Forms.Label; $lblDest.Text = 'Cartella destinazione:'; $lblDest.Location = New-Object System.Drawing.Point(12, 15); $lblDest.AutoSize = $true; $form.Controls.Add($lblDest)");
+        L.push("$txtDest = New-Object System.Windows.Forms.TextBox; $txtDest.Location = New-Object System.Drawing.Point(140, 12); $txtDest.Width = 480; $txtDest.Text = (Join-Path (Get-Location) 'os-updates'); $form.Controls.Add($txtDest)");
+        L.push("$btnBrowse = New-Object System.Windows.Forms.Button; $btnBrowse.Text = 'Sfoglia...'; $btnBrowse.Location = New-Object System.Drawing.Point(630, 10); $btnBrowse.Width = 100; $form.Controls.Add($btnBrowse)");
+        L.push("$btnBrowse.Add_Click({ $fb = New-Object System.Windows.Forms.FolderBrowserDialog; $fb.Description = 'Cartella dove scaricare gli aggiornamenti'; if ($fb.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $txtDest.Text = $fb.SelectedPath } })");
+        L.push('');
+        L.push("$lv = New-Object System.Windows.Forms.ListView; $lv.View = 'Details'; $lv.FullRowSelect = $true; $lv.GridLines = $true; $lv.Location = New-Object System.Drawing.Point(12, 45); $lv.Size = New-Object System.Drawing.Size(718, 240)");
+        L.push("[void]$lv.Columns.Add('File', 220); [void]$lv.Columns.Add('KB', 90); [void]$lv.Columns.Add('Dimensione', 90); [void]$lv.Columns.Add('Stato', 160)");
+        L.push("$rows = @{}");
+        L.push("foreach ($it in $items) { $r = New-Object System.Windows.Forms.ListViewItem($it.file); [void]$r.SubItems.Add($it.kb); [void]$r.SubItems.Add(('{0:n1} MB' -f ($it.size / 1MB))); [void]$r.SubItems.Add('In attesa'); $lv.Items.Add($r) | Out-Null; $rows[$it.file] = $r }");
+        L.push("$form.Controls.Add($lv)");
+        L.push('');
+        L.push("$pbAll = New-Object System.Windows.Forms.ProgressBar; $pbAll.Location = New-Object System.Drawing.Point(12, 296); $pbAll.Size = New-Object System.Drawing.Size(718, 18); $form.Controls.Add($pbAll)");
+        L.push("$pbFile = New-Object System.Windows.Forms.ProgressBar; $pbFile.Location = New-Object System.Drawing.Point(12, 322); $pbFile.Size = New-Object System.Drawing.Size(718, 18); $form.Controls.Add($pbFile)");
+        L.push("$lblStat = New-Object System.Windows.Forms.Label; $lblStat.Text = 'In attesa: premi AVVIA'; $lblStat.Location = New-Object System.Drawing.Point(12, 348); $lblStat.AutoSize = $true; $form.Controls.Add($lblStat)");
+        L.push('');
+        L.push("$btnStart = New-Object System.Windows.Forms.Button; $btnStart.Text = 'AVVIA'; $btnStart.Location = New-Object System.Drawing.Point(12, 372); $btnStart.Width = 110; $form.Controls.Add($btnStart)");
+        L.push("$btnPause = New-Object System.Windows.Forms.Button; $btnPause.Text = 'PAUSA'; $btnPause.Location = New-Object System.Drawing.Point(132, 372); $btnPause.Width = 110; $btnPause.Enabled = $false; $form.Controls.Add($btnPause)");
+        L.push("$btnCancel = New-Object System.Windows.Forms.Button; $btnCancel.Text = 'ANNULLA'; $btnCancel.Location = New-Object System.Drawing.Point(252, 372); $btnCancel.Width = 110; $btnCancel.Enabled = $false; $form.Controls.Add($btnCancel)");
+        L.push('');
+        L.push("$txtLog = New-Object System.Windows.Forms.TextBox; $txtLog.Multiline = $true; $txtLog.ReadOnly = $true; $txtLog.ScrollBars = 'Vertical'; $txtLog.Location = New-Object System.Drawing.Point(12, 410); $txtLog.Size = New-Object System.Drawing.Size(718, 100); $form.Controls.Add($txtLog)");
+        L.push("function Add-Log($m) { $txtLog.AppendText('[' + (Get-Date -Format HH:mm:ss) + '] ' + $m + [Environment]::NewLine) }");
+        L.push("function Set-State($file, $st) { $r = $rows[$file]; if ($r -ne $null) { $r.SubItems[3].Text = $st } }");
+        L.push('');
+        L.push("function Save-Manifest {");
+        L.push("  $m = @{ tool = 'pkgmanager-export'; version = '2.4'; generated = (Get-Date).ToUniversalTime().ToString('o'); files = $script:DoneEntries; skipped = $script:SkippedEntries }");
+        L.push("  $m | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $txtDest.Text 'manifest.json') -Encoding UTF8");
+        L.push("}");
+        L.push('');
+        L.push("function Pump { [System.Windows.Forms.Application]::DoEvents() }");
+        L.push("function Wait-Pause { while ($script:Paused -and (-not $script:Cancel)) { Start-Sleep -Milliseconds 200; Pump } }");
+        L.push('');
+        L.push("$btnPause.Add_Click({");
+        L.push("  if ($script:Running) { $script:Paused = (-not $script:Paused); if ($script:Paused) { $btnPause.Text = 'RIPRENDI'; $lblStat.Text = 'In pausa' } else { $btnPause.Text = 'PAUSA'; $lblStat.Text = 'Download in corso...' } }");
+        L.push("})");
+        L.push("$btnCancel.Add_Click({ $script:Cancel = $true; Add-Log 'Annullamento richiesto...' })");
+        L.push('');
+        L.push("function Get-File($it, $dest) {");
+        L.push("  $final = Join-Path $dest $it.file; $part = $final + '.part'");
+        L.push("  $attempt = 0");
+        L.push("  while ($true) {");
+        L.push("    if ($script:Cancel) { return 'canceled' }");
+        L.push("    Wait-Pause; if ($script:Cancel) { return 'canceled' }");
+        L.push("    $attempt++;");
+        L.push("    $client = New-Object System.Net.Http.HttpClient; $client.Timeout = [TimeSpan]::FromMinutes(30)");
+        L.push("    try {");
+        L.push("      $resumeFrom = 0; if (Test-Path -LiteralPath $part) { $resumeFrom = (Get-Item -LiteralPath $part).Length }");
+        L.push("      $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Get, $it.url)");
+        L.push("      if ($resumeFrom -gt 0) { $req.Headers.Range = New-Object System.Net.Http.Headers.RangeHeaderValue($resumeFrom, $null) }");
+        L.push("      $resp = $client.SendAsync($req).GetAwaiter().GetResult()");
+        L.push("      $append = ($resp.StatusCode -eq [System.Net.HttpStatusCode]::PartialContent)");
+        L.push("      if (-not $append -and $resp.StatusCode -ne [System.Net.HttpStatusCode]::OK) { throw ('HTTP ' + [int]$resp.StatusCode) }");
+        L.push("      $stream = $resp.Content.ReadAsStreamAsync().GetAwaiter().GetResult()");
+        L.push("      if ($append) { $fs = [System.IO.File]::Open($part, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write) } else { $fs = [System.IO.File]::Open($part, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write); $resumeFrom = 0 }");
+        L.push("      $buf = New-Object byte[] 65536; $recv = $resumeFrom; $lastUi = 0; $pausedHit = $false");
+        L.push("      while ($true) {");
+        L.push("        if ($script:Cancel) { $fs.Flush(); $fs.Close(); $stream.Close(); Remove-Item -LiteralPath $part -ErrorAction SilentlyContinue; return 'canceled' }");
+        L.push("        if ($script:Paused) { $fs.Flush(); $fs.Close(); $stream.Close(); $pausedHit = $true; break }");
+        L.push("        $n = $stream.Read($buf, 0, $buf.Length)");
+        L.push("        if ($n -le 0) { break }");
+        L.push("        $fs.Write($buf, 0, $n); $recv += $n");
+        L.push("        if (((Get-Date).Ticks - $lastUi) -gt 2000000) { $lastUi = (Get-Date).Ticks; $pbFile.Value = [int]([Math]::Min(100, 100 * $recv / [Math]::Max(1, $it.size))); $lblStat.Text = ('Scarico ' + $it.file + ' - ' + ('{0:n1}' -f ($recv / 1MB)) + ' / ' + ('{0:n1}' -f ($it.size / 1MB)) + ' MB'); Pump }");
+        L.push("      }");
+        L.push("      if (-not $pausedHit) { $fs.Flush(); $fs.Close(); $stream.Close() }");
+        L.push("      $client.Dispose()");
+        L.push("      if ($pausedHit) { Add-Log ($it.file + ' in pausa a ' + ('{0:n1}' -f ($recv / 1MB)) + ' MB'); continue }");
+        L.push("      if ($it.size -gt 0 -and $recv -lt $it.size) { throw ('download incompleto: ' + $recv + ' / ' + $it.size) }");
+        L.push("      Move-Item -LiteralPath $part -Destination $final -Force");
+        L.push("      $h = (Get-FileHash -LiteralPath $final -Algorithm SHA384).Hash.ToLower()");
+        L.push("      $script:DoneEntries += @{ os = 'windows'; package = $it.kb; file = $it.file; sha384 = $h; size = $it.size; targets = @($it.targets) }");
+        L.push("      return 'ok'");
+        L.push("    } catch {");
+        L.push("      Add-Log ('tentativo ' + $attempt + ' fallito: ' + $_.Exception.Message)");
+        L.push("      if ($attempt -ge 3) { return ('errore: ' + $_.Exception.Message) }");
+        L.push("      Start-Sleep -Seconds 2");
+        L.push("    } finally { if ($client -ne $null) { $client.Dispose() } }");
+        L.push("  }");
+        L.push("}");
+        L.push('');
+        L.push("$btnStart.Add_Click({");
+        L.push("  $btnStart.Enabled = $false; $btnPause.Enabled = $true; $btnCancel.Enabled = $true; $script:Running = $true; $script:Cancel = $false; $script:Paused = $false; $btnPause.Text = 'PAUSA'");
+        L.push("  $dest = $txtDest.Text; if (-not (Test-Path -LiteralPath $dest)) { New-Item -ItemType Directory -Path $dest -Force | Out-Null }");
+        L.push("  Add-Log ('Destinazione: ' + $dest)");
+        L.push("  $tot = $items.Count; $doneN = 0; $failN = 0");
+        L.push("  foreach ($it in $items) {");
+        L.push("    if ($script:Cancel) { break }");
+        L.push("    Wait-Pause; if ($script:Cancel) { break }");
+        L.push("    Set-State $it.file 'Verifica...'");
+        L.push("    $final = Join-Path $dest $it.file");
+        L.push("    if ((Test-Path -LiteralPath $final) -and ((Get-Item -LiteralPath $final).Length -eq $it.size)) {");
+        L.push("      $h = (Get-FileHash -LiteralPath $final -Algorithm SHA384).Hash.ToLower()");
+        L.push("      $script:DoneEntries += @{ os = 'windows'; package = $it.kb; file = $it.file; sha384 = $h; size = $it.size; targets = @($it.targets) }");
+        L.push("      Add-Log ($it.file + ' gia presente: incluso nel manifest'); Set-State $it.file 'Gia presente'; $doneN++; $pbAll.Value = [int](100 * $doneN / $tot); Save-Manifest; continue");
+        L.push("    }");
+        L.push("    Set-State $it.file 'In corso...'");
+        L.push("    $lblStat.Text = ('Scarico ' + $it.file + '...')");
+        L.push("    $res = Get-File $it $dest");
+        L.push("    if ($res -eq 'ok') { Set-State $it.file 'Completato'; Add-Log ($it.file + ' completato') }");
+        L.push("    elseif ($res -eq 'canceled') { Set-State $it.file 'Annullato' }");
+        L.push("    else { Set-State $it.file ('Errore: ' + $res); $script:SkippedEntries += @{ file = $it.file; reason = $res }; $failN++ }");
+        L.push("    $doneN++; $pbAll.Value = [int](100 * $doneN / $tot); $pbFile.Value = 0; Save-Manifest; Pump");
+        L.push("  }");
+        L.push("  Save-Manifest");
+        L.push("  $script:Running = $false; $btnPause.Enabled = $false; $btnCancel.Enabled = $false; $btnStart.Enabled = $true; $btnPause.Text = 'PAUSA'");
+        L.push("  if ($script:Cancel) { Add-Log 'ANNULLATO: i file gia completati restano nella cartella'; $lblStat.Text = 'Annullato' }");
+        L.push("  else { Add-Log ('FATTO: ' + $doneN + ' file pronti' + $(if ($failN -gt 0) { ', ' + $failN + ' in errore' } else { '' }) + '. Copia i file + manifest.json nello store del server, poi \"Importa manifest...\".'); $lblStat.Text = 'Completato'; [System.Windows.Forms.MessageBox]::Show('FATTO. Copia i file e manifest.json nello store del server (My Files -> plugins/pkgmanager/store/<bundle>/) e nel plugin premi Importa manifest...') }");
+        L.push("})");
+        L.push('');
+        L.push("[void]$form.ShowDialog()");
+        return L.join('\n');
+    };
+
     obj.buildPyDownloader = function (machines) {
         var inv = [];
         for (var i = 0; i < machines.length; i++) {
@@ -4733,6 +4889,45 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // the binary's embedded slot and serves it over /pkgstore.ashx (LAN,
         // admin-only). platform 'py' keeps the v1.8.0 stand-alone Python
         // script as the documented fallback.
+        // v2.4.0: 'wingui' — downloader WINDOWS con interfaccia grafica
+        // (PowerShell WinForms, non compilato -> nessun falso positivo AV).
+        // Il piano (calcolato dal server con la logica catalogo corretta:
+        // query mirate, .msu veri, ordine SSU->LCU) viene INCORPORATO nello
+        // script: sulla macchina internet non serve nessuna query al
+        // catalogo. GUI: lista file, avanzamento per-file + globale,
+        // scelta cartella, Avvia/Pausa(Riprendi)/Annulla, resume dei .part,
+        // sha384 + manifest.json (stesso schema dell'import manifest).
+        if (command.pluginaction == 'winguiexport') {
+            if (!isAdmin) { obj.plog('denied winguiexport for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            var wmachs = command.machines;
+            if ((wmachs == null) || (Array.isArray(wmachs) !== true) || (wmachs.length === 0)) { obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine».'); return; }
+            var wskipped = [];
+            (async function () {
+                try {
+                    var wget = async function (url) { var r = await fetch(url, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } }); if (!r.ok) { throw new Error('HTTP ' + r.status + ' ' + url); } return Buffer.from(await r.arrayBuffer()); };
+                    var plan = await obj.osPlanCompute(wmachs, wget, wskipped);
+                    var items = [];
+                    for (var wi = 0; wi < plan.groupKeys.length; wi++) {
+                        var wgrp = plan.groups[plan.groupKeys[wi]];
+                        if ((wgrp == null) || (wgrp.os != 'windows')) { continue; }
+                        var wnames = []; for (var wk in wgrp.machines) { wnames.push(wgrp.machines[wk]); }
+                        for (var wu = 0; wu < wgrp.updates.length; wu++) {
+                            var wup = wgrp.updates[wu];
+                            if (wup.inStore === true) { continue; } // gia' in store sul server: niente da scaricare
+                            items.push({ kb: wup.package, file: wup.file, url: wup.url, size: (wup.size || 0), title: wup.title || '', targets: wnames });
+                        }
+                    }
+                    if (items.length == 0) { obj.replyCatalog(session, null, 'Nessun aggiornamento Windows da scaricare: i pacchetti del piano sono gia\' nello store, oppure il piano non contiene gruppi Windows. Fai «Scansiona macchine» e «Ricalcola piano».'); return; }
+                    obj.plog('winguiexport -> meshos-downloader-win.ps1 (' + items.length + ' .msu incorporati)');
+                    var script = obj.buildWinGuiScript(items);
+                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgDownloaderReady', filename: 'meshos-downloader-win.ps1', script: script }); } catch (e) { }
+                } catch (err) {
+                    obj.plog('winguiexport error: ' + err);
+                    try { obj.replyCatalog(session, null, 'Generazione downloader Windows fallita: ' + err); } catch (e3) { }
+                }
+            })();
+            return;
+        }
         if (command.pluginaction == 'exportdownloader') {
             if (!isAdmin) { obj.plog('denied exportdownloader for user ' + command.userid + ' (not full site admin)'); deny(); return; }
             var xmachs = command.machines;
