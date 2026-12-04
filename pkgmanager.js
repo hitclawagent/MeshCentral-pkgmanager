@@ -1,6 +1,13 @@
 /**
  * MeshCentral Package Manager plugin ("pkgmanager") — v2.0.3.
  *
+ *     v2.2.24 DELTA FILTER + AUTO RESCAN: catalog rows titled "Delta" are
+ *     excluded (they cannot install standalone -> wusa exit 2
+ *     ERROR_FILE_NOT_FOUND); small positive exit codes are Win32 errors
+ *     (the "OK (codice WU 2)" mislabel), only >= 0x240000 are WU
+ *     successes; when every machine completes, an automatic re-scan
+ *     verifies the outcome and shrinks the missing list.
+ *
  *     v2.2.23 WUSA EXIT CODE MAP: 2359302 = 0x240006 WU_S_REBOOT_REQUIRED
  *     (SUCCESS + reboot needed) was misclassified as error — the whole
  *     fleet "ERR" was actually a completed install pending reboot. Map:
@@ -537,8 +544,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.2.23'; };
-    obj.version = '2.2.23';
+    obj.pkgClientVersion = function () { return '2.2.24'; };
+    obj.version = '2.2.24';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2602,7 +2609,15 @@ module.exports.pkgmanager = function (parent) {
                 x += '</div>';
             }
             el.innerHTML = x;
-            if (done < nids.length) { if (run.pollTimer == null) { run.pollTimer = setTimeout(function pkgInstallTick() { try { var r2 = window.pkgmanagerInstallRun; if (r2 == null) { return; } r2.pollTimer = null; pluginHandler.pkgmanager.pkgInstallProgressRender(); } catch (e2) { } }, 2000); } }
+            if (done < nids.length) {
+                if (run.pollTimer == null) { run.pollTimer = setTimeout(function pkgInstallTick() { try { var r2 = window.pkgmanagerInstallRun; if (r2 == null) { return; } r2.pollTimer = null; pluginHandler.pkgmanager.pkgInstallProgressRender(); } catch (e2) { } }, 2000); }
+            } else if ((run.autoRescan !== true) && (run.kind == 'Windows')) {
+                // v2.2.24: a run completato, ri-scansione automatica per la
+                // verita' sullo stato (le KB installate spariscono dai mancanti)
+                run.autoRescan = true;
+                pluginHandler.pkgmanager.pkgMsg('Installazione terminata su ' + nids.length + ' macchina/e — ri-scansione automatica per verificare gli esiti…');
+                setTimeout(function () { try { pluginHandler.pkgmanager.pkgOsScan(); } catch (e3) { } }, 3000);
+            }
         } catch (e) { console.log('pkgmanager install progress render failed: ' + e); }
     };
 
@@ -2965,7 +2980,7 @@ module.exports.pkgmanager = function (parent) {
                 "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde');continue}",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
                 "  $c=$p.ExitCode",
-                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -gt 0){Write-Output ($f.n+': OK (codice WU '+$c+')')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
+                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -ge 2359296){Write-Output ($f.n+': OK (codice WU '+$c+')')}elseif($c -eq 2){Write-Output ($f.n+': ERR file non trovato (2) — pacchetto Delta o base mancante')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
                 " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message)}",
                 "}",
                 "Write-Output '__pkgmInstallDone'"
@@ -3959,6 +3974,7 @@ module.exports.pkgmanager = function (parent) {
             for (var ri = 0; ri < rows.length; ri++) {
                 var r2 = rows[ri];
                 if (/Drivers|Driver/i.test(r2.kind)) { continue; }
+                if (/\bdelta\b/i.test(r2.title)) { continue; } // v2.2.24: i Delta non si installano da soli (richiedono il pacchetto base)
                 if (!/Security Updates|Updates|Update Rollup/i.test(r2.kind)) { continue; }
                 if (!/x64/i.test(r2.title)) { continue; }
                 var kb = /\b(KB\d+)\b/i.exec(r2.title);

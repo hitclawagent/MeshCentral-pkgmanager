@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.2.23** — requires MeshCentral **1.3.1**
+Current version: **2.2.24** — requires MeshCentral **1.3.1**
 
+> **2.2.24**: Delta packages excluded from the Microsoft catalog plan (they cannot install standalone — wusa exit 2 ERROR_FILE_NOT_FOUND); small positive exit codes are now classified as Win32 errors instead of success; when every machine completes, an automatic re-scan verifies the real outcome and refreshes the missing list.
+>
 > **2.2.23**: wusa exit-code mapping — 2359302 (0x240006, WU_S_REBOOT_REQUIRED) is SUCCESS with reboot pending, not an error; the previous fleet-wide "ERR" was actually a completed install. Map now: 0 OK · 3010/2359302 OK-RIAVVIO NECESSARIO · 2359297 già installato · any positive WU success code · negative = real failure with hex code.
 >
 > **2.2.22**: PowerShell if-chain fix — the generated script joins lines with "; ", which turned the elseif chain after wusa into standalone statements ("Termine 'elseif' non riconosciuto") that fired AFTER wusa ran, masking the real exit code. Chain is now a single statement; invariant I6 added to the release script.
