@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.3.1** — requires MeshCentral **1.3.1**
+Current version: **2.3.2** — requires MeshCentral **1.3.1**
 
+> **2.3.2**: store integrity — files SMALLER than the expected size (truncated by a server restart mid-write) are no longer treated as in-store and get re-downloaded; the download queue itself does not auto-resume after a restart (re-press "Scarica selezionati": only missing files are fetched).
+>
 > **2.3.1**: UI — the store-install button is now labelled "Installa da store locale (airgap)".
 >
 > **2.3.0**: WINDOWS UPDATE REWORK. Root cause of the failed installs identified with live catalog evidence: the generic catalog query returned only Dynamic Updates (auxiliary .cab payloads sharing the LCU KB number) and an ESU prep package — never the real LCUs; the plan downloaded .cab files saved as .msu (wusa exit 2) and a 0x80242017 (needs newer SSU). Now: targeted quoted queries ("Cumulative Update", "Servicing Stack Update"), exact kind filter (Security Updates/Update Rollups), Dynamic Update exclusion, .msu-only download URLs, SSU-first ordering, 0-byte store files re-downloaded, honest exit-code table. NEW: "Aggiorna online (Windows Update)" — complete online updates via the Windows Update Agent COM API on the machine itself (Windows decides applicability, ordering and bundling; per-update results + reboot flag; no catalog, no store needed).

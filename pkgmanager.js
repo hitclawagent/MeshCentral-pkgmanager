@@ -564,8 +564,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.3.1'; };
-    obj.version = '2.3.1';
+    obj.pkgClientVersion = function () { return '2.3.2'; };
+    obj.version = '2.3.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3999,7 +3999,7 @@ module.exports.pkgmanager = function (parent) {
                 u2.inStore = false; u2.sha384 = null;
                 // v2.2.10: controllo store per TUTTI gli OS: niente re-download
                 // di file gia' presenti (prima il check girava solo per linux)
-                try { var st2 = parent.fs.statSync(full2); if (st2.isFile() && (st2.size > 0)) { u2.inStore = true; u2.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(full2)).digest('hex'); } } catch (e) { } // v2.3.0: file da 0 byte (store avvelenato) riscaricati
+                try { var st2 = parent.fs.statSync(full2); if (st2.isFile() && (st2.size > 0) && ((u2.size == null) || (u2.size <= 0) || (st2.size >= u2.size))) { u2.inStore = true; u2.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(full2)).digest('hex'); } } catch (e) { } // v2.3.0: file da 0 byte riscaricati; v2.3.2: file TRONCATI (piu' piccoli della dimensione attesa, es. server spento a meta' writeFileSync) NON sono inStore -> riscaricati
             }
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
         }
