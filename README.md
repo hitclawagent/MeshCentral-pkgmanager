@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.4.0** — requires MeshCentral **1.3.1**
+Current version: **2.4.1** — requires MeshCentral **1.3.1**
 
+> **2.4.1**: UI — the "Download plugin" view is now called "Info"; the "Binari agente (core MeshCentral)" section is removed and the plugin log ("Log plugin", auto-loaded on open) takes its place.
+>
 > **2.4.0**: NEW Windows airgap downloader — "Esporta downloader" now offers "WINDOWS - GUI PowerShell (.ps1)": a non-compiled, AV-friendly PowerShell WinForms app with the update plan EMBEDDED (computed server-side with the corrected v2.3.0 catalog logic). GUI: file list, per-file + overall progress bars, destination folder picker, START/PAUSE(RESUME)/CANCEL buttons, .part resume via HTTP Range, SHA384 per file, manifest.json in the pkgmanager import schema. The compiled binaries keep handling Linux machines only (as before, documented in the dropdown).
 >
 > **2.3.2**: store integrity — files SMALLER than the expected size (truncated by a server restart mid-write) are no longer treated as in-store and get re-downloaded; the download queue itself does not auto-resume after a restart (re-press "Scarica selezionati": only missing files are fetched).

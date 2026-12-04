@@ -564,8 +564,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.4.0'; };
-    obj.version = '2.4.0';
+    obj.pkgClientVersion = function () { return '2.4.1'; };
+    obj.version = '2.4.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1195,7 +1195,7 @@ module.exports.pkgmanager = function (parent) {
             var bo = document.getElementById('LeftMenuOsUpdates');
             if (bo != null) bo.style.opacity = '1';
             pluginHandler.pkgmanager.pkgOsPluginRender();
-            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgAgentBuildRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); } } catch (e2) { }
+            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); } } catch (e2) { }
         } catch (e) { console.log('pkgmanager osplugin open failed: ' + e); }
     };
 
@@ -1205,7 +1205,7 @@ module.exports.pkgmanager = function (parent) {
             if (m == null) return;
             var adm = ((typeof userinfo != 'undefined') && (userinfo != null) && (userinfo.siteadmin === 0xFFFFFFFF));
             var ver = ((window.pkgmanagerPluginVersion != null) ? String(window.pkgmanagerPluginVersion) : null);
-            var x = '<div style="margin-bottom:8px;font-size:16px"><b>Download plugin</b></div>' + pluginHandler.pkgmanager.pkgBinBanner();
+            var x = '<div style="margin-bottom:8px;font-size:16px"><b>Info</b></div>' + pluginHandler.pkgmanager.pkgBinBanner();
             x += '<div style="margin-bottom:10px">Versione corrente del plugin: <b style="font-size:15px">v' + EscapeHtml((ver != null) ? ver : '?') + '</b>' + ((ver == null) ? ' <span style="color:#888">(si aggiorna al primo caricamento del catalogo)</span>' : '') + '</div>';
             if (adm) {
                 x += '<div style="margin-bottom:10px"><input type=button value="Aggiorna plugin (online)" title="Il SERVER scarica la nuova versione del plugin dal sorgente configurato, la verifica (sha384) e la installa con backup: serve il riavvio di MeshCentral per attivarla" onclick="pluginHandler.pkgmanager.pkgUpdateOnline()"> <input type=button value="Aggiorna plugin (file)" title="VIA AIRGAP: carica il pkgmanager.js nuovo da un file locale; il server lo verifica (JavaScript valido, versione, sha384), fa il backup e lo installa — serve il riavvio di MeshCentral per attivarla" onclick="pluginHandler.pkgmanager.pkgUpdateFile()"> <input type=button value="Riavvia server" title="Riavvia MeshCentral tramite il canale del launcher (riavvio pulito)" onclick="pluginHandler.pkgmanager.pkgRestartNow()"></div>';
@@ -1235,45 +1235,9 @@ module.exports.pkgmanager = function (parent) {
                     }
                 }
                 x += '<div style="border:1px solid #eee;border-radius:6px;padding:8px 10px;margin-top:12px">' + bx + '</div>';
-                // SEZIONE 2 — BINARI AGENTE (CORE MESHCENTRAL)
-                var ab = window.pkgmanagerAgentBuild;
-                var coreBtn = '<div style="margin-top:12px"><b>Binari agente (core MeshCentral)</b> <span style="color:#888;font-size:12px">— i meshcore/meshagent che il server scarica dai release GitHub verificati (agentbuilds)</span> <input type=button value="Aggiorna stato" onclick="pluginHandler.pkgmanager.pkgAgentBuildRequest()"></div>';
-                if (ab == null) {
-                    x += '<div style="border:1px solid #eee;border-radius:6px;padding:8px 10px;margin-top:6px">' + coreBtn + '<div style="color:#888;font-size:12px;margin-top:4px">Stato non ancora caricato — premi «Aggiorna stato».</div></div>';
-                } else {
-                var core = ab.core;
-                var st = '';
-                if (core == null) { st = '<span style="color:#888">Stato agentDefaults non disponibile su questa versione di MeshCentral (core senza agentbuilds.js).</span>'; }
-                else {
-                    st = 'Download agentDefaults: ' + (core.busy ? '<b>in corso</b>' : 'fermo') + ' — abilitato: ' + (core.enabled ? 'sì' : 'NO') + ' — errori: ' + (core.errors.length);
-                    if ((core.errors != null) && (core.errors.length > 0)) { for (var ei = 0; ei < core.errors.length; ei++) { st += '<div style="color:#b00;font-size:12px">• ' + EscapeHtml(core.errors[ei]) + '</div>'; } }
-                    var fl = (core.files || []);
-                    st += '<table style="width:100%;font-size:12px;border-collapse:collapse;margin-top:6px">';
-                    for (var fi = 0; fi < fl.length; fi++) {
-                        var f = fl[fi];
-                        var bar = '';
-                        var pct = null;
-                        if (f.status === 'Downloading') { pct = ((f.received || 0) / Math.max(1, f.size || 1)) * 100; }
-                        else if (f.status === 'Ready') { pct = 100; }
-                        if (pct != null) { bar = '<div style="background:#eee;width:100px;display:inline-block;vertical-align:middle;height:10px;margin-right:6px"><div style="background:#2a7;height:10px;width:' + pct.toFixed(0) + '%"></div></div>'; }
-                        var extra = (f.status === 'Downloading') ? (' ' + Math.round((f.received || 0) / 1048576) + '/' + Math.round((f.size || 0) / 1048576) + ' MiB') : '';
-                        st += '<tr><td style="padding:1px 6px">' + EscapeHtml(f.filename || '?') + '</td><td style="padding:1px 6px;white-space:nowrap">' + bar + EscapeHtml(f.status || '?') + extra + (f.error ? ' <span style="color:#b00">' + EscapeHtml(f.error) + '</span>' : '') + '</td></tr>';
-                    }
-                    st += '</table>';
-                    if (fl.length == 0) { st += '<div style="color:#888;font-size:12px">Nessun file nel manifest agentbuilds (nessun download atteso).</div>'; }
-                }
-                // stato disco
-                for (var di = 0; di < (ab.disk || []).length; di++) {
-                    var d = ab.disk[di];
-                    var tot = 0, n = 0;
-                    for (var pi = 0; pi < d.items.length; pi++) { if (!d.items[pi].dir) { n++; tot += d.items[pi].size || 0; } }
-                    st += '<div style="margin-top:6px;font-size:12px;color:#888">' + EscapeHtml(d.dir) + '/: ' + n + ' file, ' + Math.round(tot / 1048576) + ' MiB</div>';
-                }
-                x += '<div style="border:1px solid #eee;border-radius:6px;padding:8px 10px;margin-top:6px">' + coreBtn + '<div style="margin-top:6px">' + st + '</div></div>';
-                }
-                // SEZIONE 3 — LOG DEL PLUGIN
+                // SEZIONE 2 — LOG PLUGIN (al posto dei binari agente, v2.4.1)
                 var lt = window.pkgmanagerLogTail;
-                var logX = '<div style="margin-top:12px"><b>Log del plugin</b> <span style="color:#888;font-size:12px">(ultime righe; file completo: pkgmanager.log in datapath/plugins/pkgmanager)</span> <input type=button value="Aggiorna" onclick="pluginHandler.pkgmanager.pkgLogTailRequest()"></div>';
+                var logX = '<div style="margin-top:12px"><b>Log plugin</b> <span style="color:#888;font-size:12px">(ultime righe; file completo: pkgmanager.log in datapath/plugins/pkgmanager)</span> <input type=button value="Aggiorna" onclick="pluginHandler.pkgmanager.pkgLogTailRequest()"></div>';
                 logX += '<pre style="background:#111;color:#cde;font-size:11px;padding:8px;border-radius:6px;max-height:320px;overflow:auto;margin-top:6px">' + (((lt != null) && (lt.lines != null)) ? EscapeHtml(lt.lines.join('\n')) : 'Premi «Aggiorna» per caricare le ultime righe.') + '</pre>';
                 x += logX;
             }
