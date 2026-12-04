@@ -1,6 +1,12 @@
 /**
  * MeshCentral Package Manager plugin ("pkgmanager") — v2.0.3.
  *
+ *     v2.2.21 VERSION GATE ON INSTALL: opening the OS view re-requests the
+ *     catalog (pkgList -> handshake -> one-shot auto-reload), and
+ *     pkgOsPlanInstall refuses to run when the in-memory client code is
+ *     older than the server, with a clear reload hint instead of running
+ *     obsolete logic.
+ *
  *     v2.2.20 WINDOWS DOWNLOADER FIX: Invoke-WebRequest (.NET
  *     HttpWebRequest) fails against the modern Node TLS stack with
  *     "Connessione sottostante chiusa ... operazione di invio" — the
@@ -519,8 +525,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.2.20'; };
-    obj.version = '2.2.20';
+    obj.pkgClientVersion = function () { return '2.2.21'; };
+    obj.version = '2.2.21';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2434,6 +2440,7 @@ module.exports.pkgmanager = function (parent) {
             var bo = document.getElementById('LeftMenuOsUpdates');
             if (bo != null) bo.style.opacity = '1';
             pluginHandler.pkgmanager.pkgOsRender();
+            pluginHandler.pkgmanager.pkgRequestList(); // v2.2.21: pkgList -> handshake versione -> auto-reload se il client e' vecchio
         } catch (e) { console.log('pkgmanager os open failed: ' + e); }
     };
 
@@ -2901,9 +2908,16 @@ module.exports.pkgmanager = function (parent) {
             var selKey = window.pkgmanagerOsPlanSel;
             if ((plan == null) || (selKey == null) || (plan.groups[selKey] == null)) { pluginHandler.pkgmanager.pkgMsg('Nessun piano: fai «Scansiona macchine».'); return; }
             var grp = plan.groups[selKey];
-            // v2.2.18: l'installazione Windows e' INLINE (niente chiamata a
-            // funzioni esterne): se il client in memoria e' de-syncronizzato
-            // non puo' piu' fallire con "not a function" su questa via.
+            // v2.2.21: GATE di coerenza client/server — se il codice client in
+            // memoria e' piu' vecchio del server, avvisa (e chiede un reload)
+            // invece di eseguire una logica obsoleta.
+            try {
+                var cvG = pluginHandler.pkgmanager.pkgClientVersion;
+                if ((typeof cvG == 'function') && (window.pkgmanagerPluginVersion != null) && (cvG() != window.pkgmanagerPluginVersion)) {
+                    pluginHandler.pkgmanager.pkgMsg('Il codice della pagina (v' + cvG() + ') e vecchio rispetto al server (v' + window.pkgmanagerPluginVersion + ') — ricarica la pagina (Ctrl+R) e riprova.');
+                    return;
+                }
+            } catch (eGate) { }
             if (grp.os == 'windows') {
         try {
             var have = [];
