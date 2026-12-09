@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.4.2** — requires MeshCentral **1.3.1**
+Current version: **2.5.0** — requires MeshCentral **1.3.1**
 
+> **2.5.0**: real-time progress — streamed downloads with live per-file byte progress (MB + % bar, events every 1.5s); the "Avanzamento aggiornamenti" panel is now dedicated to real-time install progress only (per-machine + per-KB live state "installazione in corso..." → final outcome; the missing summary lives in "Pacchetti rilevati", dpkg audit moved to the Machines panel).
+>
 > **2.4.2**: fix — the top-bar tab label rename to "Info" had not been applied in 2.4.1 (escape mismatch); now applied.
 >
 > **2.4.1**: UI — the "Download plugin" view is now called "Info"; the "Binari agente (core MeshCentral)" section is removed and the plugin log ("Log plugin", auto-loaded on open) takes its place.

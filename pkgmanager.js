@@ -20,6 +20,17 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.5.0 REAL-TIME PROGRESS (Mauro): (1) server osfetch downloads are
+ *     now STREAMED (chunked, no 1GB buffers) with 'prog' events every
+ *     ~1.5s carrying received/total bytes — the client shows a live
+ *     per-file bar with MB and %; (2) the bottom panel is DEDICATED to
+ *     install progress (the missing-summary is gone: it lives in
+ *     "Pacchetti rilevati"; dpkg audit warning moved to the Machines
+ *     panel); (3) the Windows install script emits
+ *     "<file>.msu: installazione in corso..." BEFORE wusa runs and the
+ *     renderer dedupes per file, so each KB shows live state
+ *     (in corso -> OK/RIAVVIO/gia installato/ERR).
+ *
  *     v2.3.0 WINDOWS UPDATE REWORK — root cause of the failed fleet run
  *     (vbs-127, exit 2 x9 + 0x80242017): the catalog query "<family>
  *     Version <dv>" returns DYNAMIC UPDATES (kind "Critical Updates",
@@ -564,8 +575,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.4.2'; };
-    obj.version = '2.4.2';
+    obj.pkgClientVersion = function () { return '2.5.0'; };
+    obj.version = '2.5.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2516,9 +2527,22 @@ module.exports.pkgmanager = function (parent) {
             fp.total = ((message.total != null) ? message.total : fp.total);
             if (message.state == 'start') { fp.running = true; }
             else if (message.state == 'end') { fp.running = false; }
-            else if ((message.state == 'ok') || (message.state == 'fail')) {
+            else if (message.state == 'prog') {
+                // v2.5.0: avanzamento BYTE del file corrente (real-time):
+                // aggiorna la riga esistente invece di accumulare righe
+                var found = null;
+                for (var pi = 0; pi < fp.rows.length; pi++) { if ((fp.rows[pi].file == message.current) && (fp.rows[pi].state == 'prog')) { found = fp.rows[pi]; break; } }
+                if (found == null) { found = { file: message.current, state: 'prog', bytes: 0, reason: null, ftotal: (message.ftotal || null) }; fp.rows.push(found); }
+                found.bytes = (message.bytes || 0);
+                if (message.ftotal != null) { found.ftotal = message.ftotal; }
+                fp.curFile = message.current;
+            } else if ((message.state == 'ok') || (message.state == 'fail')) {
                 fp.done = ((message.done != null) ? message.done : fp.done + 1);
-                fp.rows.push({ file: message.current, state: message.state, bytes: (message.bytes || 0), reason: message.reason });
+                var pfound = null;
+                for (var qi = 0; qi < fp.rows.length; qi++) { if ((fp.rows[qi].file == message.current) && (fp.rows[qi].state == 'prog')) { pfound = fp.rows[qi]; break; } }
+                if (pfound != null) { pfound.state = message.state; pfound.bytes = (message.bytes || pfound.bytes); pfound.reason = message.reason; pfound.ftotal = (message.ftotal || pfound.ftotal || ((message.state == 'ok') ? pfound.bytes : null)); }
+                else { fp.rows.push({ file: message.current, state: message.state, bytes: (message.bytes || 0), reason: message.reason }); }
+                if (fp.curFile == message.current) { fp.curFile = null; }
                 if (fp.rows.length > 500) { fp.rows.splice(0, fp.rows.length - 500); }
             }
             pluginHandler.pkgmanager.pkgOsFetchProgRender();
@@ -2535,7 +2559,14 @@ module.exports.pkgmanager = function (parent) {
             var x = ((fp.running ? '<div style="margin-bottom:4px">Download in corso: <b>' + fp.done + '/' + fp.total + '</b> (' + pct + '%)</div>' : '<div style="margin-bottom:4px;color:#080">Download completato: ' + fp.done + '/' + fp.total + '</div>') + '<div style="height:10px;background:#ddd;border-radius:5px;margin-bottom:6px"><div style="height:10px;background:#080;border-radius:5px;width:' + pct + '%"></div></div>');
             for (var i = 0; i < fp.rows.length; i++) {
                 var r = fp.rows[i];
-                x += '<div style="padding:1px 0;border-bottom:1px solid #f2f2f2">' + ((r.state == 'ok') ? '<span style="color:#080">✓</span>' : '<span style="color:#d00">✗</span>') + ' <b>' + EscapeHtml(r.file) + '</b> ' + ((r.state == 'ok') ? '<span style="color:#888">' + Math.round(r.bytes / 1048576) + ' MiB</span>' : '<span style="color:#d00;font-size:11px">' + EscapeHtml(r.reason || 'errore') + '</span>') + '</div>';
+                if (r.state == 'prog') {
+                    var ftot2 = (r.ftotal != null) ? r.ftotal : 0;
+                    var pct2 = (ftot2 > 0) ? Math.min(100, Math.round((r.bytes / ftot2) * 100)) : 0;
+                    var lbl2 = ((ftot2 > 0) ? ((r.bytes / 1048576).toFixed(1) + ' / ' + (ftot2 / 1048576).toFixed(1) + ' MB (' + pct2 + '%)') : ((r.bytes / 1048576).toFixed(1) + ' MB'));
+                    x += '<div style="padding:1px 0;border-bottom:1px solid #f2f2f2"><span style="color:#a60">⏳</span> <b>' + EscapeHtml(r.file) + '</b> <span style="color:#a60">' + lbl2 + '</span><div style="height:6px;background:#eee;border-radius:3px;margin-top:2px;max-width:420px"><div style="height:6px;background:#a60;border-radius:3px;width:' + pct2 + '%"></div></div></div>';
+                } else {
+                    x += '<div style="padding:1px 0;border-bottom:1px solid #f2f2f2">' + ((r.state == 'ok') ? '<span style="color:#080">✓</span>' : '<span style="color:#d00">✗</span>') + ' <b>' + EscapeHtml(r.file) + '</b> ' + ((r.state == 'ok') ? '<span style="color:#888">' + Math.round(r.bytes / 1048576) + ' MiB</span>' : '<span style="color:#d00;font-size:11px">' + EscapeHtml(r.reason || 'errore') + '</span>') + '</div>';
+                }
             }
             el.innerHTML = x;
         } catch (e) { console.log('pkgmanager osfetch prog render failed: ' + e); }
@@ -2618,7 +2649,9 @@ module.exports.pkgmanager = function (parent) {
             var el = document.getElementById('pkgmanagerOsSummary');
             if (el == null) return;
             var run = window.pkgmanagerInstallRun;
-            if (run == null) { pluginHandler.pkgmanager.pkgOsSummaryRender(); return; } // nessuna installazione: riassunto mancanti
+            // v2.5.0: QUESTO pannello mostra SOLO l'installazione in tempo
+            // reale (il riassunto dei mancanti sta in «Pacchetti rilevati»)
+            if (run == null) { el.innerHTML = '<div style="color:#888">Nessuna installazione in corso: spunta le macchine e premi «Aggiorna online (Windows Update)» o «Installa da store locale (airgap)».</div>'; return; }
             var nids = Object.keys(run.machs);
             var done = 0;
             for (var i = 0; i < nids.length; i++) { if (run.machs[nids[i]].done) { done++; } }
@@ -2637,15 +2670,34 @@ module.exports.pkgmanager = function (parent) {
                 if (chunk != '') {
                     var kbLines = [];
                     var ls = chunk.split(/\r?\n/);
+                    // v2.5.0: una riga per file — lo stato finale sostituisce
+                    // 'installazione in corso' (mappa file -> ultima riga)
+                    var byFile = {};
+                    var fileOrder = [];
+                    for (var k2 = 0; k2 < ls.length; k2++) {
+                        var t2 = ls[k2].trim();
+                        var mf2 = /^([^:\r\n]+\.msu):/i.exec(t2);
+                        if (mf2 != null) {
+                            var fk2 = mf2[1].toLowerCase();
+                            if (byFile[fk2] == null) { fileOrder.push(mf2[1]); }
+                            byFile[fk2] = t2;
+                        }
+                    }
                     for (var k = 0; k < ls.length; k++) {
                         var t = ls[k].trim();
+                        var mf1 = /^([^:\r\n]+\.msu):/i.exec(t);
+                        if (mf1 != null) {
+                            var last2 = byFile[mf1[1].toLowerCase()];
+                            if (last2 !== t) { continue; } // riga superata (es. in corso -> finale)
+                        }
                         // v2.3.0: righe della modalita' Windows Update online
                         if ((run.mode == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
                         if ((run.mode == 'wua') && (t == '__pkgmInstallDone')) { continue; }
                         if ((run.mode == 'wua') || /\.(msu|deb):/i.test(t)) {
                             var icon = '•';
                             if (run.mode == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
-                            if (t.indexOf('RIAVVIO') >= 0) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; }
+                            if (t.indexOf('installazione in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
+                            else if (t.indexOf('RIAVVIO') >= 0) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; }
                             else if (t.indexOf('ERR') >= 0) { icon = '<span style="color:#d00">✗</span>'; }
                             else if (t.indexOf('gia installato') >= 0) { icon = '<span style="color:#888">=</span>'; }
                             else if (t.indexOf(': OK') >= 0) { icon = '<span style="color:#080">✓</span>'; }
@@ -2669,60 +2721,14 @@ module.exports.pkgmanager = function (parent) {
         } catch (e) { console.log('pkgmanager install progress render failed: ' + e); }
     };
 
-    // v2.2.6: BARRA RIASSUNTO in fondo alla vista — una riga per gruppo
-    // (release): macchine, mancanti, dimensione da scaricare, selezionati;
-    // ultima riga con i totali. Si aggiorna con piano, selezioni e scan.
+    // v2.5.0: il «Riassunto mancanti» in fondo e' stato RIMOSSO (richiesta
+    // Mauro: le informazioni sono gia' in «Pacchetti rilevati»): questa
+    // funzione ora si limita a rinfrescare il pannello di avanzamento
+    // installazione. L'avviso dpkg e' nel pannello Macchine.
     obj.pkgOsSummaryRender = function () {
-        try {
-            var el = document.getElementById('pkgmanagerOsSummary');
-            if (el == null) return;
-            var run = window.pkgmanagerOsScan;
-            var plan = window.pkgmanagerOsPlan;
-            if (window.pkgmanagerOsSelPkg == null) { window.pkgmanagerOsSelPkg = {}; }
-            var x = '<b>Riassunto mancanti</b>';
-            // v2.2.11: avviso macchine con dpkg incoerente (prima nel piano)
-            try {
-                var runD = window.pkgmanagerOsScan;
-                if ((runD != null) && (runD.machs != null)) {
-                    var brk = [];
-                    for (var nidD in runD.machs) { var mmD = runD.machs[nidD]; if ((mmD.audit != null) && (mmD.audit.length > 0)) { brk.push(mmD.name || nidD); } }
-                    if (brk.length > 0) { x += '<div style="margin:4px 0;padding:4px 6px;border:1px solid #d80;border-radius:4px;background:#fff8ee;color:#a60"><b>⚠ Stato dpkg incoerente</b> su: ' + EscapeHtml(brk.join(', ')) + ' — esegui <code>sudo apt --fix-broken install</code> sulla macchina prima di installare.</div>'; }
-                }
-            } catch (eD) { }
-            var selTot = 0, selByte = 0;
-            if ((plan == null) || (plan.groupKeys == null) || (plan.groupKeys.length == 0)) {
-                x += '<span style="color:#888"> — nessun piano: premi «Scansiona macchine».</span>';
-                var msum = document.getElementById('pkgmanagerOsMachinesSummary');
-                if ((msum != null) && (run != null) && (run.machs != null)) { var t = 0, g = 0; for (var nm0 in run.machs) { t++; if (run.machs[nm0].got) g++; } msum.innerText = '(' + g + '/' + t + ' inventari ok)'; }
-                el.innerHTML = x; return;
-            }
-            x += '<table style="border-collapse:collapse;margin-top:4px;width:100%">';
-            x += '<tr style="text-align:left;border-bottom:1px solid #ccc"><th style="padding:3px 6px">Release</th><th style="padding:3px 6px">OS</th><th style="padding:3px 6px;text-align:right">Macchine</th><th style="padding:3px 6px;text-align:right">Mancanti</th><th style="padding:3px 6px;text-align:right">Da scaricare</th><th style="padding:3px 6px;text-align:right">In store</th><th style="padding:3px 6px;text-align:right">Selezionati</th></tr>';
-            var tMach = 0, tMiss = 0, tDl = 0, tDlByte = 0, tStore = 0, tSel = 0, tSelByte = 0;
-            for (var i = 0; i < plan.groupKeys.length; i++) {
-                var grp = plan.groups[plan.groupKeys[i]];
-                if ((grp == null) || (grp.updates == null)) { continue; }
-                var rel = ((grp.codename != null) ? grp.codename : ((grp.displayVer != null) && (grp.displayVer != '') ? grp.displayVer : grp.ver));
-                var miss = 0, dl = 0, dlByte = 0, store = 0;
-                for (var u = 0; u < grp.updates.length; u++) {
-                    var up = grp.updates[u];
-                    var key = (grp.storeDirName || '?') + '/' + up.file;
-                    var isSel = (window.pkgmanagerOsSelPkg[key] === true) && (up.inStore !== true);
-                    if (isSel) { selTot++; selByte += (up.size || 0); tSel++; tSelByte += (up.size || 0); }
-                    if (up.inStore === true) { store++; continue; }
-                    miss++; tMiss++;
-                    dl++; tDl++; dlByte += (up.size || 0); tDlByte += (up.size || 0);
-                }
-                var machN = 0; for (var mk in grp.machines) { machN++; } tMach += machN;
-                x += '<tr style="border-bottom:1px solid #eee"><td style="padding:3px 6px"><b>' + EscapeHtml(rel) + '</b></td><td style="padding:3px 6px;color:#888">' + EscapeHtml(grp.os) + '</td><td style="padding:3px 6px;text-align:right">' + machN + '</td><td style="padding:3px 6px;text-align:right">' + miss + '</td><td style="padding:3px 6px;text-align:right">' + ((dlByte > 0) ? (Math.round(dlByte / 1048576) + ' MiB') : '—') + '</td><td style="padding:3px 6px;text-align:right;color:#080">' + store + '</td><td style="padding:3px 6px;text-align:right">' + selTot + '</td></tr>';
-            }
-            x += '<tr style="border-top:2px solid #ccc;font-weight:bold"><td style="padding:3px 6px">TOTALE</td><td style="padding:3px 6px"></td><td style="padding:3px 6px;text-align:right">' + tMach + '</td><td style="padding:3px 6px;text-align:right">' + tMiss + '</td><td style="padding:3px 6px;text-align:right">' + ((tDlByte > 0) ? (Math.round(tDlByte / 1048576) + ' MiB') : '—') + '</td><td style="padding:3px 6px;text-align:right">' + tStore + '</td><td style="padding:3px 6px;text-align:right">' + tSel + '</td></tr>';
-            x += '</table>';
-            if (selTot > 0) { x += '<div style="color:#888;margin-top:3px">«Scarica selezionati» scarica ' + selTot + ' pacchett' + ((selTot == 1) ? 'o' : 'i') + ' (' + Math.round(selByte / 1048576) + ' MiB) nel rispettivo store.</div>'; }
-            el.innerHTML = x;
-        } catch (e) { console.log('pkgmanager os summary render failed: ' + e); }
+        // v2.5.0: solo refresh del pannello avanzamento installazione
+        try { pluginHandler.pkgmanager.pkgInstallProgressRender(); } catch (e) { }
     };
-
     // v2.2.1: RIQUADRO MACCHINE — elenco macchine della scansione con
     // OS/codename, numero mancanti e stato dpkg.
     obj.pkgOsMachinesRender = function () {
@@ -2732,6 +2738,12 @@ module.exports.pkgmanager = function (parent) {
             var run = window.pkgmanagerOsScan;
             if ((run == null) || (run.machs == null)) { el.innerHTML = '<div style="color:#888">Premi «Scansiona macchine».</div>'; return; }
             var x = '<div style="padding:2px 0 4px 0">Selezionate: <b id="pkgmanagerOsMachSelCount">0</b> — <a href=# onclick="pluginHandler.pkgmanager.pkgOsMachSelAll(true);return false">tutte</a> / <a href=# onclick="pluginHandler.pkgmanager.pkgOsMachSelAll(false);return false">nessuna</a></div>';
+            // v2.5.0: avviso dpkg incoerente (prima era nel riassunto in fondo)
+            try {
+                var audN = 0;
+                for (var nidA in run.machs) { var mmA = run.machs[nidA]; if ((mmA.audit != null) && (mmA.audit.length > 0)) { audN++; } }
+                if (audN > 0) { x += '<div style="color:#b60;font-size:12px;padding:2px 0">⚠ ' + audN + ' macchina/e con dpkg incoerente (vedi nota nella riga)</div>'; }
+            } catch (eA) { }
             var n = 0;
             for (var nid in run.machs) {
                 var mm = run.machs[nid];
@@ -3026,6 +3038,7 @@ module.exports.pkgmanager = function (parent) {
 "  if(-not $dl){ throw ('download fallito: '+$errD+'/bits') }",
                 "  $h=(Get-FileHash $o -Algorithm SHA384).Hash.ToLower()",
                 "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde');continue}",
+                "  Write-Output ($f.n+': installazione in corso...')",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
                 "  $c=$p.ExitCode",
                 "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -ge 2359296){Write-Output ($f.n+': OK (codice WU '+$c+')')}elseif($c -eq 2){Write-Output ($f.n+': ERR 2 — file non valido o non applicabile')}elseif($c -eq -2145116137){Write-Output ($f.n+': ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
@@ -4782,8 +4795,8 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         if ((grp2.os != 'linux') && (!((grp2.os == 'windows') && (grp2.updates != null) && (grp2.updates.length > 0)))) { continue; }
                         for (var ui2 = 0; ui2 < grp2.updates.length; ui2++) { var u2p = grp2.updates[ui2]; if ((u2p.inStore !== true) && ((fsel == null) || (fsel[grp2.storeDirName + '/' + u2p.file] != null))) { ftot++; } }
                     }
-                    var sendProg = function (file, state, bytes, reason) {
-                        try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsFetchProgress', total: ftot, done: dlok, current: file, state: state, bytes: (bytes || 0), reason: (reason || null) }); } catch (e) { }
+                    var sendProg = function (file, state, bytes, reason, ftotal) {
+                        try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsFetchProgress', total: ftot, done: dlok, current: file, state: state, bytes: (bytes || 0), reason: (reason || null), ftotal: (ftotal || null) }); } catch (e) { }
                     };
                     sendProg(null, 'start', 0, null); // running=true sul client
                     for (var gi = 0; gi < gkeys.length; gi++) {
@@ -4797,14 +4810,37 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                             if ((fsel != null) && (fsel[grp.storeDirName + '/' + u.file] == null)) { continue; } // v2.2.1: non selezionato
                             if (dl > 0 && (dl % 25) === 0) { obj.plog('osfetch ... ' + dl + ' download effettuati'); }
                             dl++;
-                            var buf = null;
-                            try { buf = await fget(u.origUrl); } catch (e1) { try { buf = await fget(u.url); } catch (e2) { } }
-                            if (buf == null) { fskipped.push({ file: u.file, reason: 'download fallito (' + u.origUrl + ')' }); sendProg(u.file, 'fail', 0, 'download fallito'); continue; }
-                            parent.fs.writeFileSync(parent.path.join(sdir, u.file), buf);
-                            u.sha384 = crypto.createHash('sha384').update(buf).digest('hex');
-                            u.size = buf.length; u.inStore = true; dlok++;
-                            obj.plog('osfetch ok ' + grp.storeDirName + '/' + u.file + ' (' + Math.round(buf.length / 1024) + 'KB)');
-                            sendProg(u.file, 'ok', buf.length, null);
+                            // v2.5.0: download in STREAMING con progresso
+                            // reale (eventi 'prog' ogni ~1.5s) e sha384
+                            // calcolato al volo: niente buffer da 1GB in RAM.
+                            var dlOk = false; var dlBytes = 0; var dlErr = null;
+                            try {
+                                var dlUrl = u.origUrl;
+                                var r2 = null;
+                                try { r2 = await fetch(dlUrl, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } }); } catch (eD0) { }
+                                if ((r2 == null) || !r2.ok) { dlUrl = u.url; r2 = await fetch(dlUrl, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } }); }
+                                if (!r2.ok) { throw new Error('HTTP ' + r2.status); }
+                                var dlTotal = parseInt(r2.headers.get('content-length') || '0', 10) || (u.size || 0);
+                                var tmpPath = parent.path.join(sdir, u.file + '.part');
+                                var ws = parent.fs.createWriteStream(tmpPath);
+                                var hash = crypto.createHash('sha384');
+                                var received = 0; var lastSend = Date.now();
+                                for await (var chunk of r2.body) {
+                                    var b = Buffer.from(chunk);
+                                    hash.update(b); received += b.length;
+                                    if (!ws.write(b)) { await new Promise(function (res) { ws.once('drain', res); }); }
+                                    var now = Date.now();
+                                    if (now - lastSend > 1500) { lastSend = now; sendProg(u.file, 'prog', received, null, dlTotal); }
+                                }
+                                await new Promise(function (res) { ws.end(res); });
+                                parent.fs.renameSync(tmpPath, parent.path.join(sdir, u.file));
+                                u.sha384 = hash.digest('hex');
+                                u.size = received; u.inStore = true; dlOk = true; dlBytes = received;
+                            } catch (eD) { dlErr = eD; }
+                            if (!dlOk) { fskipped.push({ file: u.file, reason: 'download fallito (' + ((dlErr != null) ? dlErr.message : 'sconosciuto') + ')' }); sendProg(u.file, 'fail', 0, ((dlErr != null) ? dlErr.message : 'download fallito')); continue; }
+                            dlok++;
+                            obj.plog('osfetch ok ' + grp.storeDirName + '/' + u.file + ' (' + Math.round(dlBytes / 1024) + 'KB)');
+                            sendProg(u.file, 'ok', dlBytes, null);
                         }
                     }
                     sendProg(null, 'end', 0, null);
