@@ -2,7 +2,7 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.9.4** — requires MeshCentral **1.3.1**
+Current version: **2.9.5** — requires MeshCentral **1.3.1**
 
 > **2.7.1**: Group auto-switch on install — checked machines living in another OS group no longer yield "nessuna macchina selezionata": the plan selector jumps to the group owning them (most picks wins if they span groups, exclusions listed). Machine rows show a "[gruppo: …]" hint when there is more than one group.
 >

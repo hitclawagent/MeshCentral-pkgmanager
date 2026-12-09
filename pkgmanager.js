@@ -20,6 +20,17 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.5 PING AUTH BY RUN-ID (Mauro: «continuo a non vedere niente»):
+ *     the persisted token only helps FUTURE boots — the run already in
+ *     flight still embeds the token of the boot it started under, which
+ *     was never written anywhere: every ping 403s and the panel stays
+ *     mute. The ping (op=instprog) now authenticates with the RUN ID as
+ *     a second factor: a ping passes if the token matches OR the rid is
+ *     a known run in the (disk-persisted) registry — rids are random and
+ *     only installed scripts carry them. Real artifact downloads stay
+ *     token-only. So runs survive ANY token rotation, including the
+ *     one that already happened.
+ *
  *     v2.9.4 PERSISTENT DOWNLOAD TOKEN + CLIENT-SIDE PROGRESS (Mauro:
  *     «il tuo sistema a quanto pare non funziona» + «cerca nella
  *     manualistica WSUS un comando per l'avanzamento lato client»):
@@ -726,8 +737,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.4'; };
-    obj.version = '2.9.4';
+    obj.pkgClientVersion = function () { return '2.9.5'; };
+    obj.version = '2.9.5';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4065,6 +4076,7 @@ module.exports.pkgmanager = function (parent) {
         try { parent.fs.mkdirSync(parent.path.dirname(obj.dlTokenFile), { recursive: true }); parent.fs.writeFileSync(obj.dlTokenFile, obj.dlToken); } catch (eT2) { obj.plog('dlToken non salvato su disco: ' + eT2); }
     }
     obj.installProg = {}; // v2.7.0: avanzamento install via ping HTTP (op=instprog)
+    obj.pingFallbackLogged = {}; // v2.9.5: un log per rid dei ping accettati col fallback
     // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
     // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
     // nessuna traccia di dove erano le macchine. Ogni run ora viene scritta
@@ -4293,7 +4305,26 @@ module.exports.pkgmanager = function (parent) {
     // into {{url}}). Same path-safety rules as POST.
     obj.handleStoreGet = function (req, res) {
         try {
-            if ((req.query == null) || (req.query.t !== obj.dlToken)) { res.status(403).send('Forbidden'); return; }
+            // v2.9.5: AUTH a DUE VIE per il ping di avanzamento — il token si
+            // rigenerava a ogni boot e la run in volo lo portava incorporato
+            // dalla partenza: dopo un update del plugin OGNI ping era 403 e il
+            // pannello restava muto (il caso di Mauro). Ora il ping
+            // (op=instprog) passa ANCHE se il RID della run e' noto al server
+            // (registro persistito su disco: e' casualo e vale per run note);
+            // i DOWNLOAD veri restano SOLO a token. Cosi' le run sopravvivono
+            // a qualunque rotazione di token.
+            var op7q = ((req.query != null) ? String(req.query.op || '') : '');
+            if (op7q == 'instprog') {
+                var ridQ = String(((req.query.rid != null) ? req.query.rid : '')).slice(0, 64);
+                var tokQ = String(((req.query.t != null) ? req.query.t : ''));
+                if ((tokQ !== obj.dlToken) && (obj.installProg[ridQ] == null)) { res.status(403).send('Forbidden'); return; }
+                if ((tokQ !== obj.dlToken) && (obj.pingFallbackLogged != null) && (obj.pingFallbackLogged[ridQ] !== true)) {
+                    if (obj.pingFallbackLogged[ridQ] == null) {
+                        obj.pingFallbackLogged[ridQ] = true;
+                        obj.plog('ping con token vecchio accettato via rid noto: ' + ridQ + ' (rotazione token superata)');
+                    }
+                }
+            } else if ((req.query == null) || (req.query.t !== obj.dlToken)) { res.status(403).send('Forbidden'); return; }
             // v2.7.0: PROGRESSO INSTALLAZIONE (op=instprog) — la macchina
             // pinga il server a OGNI step con lo stesso token dei download
             // (curl); il client legge con il poll pluginaction 'instprog'.
