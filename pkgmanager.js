@@ -20,6 +20,15 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.10.1 GROUP-SCOPED VIEW (Mauro: «quando seleziono il sistema
+ *     operativo cambino anche i pacchetti e le macchine di quel sistema —
+ *     non lasciami tutto mischiato»): «Macchine scansionate» now shows ONLY
+ *     the machines of the group picked in the «Sistema operativo» dropdown
+ *     (the panel header counts that group), «tutte» selects only that
+ *     group's machines, and switching the selector switches machines,
+ *     counts and checkboxes together. The packages panel already filtered
+ *     per group — now the whole view agrees with the selector.
+ *
  *     v2.10.0 WATCH REGISTRY (Mauro: «facciamo un nostro registro interno:
  *     quando parte l'aggiornamento di una macchina segniamo data/ora/
  *     macchina, e quando termina o risulta aggiornata la voce esce dal
@@ -764,8 +773,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.10.0'; };
-    obj.version = '2.10.0';
+    obj.pkgClientVersion = function () { return '2.10.1'; };
+    obj.version = '2.10.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1044,7 +1053,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -3098,8 +3107,12 @@ module.exports.pkgmanager = function (parent) {
                 for (var nidA in run.machs) { var mmA = run.machs[nidA]; if ((mmA.audit != null) && (mmA.audit.length > 0)) { audN++; } }
                 if (audN > 0) { x += '<div style="color:#b60;font-size:12px;padding:2px 0">⚠ ' + audN + ' macchina/e con dpkg incoerente (vedi nota nella riga)</div>'; }
             } catch (eA) { }
+            // v2.10.1: SOLO le macchine del GRUPPO SELEZIONATO (cambia il
+            // selettore -> cambiano macchine e conteggi; le altre tornano
+            // cambiando gruppo — niente piu' tutto mischiato).
+            var machsSel = pluginHandler.pkgmanager.pkgOsMachsOfSel();
             var n = 0;
-            for (var nid in run.machs) {
+            for (var nid in machsSel) {
                 var mm = run.machs[nid];
                 n++;
                 var info = (mm.info != null) ? mm.info : [];
@@ -3144,7 +3157,7 @@ module.exports.pkgmanager = function (parent) {
             if (msum2 != null) {
                 var t2 = 0, g2 = 0, have2 = 0;
                 var planS = window.pkgmanagerOsPlan;
-                for (var nm2 in run.machs) {
+                for (var nm2 in machsSel) {
                     t2++;
                     var updS = null;
                     try {
@@ -3198,6 +3211,25 @@ module.exports.pkgmanager = function (parent) {
         } catch (e) { return null; }
     };
 
+    // v2.10.1: macchine del gruppo SELEZIONATO nel dropdown — «Macchine
+    // scansionate» filtra per gruppo (richiesta di Mauro: «quando seleziono
+    // il sistema operativo cambino anche macchine e pacchetti — non tutto
+    // mischiato»).
+    obj.pkgOsMachsOfSel = function () {
+        try {
+            var plan = window.pkgmanagerOsPlan;
+            var run = window.pkgmanagerOsScan;
+            var sel = ((window.pkgmanagerOsPlanSel != null) && (plan != null) && (plan.groups != null) && (plan.groups[window.pkgmanagerOsPlanSel] != null)) ? window.pkgmanagerOsPlanSel : (((plan != null) && (plan.groupKeys != null) && (plan.groupKeys.length > 0)) ? plan.groupKeys[0] : null);
+            if ((sel == null) || (run == null) || (run.machs == null)) { return {}; }
+            var grp = plan.groups[sel];
+            var out = {};
+            if ((grp != null) && (grp.machines != null)) {
+                for (var nid in grp.machines) { if (run.machs[nid] != null) { out[nid] = run.machs[nid]; } }
+            }
+            return out;
+        } catch (e) { return {}; }
+    };
+
     // v2.7.1: AUTO-COMMUTAZIONE del selettore gruppo sulle macchine spuntate.
     // Ritorna il gruppo (eventuale nuovo) su cui installare; null = nessuna
     // commutazione (le spuntate non sono in nessun gruppo del piano).
@@ -3246,7 +3278,10 @@ module.exports.pkgmanager = function (parent) {
             var run = window.pkgmanagerOsScan;
             if ((run == null) || (run.machs == null)) { return; }
             if (window.pkgmanagerOsMachSel == null) { window.pkgmanagerOsMachSel = {}; }
-            for (var nid in run.machs) { window.pkgmanagerOsMachSel[nid] = (on === true); }
+            // v2.10.1: «tutte» = le macchine del gruppo SELEZIONATO; le altre
+            // gruppi non vengono toccate da un selettore che non e' il loro
+            var machsSel = pluginHandler.pkgmanager.pkgOsMachsOfSel();
+            for (var nid in machsSel) { window.pkgmanagerOsMachSel[nid] = (on === true); }
             pluginHandler.pkgmanager.pkgOsMachinesRender();
         } catch (e) { }
     };
