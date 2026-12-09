@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.6.1** — requires MeshCentral **1.3.1**
+Current version: **2.6.2** — requires MeshCentral **1.3.1**
 
+> **2.6.2**: Incremental plan during scan — one hung machine no longer blocks the rest: the plan is computed with the machines that already answered, and recalculated automatically as new answers arrive; machines without an answer are excluded from the plan (row stays "in attesa…") instead of being included with an empty inventory.
+>
 > **2.6.1**: Windows plan supersession — the plan downloads only the newest cumulative/SSU/.NET row per product line instead of every month listed by the catalog (a machine with a newer build of the same line is considered covered and not a target); wusa 0x80240017 is decoded as "NON APPLICABILE" (covered by a newer build or pending reboot) instead of a red error.
 >
 > **2.6.0**: "Macchine scansionate" rework — per-machine update state instead of inventory entries: green "Aggiornata" / red "Non Aggiornata", plus row-end counts: green "pacchetti disponibili" (missing and already in store) / red "pacchetti mancanti" (still to download). Windows plan targets now reflect the machines that actually lack each KB.

@@ -20,6 +20,15 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.6.2 INCREMENTAL PLAN (Mauro: «una macchina bloccata non deve
+ *     bloccare le altre»): the plan no longer waits for every machine to
+ *     answer (or the 180s cap) — as soon as machines answer, a PARTIAL plan
+ *     is computed with just those, and it is recomputed automatically each
+ *     time a NEW machine answers (2s debounce). Machines that never
+ *     answered are excluded from the plan (an empty inventory would make
+ *     them target everything) and stay "in attesa…" in the row. You can
+ *     download/install for the answered machines while the straggler hangs.
+ *
  *     v2.6.1 SUPERSESSION (Mauro: "queste verifiche deve farle il
  *     plugin, cosi' da evitare di scaricare cose inutili"): the Windows
  *     catalog lists EVERY monthly LCU and the plan used to download them
@@ -601,8 +610,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.6.1'; };
-    obj.version = '2.6.1';
+    obj.pkgClientVersion = function () { return '2.6.2'; };
+    obj.version = '2.6.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2942,17 +2951,27 @@ module.exports.pkgmanager = function (parent) {
     };
 
     // v2.0.8: richiesta piano (calcolo server, senza download).
-    obj.pkgOsPlanRequest = function () {
+    // v2.6.2: partial=true — PIANO INCREMENTALE durante la scansione: solo
+    // le macchine che hanno GIA' risposto (una senza inventario creerebbe un
+    // gruppo con kbSet vuoto -> target di tutto). La scansione non aspetta
+    // piu' le lente: il piano parte subito e si ricalcola da solo quando
+    // arriva una risposta nuova (Mauro: «una macchina bloccata non deve
+    // bloccare le altre»).
+    obj.pkgOsPlanRequest = function (partial) {
         try {
             var run = window.pkgmanagerOsScan;
-            if ((run == null) || (!run.done)) { pluginHandler.pkgmanager.pkgMsg('Nessuna scansione completata: prima fai «Scansiona macchine».'); return; }
-            var machines = [];
+            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Nessuna scansione: prima fai «Scansiona macchine».'); return; }
+            if ((partial !== true) && (!run.done)) { pluginHandler.pkgmanager.pkgMsg('Scansione in corso: il piano parte da solo appena rispondono le macchine (parziale), definitivo a scansione finita.'); return; }
+            var machines = []; var skipped = 0;
             for (var nid in run.machs) {
                 var m = run.machs[nid];
+                if (m.got !== true) { skipped++; continue; } // v2.6.2: senza risposta non entra nel piano (niente inventario vuoto)
                 machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0) });
             }
+            if (machines.length == 0) { return; }
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osplan', machines: machines });
-            pluginHandler.pkgmanager.pkgMsg('Calcolo piano aggiornamenti in corso (indici vendor lato server: puo\' volere qualche minuto)…');
+            if (partial === true) { pluginHandler.pkgmanager.pkgMsg('Piano su ' + machines.length + ' macchina/e gia\' risposte' + ((skipped > 0) ? (' (' + skipped + ' ancora in scansione — ricalcolo automatico quando rispondono)') : '') + '…'); }
+            else { pluginHandler.pkgmanager.pkgMsg('Calcolo piano aggiornamenti in corso (indici vendor lato server: puo\' volere qualche minuto)' + ((skipped > 0) ? (' — saltate ' + skipped + ' senza risposta') : '') + '…'); }
         } catch (e) { console.log('pkgmanager osplan request failed: ' + e); }
     };
 
@@ -3251,6 +3270,18 @@ module.exports.pkgmanager = function (parent) {
             }
             for (var nid2 in run.machs) { total++; if (run.machs[nid2].got) { got++; } }
             pluginHandler.pkgmanager.pkgOsScanRender();
+            // v2.6.2: PIANO INCREMENTALE — appena una macchina NUOVA risponde
+            // (e non e' l'ultima che chiude la scansione) parte il calcolo del
+            // piano su quelle che hanno risposto; le lente non bloccano.
+            // Debounce 2s: una raffica di risposte = un ricalcolo, non dieci.
+            var setNow = [];
+            for (var nid3 in run.machs) { if (run.machs[nid3].got) { setNow.push(nid3); } }
+            setNow = setNow.sort().join(',');
+            if ((run.planSet == null)) { run.planSet = ''; run.planAt = 0; }
+            if ((got > 0) && (got < total) && (setNow != run.planSet) && ((Date.now() - run.planAt) >= 2000)) {
+                run.planSet = setNow; run.planAt = Date.now();
+                pluginHandler.pkgmanager.pkgOsPlanRequest(true); // parziale: solo chi ha risposto
+            }
             if ((got < total) && ((Date.now() - run.started) < 180000)) {
                 setTimeout(function () { pluginHandler.pkgmanager.pkgOsScanPoll(); }, 1000);
             } else {
@@ -3258,8 +3289,8 @@ module.exports.pkgmanager = function (parent) {
                 run.done = true;
                 pluginHandler.pkgmanager.pkgOsScanRender();
                 pluginHandler.pkgmanager.pkgOsMachinesRender(); // v2.2.1
-                pluginHandler.pkgmanager.pkgOsPlanRequest(); // v2.0.8: piano automatico a scansione finita
-                pluginHandler.pkgmanager.pkgMsg('Scansione completata: ' + got + '/' + total + ' macchine — «Scarica aggiornamenti» fa scaricare i pacchetti mancanti al server e crea il bundle da solo.');
+                pluginHandler.pkgmanager.pkgOsPlanRequest(); // v2.0.8: piano automatico a scansione finita (v2.6.2: solo chi ha risposto)
+                pluginHandler.pkgmanager.pkgMsg('Scansione completata: ' + got + '/' + total + ' macchine' + ((got < total) ? ' — ' + (total - got) + ' senza risposta (riga in attesa; riscansiona quando torna)' : '') + ' — «Scarica aggiornamenti» fa scaricare i pacchetti mancanti al server.');
             }
         } catch (e) { console.log('pkgmanager os scan poll failed: ' + e); }
     };
