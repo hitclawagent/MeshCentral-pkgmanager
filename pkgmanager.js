@@ -20,6 +20,17 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.6.0 MACHINE UPDATE STATE (Mauro): the "Macchine scansionate"
+ *     rows no longer show inventory entries — per machine: "Aggiornata"
+ *     (green) / "Non Aggiornata" (red) from the plan, and at the row end
+ *     the counts: green "pacchetti disponibili" (missing AND already in
+ *     store, ready to install) / red "pacchetti mancanti" (still to
+ *     download). Windows plan targets are now REAL per-machine (machKbs
+ *     set per machine, targets = machines lacking that KB); linux targets
+ *     were already real. Server computes grp.machUpd {missing, avail}
+ *     after the store check; the machines panel header shows
+ *     "X/Y aggiornate".
+ *
  *     v2.5.0 REAL-TIME PROGRESS (Mauro): (1) server osfetch downloads are
  *     now STREAMED (chunked, no 1GB buffers) with 'prog' events every
  *     ~1.5s carrying received/total bytes — the client shows a live
@@ -575,8 +586,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.5.0'; };
-    obj.version = '2.5.0';
+    obj.pkgClientVersion = function () { return '2.6.0'; };
+    obj.version = '2.6.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2753,18 +2764,54 @@ module.exports.pkgmanager = function (parent) {
                 if (mm.os == 'linux') { osLabel = ((info[0] || 'Linux') + ' ' + (info[1] || '') + ' (' + (info[2] || '?') + ')'); }
                 else if (((mm.os == 'windows') || (mm.os == 'macos')) && ((info != null) && (info.length > 1) && (info[1] != null) && (info[1] != ''))) { osLabel += ' ' + info[1]; } // v2.2.3: versione OS nella riga
                 var audit = ((mm.audit != null) && (mm.audit.length > 0)) ? ' <span style="color:#a60" title="' + EscapeHtml(mm.audit.join('; ')) + '">⚠ dpkg</span>' : '';
-                var stato = ((mm.got == true) ? '<span style="color:#080">inventario ✓</span>' : '<span style="color:#888">in attesa…</span>');
+                // v2.6.0: stato aggiornamento PER MACCHINA dal piano — le voci
+                // di inventario non sono piu' mostrate (stanno in «Pacchetti
+                // rilevati»): Aggiornata (verde) / Non Aggiornata (rosso) +
+                // conteggi pacchetti disponibili (in store) / mancanti.
+                var mu = null;
+                try {
+                    var planM = window.pkgmanagerOsPlan;
+                    if ((planM != null) && (planM.groups != null)) {
+                        for (var gkM in planM.groups) {
+                            var gM = planM.groups[gkM];
+                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } break; }
+                        }
+                    }
+                } catch (eM) { }
+                var stato;
+                if (mu != null) { stato = ((mu.missing == 0) ? '<span style="color:#080;font-weight:bold">Aggiornata</span>' : '<span style="color:#d00;font-weight:bold">Non Aggiornata</span>'); }
+                else { stato = ((mm.got == true) ? '<span style="color:#888">piano in calcolo…</span>' : '<span style="color:#888">in attesa…</span>'); }
+                var tail = '';
+                if (mu != null) {
+                    if (mu.avail > 0) { tail += '<div style="color:#080;font-size:11px">' + mu.avail + ' pacchett' + ((mu.avail == 1) ? 'o disponibile' : 'i disponibili') + '</div>'; }
+                    var miss2 = mu.missing - mu.avail;
+                    if (miss2 > 0) { tail += '<div style="color:#d00;font-size:11px">' + miss2 + ' pacchett' + ((miss2 == 1) ? 'o mancante' : 'i mancanti') + '</div>'; }
+                }
                 // v2.2.14: checkbox di SELEZIONE per l'installazione — default
                 // NON spuntata: si aggiornano solo le macchine scelte a mano
                 // (gruppo ristretto prima del rollout).
                 if (window.pkgmanagerOsMachSel == null) { window.pkgmanagerOsMachSel = {}; }
                 var on = (window.pkgmanagerOsMachSel[nid] === true);
-                x += '<div style="padding:2px 0;border-bottom:1px solid #f2f2f2"><label style="display:flex;gap:6px;align-items:flex-start;cursor:pointer"><input type=checkbox data-mid="' + EscapeHtml(nid) + '"' + (on ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsMachToggle(this)"><span><b>' + EscapeHtml(mm.name || nid) + '</b> <span style="color:#888">· ' + osLabel + '</span>' + audit + '<br><span style="color:#888;font-size:11px">' + (((mm.items != null) && (mm.got == true)) ? (mm.items.length + ' voci inventario · ') : '') + stato + '</span></span></label></div>';
+                x += '<div style="padding:2px 0;border-bottom:1px solid #f2f2f2"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type=checkbox data-mid="' + EscapeHtml(nid) + '"' + (on ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsMachToggle(this)"><span style="flex:1"><b>' + EscapeHtml(mm.name || nid) + '</b> <span style="color:#888">· ' + osLabel + '</span>' + audit + '<br>' + stato + '</span><span style="text-align:right;white-space:nowrap">' + tail + '</span></label></div>';
             }
             if (n == 0) { x = '<div style="color:#888">Nessuna macchina nella scansione.</div>'; }
             el.innerHTML = x;
             var msum2 = document.getElementById('pkgmanagerOsMachinesSummary');
-            if (msum2 != null) { var t2 = 0, g2 = 0; for (var nm2 in run.machs) { t2++; if (run.machs[nm2].got) { g2++; } } msum2.innerText = '(' + g2 + '/' + t2 + ' inventari ok)'; }
+            if (msum2 != null) {
+                var t2 = 0, g2 = 0, have2 = 0;
+                var planS = window.pkgmanagerOsPlan;
+                for (var nm2 in run.machs) {
+                    t2++;
+                    var updS = null;
+                    try {
+                        if ((planS != null) && (planS.groups != null)) {
+                            for (var gkS in planS.groups) { var gS = planS.groups[gkS]; if ((gS != null) && (gS.machines != null) && (gS.machines[nm2] != null)) { if ((gS.machUpd != null) && (gS.machUpd[nm2] != null)) { updS = gS.machUpd[nm2]; } break; } }
+                        }
+                    } catch (eS2) { }
+                    if (updS != null) { have2++; if (updS.missing == 0) { g2++; } }
+                }
+                msum2.innerText = ((have2 > 0) ? ('(' + g2 + '/' + have2 + ' aggiornate' + ((have2 < t2) ? (' — ' + (t2 - have2) + ' in calcolo') : '') + ')') : '(' + t2 + ' macchine)');
+            }
             try { pluginHandler.pkgmanager.pkgOsSummaryRender(); } catch (e5) { } // v2.2.6
             pluginHandler.pkgmanager.pkgOsMachCountRefresh(); // v2.2.14
         } catch (e) { }
@@ -2903,6 +2950,7 @@ module.exports.pkgmanager = function (parent) {
             if ((window.pkgmanagerOsFetchProg != null) && (window.pkgmanagerOsFetchProg.running == true)) { window.pkgmanagerOsFetchProg.running = false; pluginHandler.pkgmanager.pkgOsFetchProgRender(); } // v2.2.7
             pluginHandler.pkgmanager.pkgOsPlanRender();
             pluginHandler.pkgmanager.pkgOsPkgsRender(); // v2.2.1: riquadro pacchetti si aggiorna col piano
+            pluginHandler.pkgmanager.pkgOsMachinesRender(); // v2.6.0: stato Aggiornata/Non Aggiornata per macchina
             pluginHandler.pkgmanager.pkgOsSummaryRender(); // v2.2.6
         } catch (e) { console.log('pkgmanager osplan recv failed: ' + e); }
     };
@@ -3907,6 +3955,9 @@ module.exports.pkgmanager = function (parent) {
                 for (var iw = 0; iw < itsW.length; iw++) { var kbT = /((?:KB|kb)\d+)/.exec(String(itsW[iw])); if (kbT != null) { kbsInstalled[kbT[1].toUpperCase()] = 1; } }
                 var winInst = groupsBy[gk].windowsInstalled = (groupsBy[gk].windowsInstalled || {});
                 for (var kbi in kbsInstalled) { winInst[kbi] = 1; }
+                // v2.6.0: set KB PER MACCHINA (per targets reali e stato aggiornamento)
+                groupsBy[gk].machKbs = (groupsBy[gk].machKbs || {});
+                groupsBy[gk].machKbs[mid] = kbsInstalled;
                 groupsBy[gk].displayVer = ((displayVer != null) ? displayVer[1] : '');
                 continue;
             }
@@ -3983,6 +4034,18 @@ module.exports.pkgmanager = function (parent) {
                 try { var st2 = parent.fs.statSync(full2); if (st2.isFile() && (st2.size > 0) && ((u2.size == null) || (u2.size <= 0) || (st2.size >= u2.size))) { u2.inStore = true; u2.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(full2)).digest('hex'); } } catch (e) { } // v2.3.0: file da 0 byte riscaricati; v2.3.2: file TRONCATI (piu' piccoli della dimensione attesa, es. server spento a meta' writeFileSync) NON sono inStore -> riscaricati
             }
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
+            // v2.6.0: stato aggiornamento PER MACCHINA — mancanti (totali) e
+            // disponibili (subset gia' in store, pronti da installare)
+            grp.machUpd = {};
+            for (var mm2 in grp.machines) { grp.machUpd[mm2] = { missing: 0, avail: 0 }; }
+            for (var u3i = 0; u3i < grp.updates.length; u3i++) {
+                var u3 = grp.updates[u3i];
+                for (var mt in u3.targets) {
+                    if (grp.machUpd[mt] == null) { continue; }
+                    grp.machUpd[mt].missing++;
+                    if (u3.inStore === true) { grp.machUpd[mt].avail++; }
+                }
+            }
         }
         return { groups: groupsBy, groupKeys: gkeys, skipped: fskipped };
     };
@@ -4068,11 +4131,13 @@ module.exports.pkgmanager = function (parent) {
                 if (exK != null) { var ixK = cand.indexOf(exK.row); if (ixK >= 0) { cand.splice(ixK, 1); } }
                 seenKb[kb] = { prio: kPrio, row: r2 };
                 if (grp.windowsInstalled[kb] === 1) { continue; } // installato su tutte le macchine del gruppo
-                // targets = macchine del gruppo dove manca
+                // v2.6.0: targets REALI per macchina — solo le macchine che
+                // NON hanno quel KB (prima: tutte le macchine del gruppo)
                 var targets2 = {};
-                var nmiss = 0;
-                // per il singolo riquadro: tutte le macchine senza quel KB -> la riga resta finche' qualcuno non lo ha
-                for (var mid in grp.machines) { targets2[mid] = 1; nmiss++; } // (semplificato: installato = esclusa sopra; il check per-macchina e' nella nota)
+                for (var mid in grp.machines) {
+                    var kbSet = ((grp.machKbs != null) && (grp.machKbs[mid] != null)) ? grp.machKbs[mid] : null;
+                    if ((kbSet == null) || (kbSet[kb] !== 1)) { targets2[mid] = 1; }
+                }
                 r2.kb = kb; r2.targets = targets2;
                 cand.push(r2);
             }
