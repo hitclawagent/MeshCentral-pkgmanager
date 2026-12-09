@@ -20,6 +20,16 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.2 MACHUPD AFTER DOWNLOAD (Mauro: «i file ci sono entrambi,
+ *     byte-perfect, ma la riga dice mancano»): osfetch mutates inStore=true
+ *     on the plan object while downloading, but machUpd (the per-machine
+ *     {missing, avail} counts) was computed ONCE inside osPlanCompute
+ *     BEFORE the downloads — so the plan sent at download end kept the
+ *     pre-download counts and the machine row said «N pacchetti mancanti»
+ *     (red) with the files complete in the store. machUpd is now computed by
+ *     obj.osMachUpdCompute(grp), called both at plan-compute and at osfetch
+ *     end (after downloads, before the plan is sent).
+ *
  *     v2.9.1 STORE GATE REASON (Mauro: «i file ci sono entrambi ma mi
  *     dice mancanti»): when a file IS on disk but fails the size gate the
  *     plan now carries the WHY — storeState=truncated (X bytes on Y
@@ -687,8 +697,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.1'; };
-    obj.version = '2.9.1';
+    obj.pkgClientVersion = function () { return '2.9.2'; };
+    obj.version = '2.9.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4484,20 +4494,33 @@ module.exports.pkgmanager = function (parent) {
                 } catch (e) { }
             }
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
-            // v2.6.0: stato aggiornamento PER MACCHINA — mancanti (totali) e
-            // disponibili (subset gia' in store, pronti da installare)
+            obj.osMachUpdCompute(grp); // v2.9.2: estratto — vedi la funzione
+        }
+        return { groups: groupsBy, groupKeys: gkeys, skipped: fskipped };
+    };
+
+    // v2.9.2: conteggio per-macchina {missing, avail} — ESTRATTO da
+    // osPlanCompute perche' osfetch DEVE ricalcolarlo DOPO i download: il
+    // piano spedito a fine download porta inStore=true sui file appena
+    // scaricati ma lasciava machUpd al calcolo-di-prima — la riga macchina
+    // diceva «N pacchetti mancanti» (rosso) anche con i file COMPLETI nello
+    // store (il caso di Mauro: KB5139773 _f1_/_f2_ byte-perfect, riga rossa).
+    obj.osMachUpdCompute = function (grp) {
+        try {
+            if ((grp == null) || (grp.machines == null)) { return; }
             grp.machUpd = {};
             for (var mm2 in grp.machines) { grp.machUpd[mm2] = { missing: 0, avail: 0 }; }
-            for (var u3i = 0; u3i < grp.updates.length; u3i++) {
-                var u3 = grp.updates[u3i];
-                for (var mt in u3.targets) {
+            var ups = (Array.isArray(grp.updates) ? grp.updates : []);
+            for (var u3i = 0; u3i < ups.length; u3i++) {
+                var u3 = ups[u3i];
+                var tgs = ((u3 != null) && (u3.targets != null)) ? u3.targets : {};
+                for (var mt in tgs) {
                     if (grp.machUpd[mt] == null) { continue; }
                     grp.machUpd[mt].missing++;
                     if (u3.inStore === true) { grp.machUpd[mt].avail++; }
                 }
             }
-        }
-        return { groups: groupsBy, groupKeys: gkeys, skipped: fskipped };
+        } catch (e) { obj.plog('machUpd compute fallito: ' + e); }
     };
 
     // v2.2.5: CATALOGO MICROSOFT per i gruppi windows. Ricerca per release
@@ -5552,6 +5575,10 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                             sendProg(u.file, 'ok', dlBytes, null);
                         }
                     }
+                    // v2.9.2: i conteggi per-macchina vanno ricalcolati DOPO i
+                    // download (inStore mutato dentro il loop): senza questo il
+                    // piano spedito diceva «mancanti» con i file gia' in store.
+                    for (var giR = 0; giR < gkeys.length; giR++) { var grpR = plan.groups[gkeys[giR]]; if (grpR != null) { obj.osMachUpdCompute(grpR); } }
                     sendProg(null, 'end', 0, null);
                     obj.plog('osfetch -> ' + dlok + ' scaricati, ' + fskipped.length + ' saltati');
                     var opMsg = ((ftot == 0) ? 'Tutti i pacchetti selezionati sono già nello store: nessun download necessario.' : ('Scaricati ' + dlok + ' nuovi file nello store; ' + fskipped.length + ' saltati (dettaglio qui sotto).' + ((fsel != null) ? ' Selezione: ' + Object.keys(fsel).length + ' pacchetti.' : '')));
