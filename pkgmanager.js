@@ -20,6 +20,30 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.8.0 MULTIFILE CATALOG (Mauro: «lo scarico, dice scaricato, ma il
+ *     piano continua a dirlo mancante, anche dopo il riavvio»): KB5139773
+ *     is the ".NET Framework 3.5+4.8+4.8.1" CU whose DownloadDialog offers
+ *     TWO files (481 93.2 MiB + 48 78.7 MiB) while the catalog row says
+ *     originalSize = 172.0 MiB = THE SUM of both. The plan downloaded only
+ *     files[0] but gated the store check against the row size — the file
+ *     could never be "complete" -> missing forever, download loop. Now:
+ *     every dialog file becomes its own update entry (file
+ *     KB..._f<n>_<realname>.msu), size per file is the REAL one via HEAD
+ *     (not the row sum), and the per-machine target check ALSO matches the
+ *     file's REAL KB (kb5137285/... — what Get-HotFix registers after
+ *     install) so an installed flavor drops out of the targets on rescan.
+ *
+ *     v2.7.2 DOWNLOAD LOCK (Mauro: ENOENT rename .part -> .msu): two
+ *     concurrent osfetch runs raced on the SAME .part path — the first to
+ *     finish renamed it, the second got ENOENT (and left nothing usable).
+ *     Triple fix: the client refuses a second «Scarica selezionati» while
+ *     one download runs; the server osfetch has a fetchBusy re-entry lock
+ *     (released in finally); each download writes a UNIQUE temp
+ *     (file.part-<pid>-<rnd>) cleaned up on error, plus a pre-check that
+ *     skips files already complete in the store (two groups can share one
+ *     storeDirName). Write-stream errors (ENOSPC...) now fail cleanly
+ *     instead of hanging on a drain that never comes.
+ *
  *     v2.7.1 GROUP AUTO-SWITCH (Mauro: «seleziono la macchina, do
  *     aggiorna e mi dice che non ho selezionato nessuna macchina»): the
  *     install buttons acted on the OS group chosen in the «Sistema
@@ -638,8 +662,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.7.1'; };
-    obj.version = '2.7.1';
+    obj.pkgClientVersion = function () { return '2.8.0'; };
+    obj.version = '2.8.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3225,6 +3249,11 @@ module.exports.pkgmanager = function (parent) {
             var fsel = [];
             if (window.pkgmanagerOsSelPkg != null) { for (var sk in window.pkgmanagerOsSelPkg) { if (window.pkgmanagerOsSelPkg[sk] === true) { fsel.push(sk); } } }
             if (fsel.length == 0) { pluginHandler.pkgmanager.pkgMsg('Seleziona almeno un pacchetto nel riquadro «Pacchetti rilevati», poi «Scarica selezionati».'); return; }
+            // v2.7.2: UN download per volta — un secondo avvio mentre il primo
+            // gira (doppio click) metteva in CORSO due loop server sullo STESSO
+            // .part: il primo rinominava, il secondo trovava il .part sparito
+            // (ENOENT) e falliva. La guardia e' anche sul server (fetchBusy).
+            if ((window.pkgmanagerOsFetchProg != null) && (window.pkgmanagerOsFetchProg.running == true)) { pluginHandler.pkgmanager.pkgMsg('Un download e gia in corso: aspetta che finisca ( Avanzamento download ) prima di avviarne un altro.'); return; }
             window.pkgmanagerOsFetchProg = { running: true, done: 0, total: null, rows: [] }; // v2.2.7
             pluginHandler.pkgmanager.pkgOsFetchProgRender();
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osfetch', machines: machines, packages: fsel });
@@ -4320,13 +4349,30 @@ module.exports.pkgmanager = function (parent) {
             }
             return out;
         };
-        var fDialog = async function (guid) {
+        // v2.8.0: TUTTI i file del dialog (prima SOLO files[0]): righe come
+        // KB5139773 (.NET 3.5+4.8+4.8.1) offrono DUE .msu (4.8.1 + 4.8) e il
+        // catalogo dichiara originalSize = SOMMA dei file della riga
+        // (172.0 MiB = 93.2 + 78.7): scaricandone UNO il gate dimensioni del
+        // piano non passava MAI -> «mancante» eterno (loop download di Mauro).
+        var fDialogAll = async function (guid) {
             var url = 'https://www.catalog.update.microsoft.com/DownloadDialog.aspx';
             var r = await fetch(url, { method: 'POST', headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'updateIDs=' + encodeURIComponent(JSON.stringify([{ size: 0, languages: '', uidInfo: guid, updateID: guid }])) });
             if (!r.ok) { throw new Error('HTTP ' + r.status + ' DownloadDialog'); }
             var txt = await r.text();
-            var mu = /downloadInformation\[0\]\.files\[0\]\.url\s*=\s*['\"]([^'\"]+)['\"]/.exec(txt);
-            return ((mu != null) ? mu[1] : null);
+            var byIdx = [];
+            var re = /downloadInformation\[0\]\.files\[(\d+)\]\.url\s*=\s*['"]([^'"]+)['"]/g;
+            var m; while ((m = re.exec(txt)) != null) { byIdx[parseInt(m[1], 10)] = m[2]; }
+            var out = [];
+            for (var fi = 0; fi < byIdx.length; fi++) { if (byIdx[fi] != null) { out.push({ idx: fi, url: byIdx[fi] }); } }
+            return out;
+        };
+        // v2.8.0: size REALE del singolo file via HEAD (il catalogo dà la SOMMA
+        // della riga). 0 = HEAD fallito -> niente gate dimensioni.
+        var fHead = async function (url) {
+            try {
+                var hr = await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } });
+                return (parseInt(hr.headers.get('content-length') || '0', 10) || 0);
+            } catch (eH) { return 0; }
         };
         for (var gk in groupsBy) {
             var grp = groupsBy[gk];
@@ -4420,29 +4466,36 @@ module.exports.pkgmanager = function (parent) {
                     if ((covByKey[mid2][k4] == null) || fNewer(r4, covByKey[mid2][k4])) { covByKey[mid2][k4] = r4; }
                 }
             }
+            // v2.8.0: targets per FILE — il dialog di una riga puo' avere PIU'
+            // .msu (KB5139773 = .NET 4.8.1 + 4.8): il KB REALE del file (dal
+            // nome del download) e' quello che Get-HotFix registra DOPO
+            // l'installazione, quindi il check per-macchina usa ENTRAMBI
+            // (KB catalogo + KB reale del file). Chi ha gia' il file non e'
+            // target di quel file specifico.
+            var fTgt = function (rowC, realKb) {
+                var targetsT = {};
+                var kT = keyOf[rowC.guid];
+                for (var midT in grp.machines) {
+                    var kbST = ((grp.machKbs != null) && (grp.machKbs[midT] != null)) ? grp.machKbs[midT] : null;
+                    if (kbST == null) { targetsT[midT] = 1; continue; } // inventario senza KB (scansione vecchia): non verificabile -> target
+                    if (kbST[rowC.kb] === 1) { continue; } // gia' installato (KB del catalogo)
+                    if ((realKb != null) && (kbST[realKb] === 1)) { continue; } // v2.8.0: installato col KB REALE del file
+                    var covT = (covByKey[midT] != null) ? covByKey[midT][kT] : null;
+                    if ((covT != null) && !fNewer(rowC, covT)) { continue; } // sovrastato: build piu' recente gia' presente
+                    targetsT[midT] = 1;
+                }
+                return targetsT;
+            };
             var cand = [];
             for (var k5 in bestByKey) {
                 var c5 = bestByKey[k5];
                 // v2.6.1: il vecchio skip su windowsInstalled (UNIONE dei KB di
                 // tutte le macchine) eliminava il pacchetto se ANCHE UNA SOLA
                 // macchina lo aveva — in un gruppo misto le altre restavano
-                // senza. Ora decide SOLO il target per-macchina: riga tenuta
-                // se almeno una macchina la vuole davvero.
-                // v2.6.0: targets REALI per macchina — solo le macchine che
-                // NON hanno quel KB (prima: tutte le macchine del gruppo)
-                // v2.6.1: una macchina con una riga PIU' RECENTE della stessa
-                // linea gia' installata e' COPERTA (cumulativo) -> non target
-                var targets2 = {};
-                for (var mid5 in grp.machines) {
-                    var kbS5 = ((grp.machKbs != null) && (grp.machKbs[mid5] != null)) ? grp.machKbs[mid5] : null;
-                    if (kbS5 == null) { targets2[mid5] = 1; continue; } // inventario senza KB (scansione vecchia): non verificabile -> target
-                    if (kbS5[c5.kb] === 1) { continue; } // gia' installato
-                    var cov = (covByKey[mid5] != null) ? covByKey[mid5][k5] : null;
-                    if ((cov != null) && !fNewer(c5, cov)) { continue; } // sovrastato: build piu' recente gia' presente
-                    targets2[mid5] = 1;
-                }
-                if (Object.keys(targets2).length == 0) { continue; } // nessuna macchina interessata: niente download
-                c5.targets = targets2;
+                // senza. Ora decide SOLO il target per-macchina (v2.8.0: per
+                // FILE): riga tenuta se almeno una macchina la vuole davvero.
+                c5.targets = fTgt(c5, null);
+                if (Object.keys(c5.targets).length == 0) { continue; } // nessuna macchina interessata: niente download
                 cand.push(c5);
             }
             // v2.3.0: ordine di installazione — SSU PRIMA (il 0x80242017 nasce
@@ -4457,12 +4510,24 @@ module.exports.pkgmanager = function (parent) {
             var shown = Math.min(cand.length, CATALOG_CAP);
             for (var ci = 0; ci < shown; ci++) {
                 var c = cand[ci];
-                var url2 = null;
-                try { url2 = await fDialog(c.guid); } catch (e2) { fskipped.push({ file: c.kb, reason: 'download URL non risolto: ' + e2 }); }
-                // v2.3.0: SOLO .msu veri — i Dynamic Update finivano salvati come
-                // KBxxxx.msu pur essendo .cab (wusa -> exit 2)
-                if ((url2 == null) || (/\.msu(\?|$)/i.test(url2) !== true)) { fskipped.push({ file: c.kb, reason: ((url2 == null) ? 'download URL non risolto' : 'il catalogo non offre un .msu per questa riga — scartata') }); continue; }
-                grp.updates.push({ package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: c.kb + '.msu', url: url2, origUrl: url2, size: c.size, installed: null, targets: c.targets, catalogGuid: c.guid, title: c.title });
+                // v2.8.0: TUTTI i .msu del dialog (prima solo files[0]) con
+                // size REALE per file via HEAD (il catalogo dà la SOMMA della
+                // riga: gate dimensioni del piano ora coerente col file).
+                var filesD = [];
+                try { filesD = await fDialogAll(c.guid); } catch (e2) { fskipped.push({ file: c.kb, reason: 'download URL non risolto: ' + e2 }); continue; }
+                var msuFiles = [];
+                for (var fdi = 0; fdi < filesD.length; fdi++) { if (/\.msu(\?|$)/i.test(filesD[fdi].url)) { msuFiles.push(filesD[fdi]); } } // v2.3.0: SOLO .msu veri (no .cab travestiti)
+                if (msuFiles.length == 0) { fskipped.push({ file: c.kb, reason: 'il catalogo non offre un .msu per questa riga — scartata' }); continue; }
+                for (var fdx = 0; fdx < msuFiles.length; fdx++) {
+                    var url2 = msuFiles[fdx].url;
+                    var realSize = await fHead(url2); // 0 se HEAD fallisce -> niente gate
+                    var base2 = String(url2.split('?')[0].split('/').pop() || '');
+                    var realKbM = /((?:KB|kb)\d+)/.exec(base2); var realKb = ((realKbM != null) ? realKbM[1].toUpperCase() : null); // v2.8.0: KB reale del FILE
+                    var file2 = ((msuFiles.length == 1) ? (c.kb + '.msu') : (c.kb + '_f' + (fdx + 1) + '_' + base2));
+                    var targetsF = fTgt(c, realKb); // v2.8.0: targets PER FILE (chi ha il KB reale non lo vuole)
+                    if (Object.keys(targetsF).length == 0) { continue; } // nessuna macchina vuole QUESTO file
+                    grp.updates.push({ package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) });
+                }
             }
             if (cand.length > shown) { fskipped.push({ machine: '(windows ' + dv + ')', reason: 'mostrati i ' + shown + ' aggiornamenti piu recenti su ' + cand.length + ' mancanti nel catalogo' }); }
             obj.plog('catalogo windows [' + gk + ']: mancanti ' + cand.length + ' (mostrati ' + shown + ')');
@@ -5167,8 +5232,14 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // direttamente sul piano (elenco pacchetti + stato server).
         if (command.pluginaction == 'osfetch') {
             if (!isAdmin) { obj.plog('denied osfetch for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            // v2.7.2: LOCK di re-entry — due osfetch concorrenti (doppio click o
+            // due tab admin) facevano correre due loop sullo STESSO .part:
+            // il primo che finisce rinomina, il secondo prende ENOENT e il
+            // file resta mezzo scaricato. Un download per volta sul server.
+            if (obj.fetchBusy === true) { obj.plog('osfetch rifiutato: un download e gia in corso'); obj.replyCatalog(session, null, 'Un download e gia in corso su questo server: attendi la fine ( Avanzamento download ) e riprova.'); return; }
+            obj.fetchBusy = true;
             var fmachs = command.machines;
-            if ((fmachs == null) || (Array.isArray(fmachs) !== true) || (fmachs.length === 0)) { obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine» dalla vista Aggiornamenti OS.'); return; }
+            if ((fmachs == null) || (Array.isArray(fmachs) !== true) || (fmachs.length === 0)) { obj.fetchBusy = false; obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine» dalla vista Aggiornamenti OS.'); return; }
             var fskipped = [];
             (async function () {
                 try {
@@ -5204,30 +5275,53 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                             // v2.5.0: download in STREAMING con progresso
                             // reale (eventi 'prog' ogni ~1.5s) e sha384
                             // calcolato al volo: niente buffer da 1GB in RAM.
-                            var dlOk = false; var dlBytes = 0; var dlErr = null;
+                            var dlOk = false; var dlBytes = 0; var dlErr = null; var tmpPath = null;
                             try {
+                                // v2.7.2: pre-check — il file FINALE gia' completo (due
+                                // gruppi con lo stesso storeDirName, run precedente
+                                // riuscito): niente re-download, marca e vai avanti.
+                                var finalPath = parent.path.join(sdir, u.file);
+                                try {
+                                    var stF = parent.fs.statSync(finalPath);
+                                    if (stF.isFile() && (stF.size > 0) && ((u.size == null) || (u.size <= 0) || (stF.size >= u.size))) {
+                                        u.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(finalPath)).digest('hex');
+                                        u.size = stF.size; u.inStore = true; dlOk = true; dlBytes = stF.size;
+                                        dlok++; obj.plog('osfetch skip (gia presente): ' + grp.storeDirName + '/' + u.file);
+                                        sendProg(u.file, 'ok', dlBytes, null); continue;
+                                    }
+                                } catch (eF) { } // assente: prosegue col download
                                 var dlUrl = u.origUrl;
                                 var r2 = null;
                                 try { r2 = await fetch(dlUrl, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } }); } catch (eD0) { }
                                 if ((r2 == null) || !r2.ok) { dlUrl = u.url; r2 = await fetch(dlUrl, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } }); }
                                 if (!r2.ok) { throw new Error('HTTP ' + r2.status); }
                                 var dlTotal = parseInt(r2.headers.get('content-length') || '0', 10) || (u.size || 0);
-                                var tmpPath = parent.path.join(sdir, u.file + '.part');
+                                // v2.7.2: tmpPath UNICO per run — mai il fisso '.part':
+                                // nessuna corsa possibile e niente .part orfani.
+                                tmpPath = parent.path.join(sdir, u.file + '.part-' + process.pid + '-' + Math.floor(Math.random() * 1000000000));
                                 var ws = parent.fs.createWriteStream(tmpPath);
+                                var wsErr = null; // v2.7.2: errori del write stream (ENOSPC/e altro) -> fail pulito, non hang sul drain
+                                ws.on('error', function (eW) { wsErr = eW; try { ws.destroy(); } catch (eW2) { } });
                                 var hash = crypto.createHash('sha384');
                                 var received = 0; var lastSend = Date.now();
                                 for await (var chunk of r2.body) {
                                     var b = Buffer.from(chunk);
                                     hash.update(b); received += b.length;
-                                    if (!ws.write(b)) { await new Promise(function (res) { ws.once('drain', res); }); }
+                                    if (!ws.write(b)) { await new Promise(function (res) { ws.once('drain', res); ws.once('error', res); ws.once('close', res); }); }
+                                    if (wsErr != null) { throw wsErr; }
                                     var now = Date.now();
                                     if (now - lastSend > 1500) { lastSend = now; sendProg(u.file, 'prog', received, null, dlTotal); }
                                 }
+                                if (wsErr != null) { throw wsErr; }
                                 await new Promise(function (res) { ws.end(res); });
-                                parent.fs.renameSync(tmpPath, parent.path.join(sdir, u.file));
+                                parent.fs.renameSync(tmpPath, finalPath);
+                                tmpPath = null; // rinominato: niente cleanup
                                 u.sha384 = hash.digest('hex');
                                 u.size = received; u.inStore = true; dlOk = true; dlBytes = received;
-                            } catch (eD) { dlErr = eD; }
+                            } catch (eD) {
+                                dlErr = eD;
+                                if (tmpPath != null) { try { parent.fs.unlinkSync(tmpPath); } catch (eU) { } } // v2.7.2: niente .part orfani
+                            }
                             if (!dlOk) { fskipped.push({ file: u.file, reason: 'download fallito (' + ((dlErr != null) ? dlErr.message : 'sconosciuto') + ')' }); sendProg(u.file, 'fail', 0, ((dlErr != null) ? dlErr.message : 'download fallito')); continue; }
                             dlok++;
                             obj.plog('osfetch ok ' + grp.storeDirName + '/' + u.file + ' (' + Math.round(dlBytes / 1024) + 'KB)');
@@ -5241,6 +5335,8 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                 } catch (err) {
                     obj.plog('osfetch error: ' + err);
                     try { obj.replyCatalog(session, null, 'Download aggiornamenti fallito: ' + err + ' — se il server e airgap usa «Esporta downloader…» nella vista Aggiornamenti OS.'); } catch (e3) { }
+                } finally {
+                    obj.fetchBusy = false; // v2.7.2: lock rilasciato SEMPRE
                 }
             })();
             return;
