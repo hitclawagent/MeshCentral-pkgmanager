@@ -20,6 +20,17 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.7.1 GROUP AUTO-SWITCH (Mauro: «seleziono la macchina, do
+ *     aggiorna e mi dice che non ho selezionato nessuna macchina»): the
+ *     install buttons acted on the OS group chosen in the «Sistema
+ *     operativo» dropdown (default: the FIRST) — a checked machine living
+ *     in a different group was reported as "not selected" and nothing ran.
+ *     Now «Aggiorna online» and «Installa da store locale» auto-switch the
+ *     selector to the group that owns the checked machines (the one with
+ *     the most picks if they span groups), and say so; machines in other
+ *     groups are listed as excluded. Machine rows show a subtle
+ *     "[gruppo: ...]" hint when the plan has more than one group.
+ *
  *     v2.7.0 REAL-TIME INSTALL PROGRESS (Mauro: «mi serve sapere in tempo
  *     reale se le macchine si frizzano o se gli aggiornamenti danno errori
  *     non visibili»): the MeshCentral agent BUFFERS the whole command
@@ -627,8 +638,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.7.0'; };
-    obj.version = '2.7.0';
+    obj.pkgClientVersion = function () { return '2.7.1'; };
+    obj.version = '2.7.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -907,7 +918,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2640,6 +2651,9 @@ module.exports.pkgmanager = function (parent) {
             var selKey = window.pkgmanagerOsPlanSel;
             if ((plan == null) || (selKey == null) || (plan.groups[selKey] == null)) { pluginHandler.pkgmanager.pkgMsg('Nessun piano: fai «Scansiona macchine».'); return; }
             var grp = plan.groups[selKey];
+            // v2.7.1: AUTO-COMMUTA il gruppo sulle macchine spuntate
+            var grpAuto = pluginHandler.pkgmanager.pkgOsMachGroupAutoSwitch();
+            if (grpAuto != null) { grp = grpAuto; selKey = window.pkgmanagerOsPlanSel; }
             if (grp.os != 'windows') { pluginHandler.pkgmanager.pkgMsg('La modalità Windows Update online è disponibile solo per i gruppi Windows.'); return; }
             try {
                 var cvG = pluginHandler.pkgmanager.pkgClientVersion;
@@ -2883,13 +2897,14 @@ module.exports.pkgmanager = function (parent) {
                 // di inventario non sono piu' mostrate (stanno in «Pacchetti
                 // rilevati»): Aggiornata (verde) / Non Aggiornata (rosso) +
                 // conteggi pacchetti disponibili (in store) / mancanti.
-                var mu = null;
+                var mu = null; var gLbl = null; var nGroups = 0; // v2.7.1: hint gruppo nella riga
                 try {
                     var planM = window.pkgmanagerOsPlan;
                     if ((planM != null) && (planM.groups != null)) {
+                        nGroups = Object.keys(planM.groups).length;
                         for (var gkM in planM.groups) {
                             var gM = planM.groups[gkM];
-                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } break; }
+                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } gLbl = ((gM.distro || '') + ' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')); break; }
                         }
                     }
                 } catch (eM) { }
@@ -2907,7 +2922,7 @@ module.exports.pkgmanager = function (parent) {
                 // (gruppo ristretto prima del rollout).
                 if (window.pkgmanagerOsMachSel == null) { window.pkgmanagerOsMachSel = {}; }
                 var on = (window.pkgmanagerOsMachSel[nid] === true);
-                x += '<div style="padding:2px 0;border-bottom:1px solid #f2f2f2"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type=checkbox data-mid="' + EscapeHtml(nid) + '"' + (on ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsMachToggle(this)"><span style="flex:1"><b>' + EscapeHtml(mm.name || nid) + '</b> <span style="color:#888">· ' + osLabel + '</span>' + audit + '<br>' + stato + '</span><span style="text-align:right;white-space:nowrap">' + tail + '</span></label></div>';
+                x += '<div style="padding:2px 0;border-bottom:1px solid #f2f2f2"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type=checkbox data-mid="' + EscapeHtml(nid) + '"' + (on ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsMachToggle(this)"><span style="flex:1"><b>' + EscapeHtml(mm.name || nid) + '</b> <span style="color:#888">· ' + osLabel + '</span>' + (((gLbl != null) && (gLbl != '') && (nGroups > 1)) ? (' <span style="color:#bbb;font-size:11px">[gruppo: ' + EscapeHtml(gLbl) + ']</span>') : '') + audit + '<br>' + stato + '</span><span style="text-align:right;white-space:nowrap">' + tail + '</span></label></div>';
             }
             if (n == 0) { x = '<div style="color:#888">Nessuna macchina nella scansione.</div>'; }
             el.innerHTML = x;
@@ -2930,6 +2945,64 @@ module.exports.pkgmanager = function (parent) {
             try { pluginHandler.pkgmanager.pkgOsSummaryRender(); } catch (e5) { } // v2.2.6
             pluginHandler.pkgmanager.pkgOsMachCountRefresh(); // v2.2.14
         } catch (e) { }
+    };
+
+    // v2.7.1: gruppo delle macchine SPUNTATE — l'installazione lavora sul
+    // gruppo selezionato nel dropdown «Sistema operativo» (default: il
+    // primo): se le macchine spuntate stanno in un ALTRO gruppo il vecchio
+    // flusso diceva «nessuna macchina selezionata» e non faceva NIENTE.
+    // Questa funzione trova il gruppo che contiene le spuntate (quello con
+    // piu' spuntate se spanning) e le eventuali escluse (altri gruppi).
+    obj.pkgOsMachGroupFor = function () {
+        try {
+            var run = window.pkgmanagerOsScan;
+            var plan = window.pkgmanagerOsPlan;
+            if ((run == null) || (plan == null) || (plan.groups == null)) { return null; }
+            var msel = (window.pkgmanagerOsMachSel != null) ? window.pkgmanagerOsMachSel : {};
+            var checked = [];
+            for (var nidC in run.machs) { if (msel[nidC] === true) { checked.push(nidC); } }
+            if (checked.length == 0) { return null; }
+            var counts = {}, best = null, bestN = 0;
+            for (var gi = 0; gi < checked.length; gi++) {
+                var nidG = checked[gi];
+                for (var gkG in plan.groups) {
+                    var gG = plan.groups[gkG];
+                    if ((gG != null) && (gG.machines != null) && (gG.machines[nidG] != null)) {
+                        counts[gkG] = ((counts[gkG] != null) ? (counts[gkG] + 1) : 1);
+                        if ((best == null) || (counts[gkG] > bestN)) { best = gkG; bestN = counts[gkG]; }
+                        break;
+                    }
+                }
+            }
+            if (best == null) { return null; }
+            var out = [];
+            for (var oi = 0; oi < checked.length; oi++) {
+                var gO = plan.groups[best];
+                if ((gO != null) && (gO.machines != null) && (gO.machines[checked[oi]] == null)) { out.push(String((run.machs[checked[oi]] != null) ? (run.machs[checked[oi]].name || checked[oi]) : checked[oi])); }
+            }
+            return { gk: best, count: bestN, out: out };
+        } catch (e) { return null; }
+    };
+
+    // v2.7.1: AUTO-COMMUTAZIONE del selettore gruppo sulle macchine spuntate.
+    // Ritorna il gruppo (eventuale nuovo) su cui installare; null = nessuna
+    // commutazione (le spuntate non sono in nessun gruppo del piano).
+    obj.pkgOsMachGroupAutoSwitch = function () {
+        try {
+            var plan = window.pkgmanagerOsPlan;
+            if (plan == null) { return null; }
+            var autoS = pluginHandler.pkgmanager.pkgOsMachGroupFor();
+            if ((autoS == null) || (autoS.gk == null) || (plan.groups[autoS.gk] == null)) { return null; }
+            if (autoS.gk == window.pkgmanagerOsPlanSel) { return plan.groups[autoS.gk]; }
+            var gL = plan.groups[autoS.gk];
+            var labelL = ((gL.distro || '') + ' ' + (gL.ver || '') + ((gL.codename != null) ? (' (' + gL.codename + ')') : ''));
+            window.pkgmanagerOsPlanSel = autoS.gk;
+            try { var selEl2 = document.getElementById('pkgmanagerOsPlanSel'); if (selEl2 != null) { selEl2.value = autoS.gk; } } catch (eSel2) { }
+            pluginHandler.pkgmanager.pkgMsg('Selettore «Sistema operativo» commutato su «' + labelL + '» — le macchine spuntate stanno in quel gruppo (il selettore era su un altro).');
+            if ((autoS.out != null) && (autoS.out.length > 0)) { pluginHandler.pkgmanager.pkgMsg('⚠ Escluse da questa installazione (in altri gruppi): ' + autoS.out.join(', ') + ' — spuntale da sole e rilancia per quel gruppo.'); }
+            try { pluginHandler.pkgmanager.pkgOsPlanRender(); } catch (eR2) { }
+            return gL;
+        } catch (e) { return null; }
     };
 
     // v2.2.14: SELEZIONE MACCHINE per l'installazione — stato globale per
@@ -3168,6 +3241,9 @@ module.exports.pkgmanager = function (parent) {
             var selKey = window.pkgmanagerOsPlanSel;
             if ((plan == null) || (selKey == null) || (plan.groups[selKey] == null)) { pluginHandler.pkgmanager.pkgMsg('Nessun piano: fai «Scansiona macchine».'); return; }
             var grp = plan.groups[selKey];
+            // v2.7.1: AUTO-COMMUTA il gruppo sulle macchine spuntate
+            var grpAuto = pluginHandler.pkgmanager.pkgOsMachGroupAutoSwitch();
+            if (grpAuto != null) { grp = grpAuto; selKey = window.pkgmanagerOsPlanSel; }
             // v2.2.21: GATE di coerenza client/server — se il codice client in
             // memoria e' piu' vecchio del server, avvisa (e chiede un reload)
             // invece di eseguire una logica obsoleta.

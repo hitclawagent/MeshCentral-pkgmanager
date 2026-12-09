@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.7.0** — requires MeshCentral **1.3.1**
+Current version: **2.7.1** — requires MeshCentral **1.3.1**
 
+> **2.7.1**: Group auto-switch on install — checked machines living in another OS group no longer yield "nessuna macchina selezionata": the plan selector jumps to the group owning them (most picks wins if they span groups, exclusions listed). Machine rows show a "[gruppo: …]" hint when there is more than one group.
+>
 > **2.7.0**: Real-time install progress — the agent buffers command output and delivers it only at the end, so installs looked frozen until the final dump. The install scripts now PING the server over HTTP at every step (op=instprog, same token as downloads): per-file download start, wusa start, per-KB decoded outcome, WUA search/download/install phases, dpkg phases, done marker. The client polls every 2s and the panel renders live per-machine lines with a per-file dedup plus an activity clock that turns into a red "no progress for Xm" freeze warning after 3 minutes of silence. Works for «Installa da store locale (airgap)», «Aggiorna online (Windows Update)» and the Linux dpkg path.
 >
 > **2.6.2**: Incremental plan during scan — one hung machine no longer blocks the rest: the plan is computed with the machines that already answered, and recalculated automatically as new answers arrive; machines without an answer are excluded from the plan (row stays "in attesa…") instead of being included with an empty inventory.
