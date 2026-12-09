@@ -20,6 +20,16 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.1 STORE GATE REASON (Mauro: «i file ci sono entrambi ma mi
+ *     dice mancanti»): when a file IS on disk but fails the size gate the
+ *     plan now carries the WHY — storeState=truncated (X bytes on Y
+ *     expected: download was interrupted) — shown in «Pacchetti rilevati»
+ *     as a red "✗ troncato X/Y MB" cell instead of a generic KB count, so
+ *     present-but-incomplete files are diagnosed at a glance. Expected size
+ *     unknown (HEAD failed): >512KB files pass. NB: verified live today —
+ *     KB5139773 real sizes 97766539 + 82544316 = 180310855 = the row sum,
+ *     and complete files DO pass the gate (pipeline test).
+ *
  *     v2.9.0 PERSISTENT INSTALL RUNS (Mauro: «avevo un aggiornamento in
  *     corso, ho aggiornato il plugin, ora non so piu' a che punto era»):
  *     the progress registry was RAM-only — a server/plugin restart (plugin
@@ -677,8 +687,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.0'; };
-    obj.version = '2.9.0';
+    obj.pkgClientVersion = function () { return '2.9.1'; };
+    obj.version = '2.9.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3153,7 +3163,7 @@ module.exports.pkgmanager = function (parent) {
                 if ((grp == null) || (grp.updates == null) || (grp.updates.length == 0)) { continue; } // v2.2.5: anche windows
                 for (var ui = 0; ui < grp.updates.length; ui++) {
                     var u = grp.updates[ui];
-                    rows.push({ key: grp.storeDirName + '/' + u.file, name: u.package, ver: u.version, code: ((grp.os == 'linux') ? grp.codename : ((grp.displayVer || grp.ver || grp.distro) + ' x64')), nmach: Object.keys(u.targets || {}).length, size: (u.size || 0), inStore: (u.inStore === true), title: u.title });
+                    rows.push({ key: grp.storeDirName + '/' + u.file, name: u.package, ver: u.version, code: ((grp.os == 'linux') ? grp.codename : ((grp.displayVer || grp.ver || grp.distro) + ' x64')), nmach: Object.keys(u.targets || {}).length, size: (u.size || 0), inStore: (u.inStore === true), title: u.title, storeState: (u.storeState || null), storeHave: (u.storeHave || null), storeExpect: (u.storeExpect || null) }); // v2.9.1: stato store con motivo
                 }
             }
             window.pkgmanagerOsPkgsRows = rows;
@@ -3182,7 +3192,12 @@ module.exports.pkgmanager = function (parent) {
                     x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
                     x += '<td style="padding:1px 4px;color:#888">' + EscapeHtml(r.code) + '</td>';
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + r.nmach + ' macch.</td>';
-                    x += '<td style="padding:1px 4px;text-align:right;color:#888">' + (r.inStore ? '<span style="color:#080">✓ in store</span>' : Math.round(r.size / 1024) + ' KB') + '</td></tr>';
+                    var storeCell;
+                    if (r.inStore) { storeCell = '<span style="color:#080">✓ in store</span>'; }
+                    else if (r.storeState == 'truncated') { storeCell = '<span style="color:#d00" title="File presente ma INCOMPLETO: ' + (r.storeHave || 0) + ' byte su ' + (r.storeExpect || 0) + ' attesi — il download era stato interrotto. «Scarica selezionati» lo rifinish.">✗ troncato ' + Math.round((r.storeHave || 0) / 1048576) + '/' + Math.round((r.storeExpect || 0) / 1048576) + ' MB</span>'; }
+                    else if (r.storeState == 'stale') { storeCell = '<span style="color:#a60" title="File microscopico senza size attesa dal catalogo">⚠ dubbio</span>'; }
+                    else { storeCell = Math.round(r.size / 1024) + ' KB'; }
+                    x += '<td style="padding:1px 4px;text-align:right;color:#888">' + storeCell + '</td></tr>';
                 }
                 x += '</table>';
             }
@@ -4447,7 +4462,26 @@ module.exports.pkgmanager = function (parent) {
                 u2.inStore = false; u2.sha384 = null;
                 // v2.2.10: controllo store per TUTTI gli OS: niente re-download
                 // di file gia' presenti (prima il check girava solo per linux)
-                try { var st2 = parent.fs.statSync(full2); if (st2.isFile() && (st2.size > 0) && ((u2.size == null) || (u2.size <= 0) || (st2.size >= u2.size))) { u2.inStore = true; u2.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(full2)).digest('hex'); } } catch (e) { } // v2.3.0: file da 0 byte riscaricati; v2.3.2: file TRONCATI (piu' piccoli della dimensione attesa, es. server spento a meta' writeFileSync) NON sono inStore -> riscaricati
+                try {
+                    var st2 = parent.fs.statSync(full2);
+                    // v2.3.0: file da 0 byte riscaricati; v2.3.2: file TRONCATI
+                    // (piu' piccoli della dimensione attesa) NON sono inStore.
+                    // v2.9.1: MOTIVO nel piano — il file c'e' ma non passa il
+                    // gate? Si dice perche' («troncato: X su Y attesi») invece
+                    // del generico «mancante»: diagnosi a colpo d'occhio.
+                    // Size attesa ignota (HEAD fallito): file > 512KB = buono.
+                    u2.storeState = null;
+                    if (st2.isFile() && (st2.size > 0)) {
+                        var expect2 = ((u2.size != null) && (u2.size > 0)) ? u2.size : 0;
+                        if ((expect2 > 0) && (st2.size < expect2)) {
+                            u2.storeState = 'truncated'; u2.storeHave = st2.size; u2.storeExpect = expect2; // v2.9.1: presente ma incompleto
+                        } else if ((expect2 == 0) && (st2.size < 524288)) {
+                            u2.storeState = 'stale'; u2.storeHave = st2.size; u2.storeExpect = 0; // v2.9.1: microscopico senza size attesa
+                        } else {
+                            u2.inStore = true; u2.sha384 = crypto.createHash('sha384').update(parent.fs.readFileSync(full2)).digest('hex');
+                        }
+                    }
+                } catch (e) { }
             }
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
             // v2.6.0: stato aggiornamento PER MACCHINA — mancanti (totali) e
