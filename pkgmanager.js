@@ -20,6 +20,23 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.7.0 REAL-TIME INSTALL PROGRESS (Mauro: «mi serve sapere in tempo
+ *     reale se le macchine si frizzano o se gli aggiornamenti danno errori
+ *     non visibili»): the MeshCentral agent BUFFERS the whole command
+ *     output and delivers it only when the command ends — so the per-KB
+ *     "in corso" lines never streamed live. New channel, independent of the
+ *     agent: the install scripts PING the server over HTTP (pkgstore.ashx
+ *     op=instprog, same token as the .msu/.deb downloads, curl --max-time
+ *     5) at EVERY step — download start, sha check, wusa start, per-KB
+ *     outcome, dpkg phases, done marker — the server keeps a per-rid log
+ *     and the client polls it every 2s (pluginaction instprog -> method
+ *     pkgInstallProg). The panel now renders LIVE lines (final agent dump
+ *     still wins when it arrives), a per-file dedup, and an idle clock per
+ *     machine: "attiva Xm Ys" that turns into a red "⚠ nessun progresso da
+ *     Xm" after 3 minutes of silence — freeze now visible. Windows airgap,
+ *     Windows Update (WUA) and Linux dpkg paths all ping. Cleanup: rid
+ *     registry deleted on run end (instprogclear) or after 4h TTL.
+ *
  *     v2.6.2 INCREMENTAL PLAN (Mauro: «una macchina bloccata non deve
  *     bloccare le altre»): the plan no longer waits for every machine to
  *     answer (or the 180s cap) — as soon as machines answer, a PARTIAL plan
@@ -610,8 +627,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.6.2'; };
-    obj.version = '2.6.2';
+    obj.pkgClientVersion = function () { return '2.7.0'; };
+    obj.version = '2.7.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -890,7 +907,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -952,6 +969,7 @@ module.exports.pkgmanager = function (parent) {
                     if ((nidIR != null) && (ir.machs[nidIR] != null)) {
                         var txt0 = String((message.result == null) ? '' : message.result);
                         ir.machs[nidIR].lines.push(txt0);
+                        ir.machs[nidIR].lastAt = Date.now(); // v2.7.0: attivita' = viva
                         if (ir.machs[nidIR].lines.join('\n').indexOf('__pkgmInstallDone') >= 0) { ir.machs[nidIR].done = true; }
                         pluginHandler.pkgmanager.pkgInstallProgressRender();
                     }
@@ -2639,27 +2657,35 @@ module.exports.pkgmanager = function (parent) {
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(grp.machines[nid]); }
             }
             if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
+            var hasD2Dialog = (typeof d2runBegin == 'function');
+            var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
+            var wuaBase = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken);
             var ps = [
                 "$ErrorActionPreference='Continue'",
+                "$wbase='" + wuaBase + "'",
+                "$rid='" + responseid + "'",
+                "$me=[Environment]::MachineName",
+                "$purl=$wbase+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
+                "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
+                "PING '__pkgmPhase: avvio Windows Update'",
                 "$session=New-Object -ComObject Microsoft.Update.Session",
                 "$session.ClientApplicationID='MeshCentral-pkgmanager'",
                 "$searcher=$session.CreateUpdateSearcher()",
-                "Write-Output '__pkgmWuaSearch: ricerca aggiornamenti in corso (puo richiedere minuti)...'",
+                "Write-Output '__pkgmWuaSearch: ricerca aggiornamenti in corso (puo richiedere minuti)...'; PING '__pkgmWuaSearch: ricerca aggiornamenti in corso (puo richiedere minuti)...'",
                 "$sr=$searcher.Search('IsInstalled=0 and Type=''Software'' and IsHidden=0')",
-                "Write-Output ('__pkgmWuaFound:'+ $sr.Updates.Count)",
+                "Write-Output ('__pkgmWuaFound:'+ $sr.Updates.Count); PING ('__pkgmWuaFound:'+ $sr.Updates.Count)",
                 "$coll=New-Object -ComObject Microsoft.Update.UpdateColl",
-                "foreach($u in $sr.Updates){ if($u.InstallationBehavior.CanRequestUserInput){Write-Output ($u.Title+': SALTATO (richiede input utente)');continue}; if(-not $u.EulaAccepted){$u.AcceptEula()|Out-Null}; [void]$coll.Add($u); Write-Output ($u.Title+': in coda') }",
-                "if($coll.Count -eq 0){Write-Output 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata';Write-Output '__pkgmInstallDone';exit}",
-                "$dl=$session.CreateUpdateDownloader();$dl.Updates=$coll;$dr=$dl.Download()",
-                "Write-Output ('__pkgmWuaDownloaded:'+ $dr.ResultCode)",
-                "$inst=$session.CreateUpdateInstaller();$inst.Updates=$coll;$ir=$inst.Install()",
+                "foreach($u in $sr.Updates){ if($u.InstallationBehavior.CanRequestUserInput){Write-Output ($u.Title+': SALTATO (richiede input utente)'); PING ($u.Title+': SALTATO (richiede input utente)'); continue}; if(-not $u.EulaAccepted){$u.AcceptEula()|Out-Null}; [void]$coll.Add($u); Write-Output ($u.Title+': in coda'); PING ($u.Title+': in coda') }",
+                "if($coll.Count -eq 0){Write-Output 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; PING 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit}",
+                "$dl=$session.CreateUpdateDownloader();$dl.Updates=$coll; PING '__pkgmPhase: download in corso (puo richiedere minuti)...' ; $dr=$dl.Download()",
+                "Write-Output ('__pkgmWuaDownloaded:'+ $dr.ResultCode); PING ('__pkgmWuaDownloaded:'+ $dr.ResultCode)",
+                "$inst=$session.CreateUpdateInstaller();$inst.Updates=$coll; PING '__pkgmPhase: installazione in corso (puo richiedere molti minuti)...' ; $ir=$inst.Install()",
                 "$t=@{2='OK';3='OK (con errori)';4='ERR';5='annullato'}",
-                "for($i=0;$i -lt $coll.Count;$i++){ $r=$ir.GetUpdateResult($i); $x=$t[[int]$r.ResultCode]; if($x -eq $null){$x=('codice '+$r.ResultCode)}; $h=$r.HResult; $hx=''; if($h -ne 0){$hx=(' (0x{0:x})' -f $h)}; Write-Output ($coll.Item($i).Title+': '+$x+$hx) }",
-                "if($ir.RebootRequired){Write-Output 'REBOOT: RICHIESTO — riavvio manuale per completare'}else{Write-Output 'REBOOT: non richiesto'}",
-                "Write-Output '__pkgmInstallDone'"
+                "for($i=0;$i -lt $coll.Count;$i++){ $r=$ir.GetUpdateResult($i); $x=$t[[int]$r.ResultCode]; if($x -eq $null){$x=('codice '+$r.ResultCode)}; $h=$r.HResult; $hx=''; if($h -ne 0){$hx=(' (0x{0:x})' -f $h)}; Write-Output ($coll.Item($i).Title+': '+$x+$hx); PING ($coll.Item($i).Title+': '+$x+$hx) }",
+                "if($ir.RebootRequired){Write-Output 'REBOOT: RICHIESTO — riavvio manuale per completare'; PING 'REBOOT: RICHIESTO — riavvio manuale per completare'}else{Write-Output 'REBOOT: non richiesto'; PING 'REBOOT: non richiesto'}",
+                "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'"
             ].join('; ');
-            var hasD2Dialog = (typeof d2runBegin == 'function');
-            var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked);
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'wua');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
             pluginHandler.pkgmanager.pkgMsg('Aggiornamento ONLINE (Windows Update) avviato su ' + picked.length + ' macchina/e — ricerca/download/installazione decisi da Windows stesso; riavvio manuale.' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : ''));
@@ -2672,10 +2698,62 @@ module.exports.pkgmanager = function (parent) {
     // comando stampa '__pkgmInstallDone' come marker di fine per macchina.
     obj.pkgInstallRunBegin = function (rid, kind, machines, names, mode) {
         try {
+            // v2.7.0: spegni il poll della run precedente (una alla volta)
+            if ((window.pkgmanagerInstallRun != null) && (window.pkgmanagerInstallRun.timer != null)) { try { clearInterval(window.pkgmanagerInstallRun.timer); } catch (eT) { } }
             var machs = {};
-            for (var i = 0; i < machines.length; i++) { var nid = machines[i]; machs[nid] = { name: (names[nid] || nid), lines: [], done: false }; }
-            window.pkgmanagerInstallRun = { rid: rid, started: Date.now(), kind: kind, machs: machs , mode: (mode || null) };
+            for (var i = 0; i < machines.length; i++) { var nid = machines[i]; machs[nid] = { name: (names[nid] || nid), lines: [], live: [], done: false, lastAt: null }; }
+            var run = window.pkgmanagerInstallRun = { rid: rid, started: Date.now(), kind: kind, machs: machs , mode: (mode || null), timer: null, polls: 0, since: {} };
+            // v2.7.0: POLL ogni 2s del progresso via HTTP ping (op=instprog):
+            // la macchina pinga il server a ogni step perche' l'agente
+            // bufferizza l'output (consegnato solo a fine comando) — il poll
+            // rende l'avanzamento REALE (download/wusa/fase) + freeze visibile.
+            run.timer = setInterval(function () {
+                try {
+                    var r2 = window.pkgmanagerInstallRun;
+                    if ((r2 == null) || (r2.timer == null)) { return; }
+                    var doneN = 0, totN = 0;
+                    for (var mn in r2.machs) { totN++; if (r2.machs[mn].done) { doneN++; } }
+                    r2.polls++;
+                    if ((doneN >= totN) || (r2.polls > 1350)) { // tutte fatte o cap 45 min
+                        try { clearInterval(r2.timer); } catch (e2b) { } r2.timer = null;
+                        try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogclear', rid: r2.rid }); } catch (eC) { }
+                        pluginHandler.pkgmanager.pkgInstallProgressRender();
+                        return;
+                    }
+                    meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprog', rid: r2.rid, since: r2.since });
+                    pluginHandler.pkgmanager.pkgInstallProgressRender(); // aggiorna il timer di inattivita'
+                } catch (eP) { }
+            }, 2000);
             pluginHandler.pkgmanager.pkgInstallProgressRender();
+        } catch (e) { }
+    };
+
+    // v2.7.0: risposte del poll instprog dal server (method pkgInstallProg).
+    // Le righe di avanzamento (hostname m -> macchina per nome) si accodano
+    // a mm.live e marcano l'attivita' (mm.lastAt) + il done (marker via ping).
+    obj.pkgInstallProg = function (server, message) {
+        try {
+            var run = window.pkgmanagerInstallRun;
+            if ((run == null) || (message == null) || (message.rid == null) || (message.rid != run.rid)) { return; }
+            var machs = ((message.machs != null) && (typeof message.machs == 'object')) ? message.machs : {};
+            for (var mk in machs) {
+                var mm = null;
+                for (var nidP in run.machs) {
+                    var nmP = String(run.machs[nidP].name).toLowerCase();
+                    var mkP = String(mk).toLowerCase();
+                    if ((nmP == mkP) || (nmP.indexOf(mkP) == 0) || (mkP.indexOf(nmP) == 0)) { mm = run.machs[nidP]; break; }
+                }
+                if ((mm == null) && (Object.keys(run.machs).length == 1)) { for (var nid1 in run.machs) { mm = run.machs[nid1]; } }
+                if (mm == null) { continue; }
+                var arr = ((machs[mk].lines != null) && Array.isArray(machs[mk].lines)) ? machs[mk].lines : [];
+                for (var ai = 0; ai < arr.length; ai++) {
+                    mm.live.push(String(arr[ai]));
+                    if (String(arr[ai]).indexOf('__pkgmInstallDone') >= 0) { mm.done = true; }
+                }
+                if (arr.length > 0) { mm.lastAt = Date.now(); }
+                if (machs[mk].seq != null) { run.since[mk] = machs[mk].seq; }
+            }
+            if (Object.keys(machs).length > 0) { pluginHandler.pkgmanager.pkgInstallProgressRender(); }
         } catch (e) { }
     };
 
@@ -2696,11 +2774,21 @@ module.exports.pkgmanager = function (parent) {
             x += '<div style="height:10px;background:#ddd;border-radius:5px;margin-bottom:8px"><div style="height:10px;background:#080;border-radius:5px;width:' + pct + '%"></div></div>';
             for (var j = 0; j < nids.length; j++) {
                 var nid = nids[j], mm = run.machs[nid];
-                var chunk = mm.lines.join('\n');
+                // v2.7.0: se e' arrivato il dump finale (agente) vince lui,
+                // ALTRIMENTI si guarda il LIVE via ping HTTP (2s di risoluzione)
+                var src = ((mm.lines != null) && (mm.lines.length > 0)) ? mm.lines : ((mm.live != null) ? mm.live : []);
+                var chunk = src.join('\n');
                 var stato;
                 if (mm.done) { stato = '<span style="color:#080">completata</span>'; }
                 else if (chunk != '') { stato = '<span style="color:#a60">in corso…</span>'; }
                 else { stato = '<span style="color:#888">in attesa di risposta…</span>'; }
+                // v2.7.0: attivita' recente (ping o chunk) — se e' passata piu'
+                // di 3 minuti senza nulla, allarme freeze (wusa lungo o blocco)
+                if ((!mm.done) && (mm.lastAt != null)) {
+                    var idleS = Math.round((Date.now() - mm.lastAt) / 1000);
+                    var freezed = (idleS >= 180);
+                    stato += ' <span style="color:' + ((freezed) ? '#d00' : '#888') + ';font-size:11px">— ' + ((freezed) ? '⚠ nessun progresso da ' : 'attiva ') + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>';
+                }
                 x += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(mm.name) + '</b> — ' + stato;
                 if (chunk != '') {
                     var kbLines = [];
@@ -2711,7 +2799,7 @@ module.exports.pkgmanager = function (parent) {
                     var fileOrder = [];
                     for (var k2 = 0; k2 < ls.length; k2++) {
                         var t2 = ls[k2].trim();
-                        var mf2 = /^([^:\r\n]+\.msu):/i.exec(t2);
+                        var mf2 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t2); // v2.7.0: dedup anche .deb
                         if (mf2 != null) {
                             var fk2 = mf2[1].toLowerCase();
                             if (byFile[fk2] == null) { fileOrder.push(mf2[1]); }
@@ -2720,7 +2808,9 @@ module.exports.pkgmanager = function (parent) {
                     }
                     for (var k = 0; k < ls.length; k++) {
                         var t = ls[k].trim();
-                        var mf1 = /^([^:\r\n]+\.msu):/i.exec(t);
+                        var wasPhase = false; // v2.7.0: riga di fase dal ping (avvio/download/dpkg/...)
+                        if (t.indexOf('__pkgmPhase: ') === 0) { t = t.slice(13); wasPhase = true; }
+                        var mf1 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t);
                         if (mf1 != null) {
                             var last2 = byFile[mf1[1].toLowerCase()];
                             if (last2 !== t) { continue; } // riga superata (es. in corso -> finale)
@@ -2728,10 +2818,11 @@ module.exports.pkgmanager = function (parent) {
                         // v2.3.0: righe della modalita' Windows Update online
                         if ((run.mode == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
                         if ((run.mode == 'wua') && (t == '__pkgmInstallDone')) { continue; }
-                        if ((run.mode == 'wua') || /\.(msu|deb):/i.test(t)) {
+                        if ((run.mode == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
                             var icon = '•';
                             if (run.mode == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
-                            if (t.indexOf('installazione in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
+                            if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; } // v2.7.0: fase download live
+                            else if (t.indexOf('installazione in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
                             else if (t.indexOf('RIAVVIO') >= 0) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; }
                             else if (t.indexOf('ERR') >= 0) { icon = '<span style="color:#d00">✗</span>'; }
                             else if (t.indexOf('gia installato') >= 0) { icon = '<span style="color:#888">=</span>'; }
@@ -3105,31 +3196,38 @@ module.exports.pkgmanager = function (parent) {
             var base = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent(grp.storeDirName + '/');
             var fl = [];
             for (var j = 0; j < have.length; j++) { fl.push("@{n='" + have[j].file + "';s='" + have[j].sha384 + "'}"); }
+            var hasD2Dialog = (typeof d2runBegin == 'function');
+            var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
             var ps = [
                 "$ErrorActionPreference='Continue'",
                 "[Net.ServicePointManager]::ServerCertificateValidationCallback={ $true }",
                 "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12",
                 "$files=@(" + fl.join(',') + ")",
                 "$base='" + base + "'",
+                "$rid='" + responseid + "'",
+                "$me=[Environment]::MachineName",
+                "$purl=$base+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
+                "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
+                "PING ('__pkgmPhase: avvio installazione ('+$files.Count+' file)')",
                 "foreach($f in $files){",
                 " $o=Join-Path $env:TEMP $f.n",
                 " try{",
+                "  PING ($f.n+': download in corso')",
                 "  $u=$base+[uri]::EscapeDataString($f.n); $dl=$false; $errD=''",
 "  & curl.exe -ksS -f -o $o $u 2>$null; if($LASTEXITCODE -eq 0){$dl=$true}else{$errD=('curl('+$LASTEXITCODE+')')}",
 "  if(-not $dl){ Remove-Item $o -ErrorAction SilentlyContinue; Import-Module BitsTransfer -ErrorAction SilentlyContinue; Start-BitsTransfer -Source $u -Destination $o -ErrorAction Stop; $dl=(Test-Path $o) }",
 "  if(-not $dl){ throw ('download fallito: '+$errD+'/bits') }",
                 "  $h=(Get-FileHash $o -Algorithm SHA384).Hash.ToLower()",
-                "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde');continue}",
-                "  Write-Output ($f.n+': installazione in corso...')",
+                "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde'); PING ($f.n+': ERR sha384 non corrisponde'); continue}",
+                "  Write-Output ($f.n+': installazione in corso...'); PING ($f.n+': installazione in corso...')",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
-                "  $c=$p.ExitCode",
-                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -ge 2359296){Write-Output ($f.n+': OK (codice WU '+$c+')')}elseif($c -eq 2){Write-Output ($f.n+': ERR 2 — file non valido o non applicabile')}elseif($c -eq -2145116137){Write-Output ($f.n+': ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}elseif($c -eq -2145124329){Write-Output ($f.n+': NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
-                " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message)}",
+                "  $c=$p.ExitCode; $o2=''",
+                "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+')')}",
+                "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",
+                " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message); PING ($f.n+': ERR '+$_.Exception.Message)}",
                 "}",
-                "Write-Output '__pkgmInstallDone'"
+                "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'"
             ].join('; ');
-            var hasD2Dialog = (typeof d2runBegin == 'function');
-            var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked);
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines);
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
@@ -3142,14 +3240,20 @@ module.exports.pkgmanager = function (parent) {
             if (have.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessun file disponibile nello store: usa «Scarica i mancanti sul server» prima di installare.'); return; }
             var missCnt = grp.updates.length - have.length;
             var base = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent(grp.storeDirName + '/');
+            var hasD2DialogL = (typeof d2runBegin == 'function');
+            var responseid2 = hasD2DialogL ? d2runBegin(online) : pluginHandler.pkgmanager.pkgD2Pending(online); // v2.7.0: PRIMA della cmd — il rid va nei ping HTTP
+            var pingB = base + '&op=instprog&rid=' + encodeURIComponent(responseid2) + '&m=';
+            // v2.7.0: ping shell — la macchina segnala ogni fase via curl
+            // (curl esiste per costruzione: scarica i deb con la stessa cmd)
+            var pingFn = "p(){ l=$(printf %s \"$1\" | sed 's/%/%25/g; s/ /%20/g; s/&/%26/g'); curl -ksS --max-time 5 '" + pingB + "$(hostname -s 2>/dev/null || hostname)&l='\"$l\" >/dev/null 2>&1; } ; ";
             var parts = [];
             for (var i = 0; i < have.length; i++) {
                 var u = have[i]; var f = u.file;
-                parts.push("curl -kfsSL -o /tmp/" + f + " '" + base + encodeURIComponent(f) + "' && echo '" + u.sha384 + "  /tmp/" + f + "' | sha384sum -c -");
+                parts.push("p \"" + f + ": download in corso\" && curl -kfsSL -o /tmp/" + f + " '" + base + encodeURIComponent(f) + "' && echo '" + u.sha384 + "  /tmp/" + f + "' | sha384sum -c - && p \"" + f + ": scaricato, sha384 ok\"");
             }
             var debs = have.map(function (u2) { return '/tmp/' + u2.file; });
-            parts.push('sudo -n dpkg -i ' + debs.join(' '));
-            var cmd = parts.join(' && ') + ' ; echo __pkgmInstallDone'; // v2.2.19: marker fine per macchina
+            parts.push('p "__pkgmPhase: dpkg -i in corso (' + debs.length + ' deb)" && sudo -n dpkg -i ' + debs.join(' ') + ' ; p "__pkgmPhase: dpkg terminato"');
+            var cmd = pingFn + 'p "__pkgmPhase: avvio installazione (' + have.length + ' deb)" ; ' + parts.join(' && ') + ' ; echo __pkgmInstallDone ; p "__pkgmInstallDone"'; // v2.7.0: ping + marker (marker sempre emesso anche se dpkg fallisce)
             // v2.0.9: solo le macchine SCELTE (checkbox per gruppo) e online;
             // offline vengono segnalate ma escluse (il server rifiuterebbe).
             var picked = [], skippedOff = [], notSel = [];
@@ -3168,9 +3272,7 @@ module.exports.pkgmanager = function (parent) {
                 pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate» (tutte/nessuna nell intestatura del riquadro)' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.');
                 return;
             }
-            var hasD2Dialog = (typeof d2runBegin == 'function');
-            var responseid = hasD2Dialog ? d2runBegin(online) : pluginHandler.pkgmanager.pkgD2Pending(online);
-            pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Linux', online, grp.machines);
+            pluginHandler.pkgmanager.pkgInstallRunBegin(responseid2, 'Linux', online, grp.machines);
             meshserver.send({ action: 'runcommands', nodeids: online, type: 3, cmds: cmd, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione aggiornamenti completata', 2040000); }
@@ -3667,6 +3769,7 @@ module.exports.pkgmanager = function (parent) {
     // upload/delete: session-authenticated full site admin). Devices download
     // from THIS server only — no internet is ever involved.
     obj.dlToken = crypto.randomBytes(24).toString('hex');
+    obj.installProg = {}; // v2.7.0: avanzamento install via ping HTTP (op=instprog)
     obj.storePath = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'store');
     obj.artifactCache = {}; // "<pkgid>/<file>" -> { sha384, mtime }
     // v2.0.7: MUTEX per le scritture del catalogo. I bundle multipli creati
@@ -3833,6 +3936,29 @@ module.exports.pkgmanager = function (parent) {
     obj.handleStoreGet = function (req, res) {
         try {
             if ((req.query == null) || (req.query.t !== obj.dlToken)) { res.status(403).send('Forbidden'); return; }
+            // v2.7.0: PROGRESSO INSTALLAZIONE (op=instprog) — la macchina
+            // pinga il server a OGNI step con lo stesso token dei download
+            // (curl); il client legge con il poll pluginaction 'instprog'.
+            // Serve perche' l'agente MeshCentral bufferizza l'output del
+            // comando e lo consegna SOLO a fine esecuzione: cosi' l'avanzamento
+            // e' reale anche durante i wusa lunghi.
+            if (String(req.query.op || '') == 'instprog') {
+                var rid7 = String(req.query.rid || '').slice(0, 64);
+                var m7 = String(req.query.m || '').slice(0, 64);
+                var l7 = String(req.query.l || '').slice(0, 300);
+                if ((rid7 != '') && (m7 != '') && (l7 != '')) {
+                    var pr7 = obj.installProg[rid7];
+                    if (pr7 == null) { pr7 = obj.installProg[rid7] = { machs: {} }; }
+                    if (pr7.cleanup != null) { try { clearTimeout(pr7.cleanup); } catch (eC7) { } }
+                    pr7.lastAt = Date.now();
+                    pr7.cleanup = setTimeout(function () { try { delete obj.installProg[rid7]; } catch (eD7) { } }, 4 * 3600 * 1000);
+                    var pm7 = pr7.machs[m7];
+                    if (pm7 == null) { pm7 = pr7.machs[m7] = { seq: 0, lines: [] }; }
+                    if (pm7.lines.length < 2000) { pm7.lines.push(l7); pm7.seq++; }
+                }
+                try { res.status(204).end(); } catch (eE7) { }
+                return;
+            }
             var p = String(req.query.p || '');
             var full = parent.path.join(obj.storePath, p);
             if ((full.indexOf(obj.storePath) !== 0) || (full == obj.storePath) || (p.indexOf('..') >= 0)) { res.status(400).send('Bad path'); return; }
@@ -4801,6 +4927,28 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
             obj.plog('binretry: ritento il download dei binari del downloader su richiesta admin.');
             setTimeout(function () { try { obj.ensureBinaries(); } catch (e3) { } }, 100);
             try { obj.replyCatalog(session, null, 'Ricerca/estrazione binari del downloader rilanciata.'); } catch (e4) { }
+            return;
+        }
+        // v2.7.0: POLL del progresso installazione (alimentato da op=instprog).
+        // Non admin: risposta vuota silenziosa (niente spam pkgDenied nel poll).
+        if (command.pluginaction == 'instprog') {
+            var rid8 = String(command.rid || '');
+            var since8 = ((command.since != null) && (typeof command.since == 'object')) ? command.since : {};
+            var out8 = {};
+            var pr8 = obj.installProg[rid8];
+            if ((pr8 != null) && isAdmin) {
+                for (var m8 in pr8.machs) {
+                    var s8 = ((since8[m8] != null) ? (parseInt(since8[m8], 10) || 0) : 0);
+                    var pm8 = pr8.machs[m8];
+                    if (pm8.seq > s8) { out8[m8] = { seq: pm8.seq, lines: pm8.lines.slice(s8) }; }
+                }
+            }
+            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgInstallProg', rid: rid8, machs: out8 }); } catch (eS8) { }
+            return;
+        }
+        // v2.7.0: pulizia del registro progresso a fine run
+        if (command.pluginaction == 'instprogclear') {
+            if (isAdmin) { try { delete obj.installProg[String(command.rid || '')]; } catch (eC8) { } }
             return;
         }
         // v2.2.0: CODA DEI LOG DEL PLUGIN
