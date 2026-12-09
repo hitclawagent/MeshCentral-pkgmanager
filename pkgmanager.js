@@ -20,6 +20,21 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.0 PERSISTENT INSTALL RUNS (Mauro: «avevo un aggiornamento in
+ *     corso, ho aggiornato il plugin, ora non so piu' a che punto era»):
+ *     the progress registry was RAM-only — a server/plugin restart (plugin
+ *     update) lost the panel and every trace. Runs are now persisted:
+ *     install-runs/inst-<rid>.json (meta: kind/mode/machines/started/done)
+ *     + inst-<rid>.log (one JSON line per pinged progress line). The client
+ *     registers the run meta at start (instprogbegin) and, when the OS view
+ *     opens, asks for the active runs (instprogstate -> pkgInstallState) and
+ *     RESUMES the newest unfinished one: panel repopulated with the pinged
+ *     lines saved on disk, idle clock and 2s poll reattached. Completed runs
+ *     are marked done on disk (TTL 24h) and not resumed. NB: the PS script on
+ *     the machine keeps pinging its rid after the server restarts, so new
+ *     steps still stream in (lines pinged while the server was down are
+ *     fire-and-forget and lost).
+ *
  *     v2.8.0 MULTIFILE CATALOG (Mauro: «lo scarico, dice scaricato, ma il
  *     piano continua a dirlo mancante, anche dopo il riavvio»): KB5139773
  *     is the ".NET Framework 3.5+4.8+4.8.1" CU whose DownloadDialog offers
@@ -662,8 +677,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.8.0'; };
-    obj.version = '2.8.0';
+    obj.pkgClientVersion = function () { return '2.9.0'; };
+    obj.version = '2.9.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -942,7 +957,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1294,7 +1309,7 @@ module.exports.pkgmanager = function (parent) {
             var bo = document.getElementById('LeftMenuOsUpdates');
             if (bo != null) bo.style.opacity = '1';
             pluginHandler.pkgmanager.pkgOsPluginRender();
-            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); } } catch (e2) { }
+            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); pluginHandler.pkgmanager.pkgInstallStateRequest(); } } catch (e2) { } // v2.9.0: resume installazioni attive
         } catch (e) { console.log('pkgmanager osplugin open failed: ' + e); }
     };
 
@@ -2738,6 +2753,9 @@ module.exports.pkgmanager = function (parent) {
         try {
             // v2.7.0: spegni il poll della run precedente (una alla volta)
             if ((window.pkgmanagerInstallRun != null) && (window.pkgmanagerInstallRun.timer != null)) { try { clearInterval(window.pkgmanagerInstallRun.timer); } catch (eT) { } }
+            // v2.9.0: META al server — kind/mode/machines persistiti su disco
+            // per il RESUME dopo riavvio del server/plugin o refresh della pagina
+            try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogbegin', rid: rid, kind: kind, mode: (mode || null), machines: names }); } catch (eB0) { }
             var machs = {};
             for (var i = 0; i < machines.length; i++) { var nid = machines[i]; machs[nid] = { name: (names[nid] || nid), lines: [], live: [], done: false, lastAt: null }; }
             var run = window.pkgmanagerInstallRun = { rid: rid, started: Date.now(), kind: kind, machs: machs , mode: (mode || null), timer: null, polls: 0, since: {} };
@@ -2764,6 +2782,63 @@ module.exports.pkgmanager = function (parent) {
             }, 2000);
             pluginHandler.pkgmanager.pkgInstallProgressRender();
         } catch (e) { }
+    };
+
+    // v2.9.0: RESUME — chiedi le run attive al server (alla apertura della
+    // vista OS o dopo un refresh) e riprendi l'ultima non completata.
+    obj.pkgInstallStateRequest = function () {
+        try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogstate' }); } catch (e9) { }
+    };
+
+    obj.pkgInstallState = function (server, message) {
+        try {
+            var cur = window.pkgmanagerInstallRun;
+            if ((cur != null) && (cur.timer != null)) { return; } // una run e' gia attiva in questa pagina
+            if ((message == null) || (!Array.isArray(message.runs))) { return; }
+            // la run piu' recente con ALMENO una macchina non completata
+            var pick2 = null;
+            for (var i2 = 0; i2 < message.runs.length; i2++) {
+                var r2 = message.runs[i2];
+                if ((r2 == null) || (r2.rid == null) || (r2.machines == null)) { continue; }
+                var anyLive2 = false;
+                try { for (var mk2 in r2.machs) { if (r2.machs[mk2] != null) { if (r2.machs[mk2].done !== true) { anyLive2 = true; break; } } else { anyLive2 = true; break; } } } catch (eL2) { }
+                if (!anyLive2) { continue; } // gia' tutta completata: niente da riprendere
+                if ((pick2 == null) || ((r2.started != null) && ((pick2.started == null) || (r2.started > pick2.started)))) { pick2 = r2; }
+            }
+            if (pick2 == null) { return; }
+            // ricostruisci la run locale: machs con nomi dai meta del server
+            var nids2 = Object.keys(pick2.machines);
+            var names2 = {};
+            for (var nk2 = 0; nk2 < nids2.length; nk2++) { names2[nids2[nk2]] = (pick2.machines[nids2[nk2]] || nids2[nk2]); }
+            pluginHandler.pkgmanager.pkgInstallRunBegin(pick2.rid, (pick2.kind || '?'), nids2, names2, (pick2.mode || null)); // poll + pannello partono da qui
+            var run2 = window.pkgmanagerInstallRun;
+            if (run2 != null) {
+                run2.started = ((pick2.started != null) ? pick2.started : run2.started); // orologio coerente col passato
+                // righe storiche + done + since (il primo poll non deve rimandarle)
+                var nLive = 0;
+                for (var mI2 in pick2.machs) {
+                    var rM2 = run2.machs[mI2];
+                    if (rM2 == null) {
+                        // la chiave del registro e' l'HOSTNAME: match per nome macchina
+                        var hostL = String(mI2).toLowerCase();
+                        for (var nidI2 in run2.machs) {
+                            var nameL = String(run2.machs[nidI2].name).toLowerCase();
+                            if ((nameL == hostL) || (nameL.indexOf(hostL) == 0) || (hostL.indexOf(nameL) == 0)) { rM2 = run2.machs[nidI2]; break; }
+                        }
+                    }
+                    if (rM2 == null) { continue; }
+                    var arr2 = ((pick2.machs[mI2] != null) && Array.isArray(pick2.machs[mI2].lines)) ? pick2.machs[mI2].lines : [];
+                    for (var a2 = 0; a2 < arr2.length; a2++) {
+                        rM2.live.push(String(arr2[a2]));
+                        if (String(arr2[a2]).indexOf('__pkgmInstallDone') >= 0) { rM2.done = true; }
+                    }
+                    if (arr2.length > 0) { rM2.lastAt = ((pick2.lastAt != null) ? pick2.lastAt : Date.now()); nLive++; }
+                    run2.since[mI2] = ((pick2.machs[mI2] != null) && (pick2.machs[mI2].seq != null)) ? pick2.machs[mI2].seq : arr2.length;
+                }
+                pluginHandler.pkgmanager.pkgMsg('Installazione RIPRESA (' + (pick2.kind || '?') + '): la vista e stata riaperta/aggiornata — avanzamento ricollegato, ' + nLive + ' macchina/e con righe.');
+            }
+            pluginHandler.pkgmanager.pkgInstallProgressRender();
+        } catch (eS) { console.log('pkgmanager install state resume failed: ' + eS); }
     };
 
     // v2.7.0: risposte del poll instprog dal server (method pkgInstallProg).
@@ -3875,6 +3950,69 @@ module.exports.pkgmanager = function (parent) {
     // from THIS server only — no internet is ever involved.
     obj.dlToken = crypto.randomBytes(24).toString('hex');
     obj.installProg = {}; // v2.7.0: avanzamento install via ping HTTP (op=instprog)
+    // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
+    // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
+    // nessuna traccia di dove erano le macchine. Ogni run ora viene scritta
+    // su disco: install-runs/inst-<rid>.json (meta: kind/mode/machines/
+    // started/done) + inst-<rid>.log (righe pingate, una JSON per riga).
+    // Al boot il registro si ricarica dalle run non completate (ultime 24h)
+    // e la vista OS le riprende: pannello ripopolato + poll riattivato.
+    obj.installRunsDir = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'install-runs');
+    obj.saveRunMeta = function (rid) {
+        try {
+            var pr2 = obj.installProg[rid];
+            if ((pr2 == null) || (pr2.meta == null)) { return; }
+            parent.fs.mkdirSync(obj.installRunsDir, { recursive: true });
+            parent.fs.writeFileSync(parent.path.join(obj.installRunsDir, 'inst-' + String(rid).replace(/[^a-zA-Z0-9_-]/g, '_') + '.json'), JSON.stringify(pr2.meta));
+        } catch (eM2) { obj.plog('run meta save fallita (' + rid + '): ' + eM2); }
+    };
+    obj.appendRunLine = function (rid7, m7, l7) {
+        try {
+            parent.fs.mkdirSync(obj.installRunsDir, { recursive: true });
+            // appendSYNC (~300 byte): la riga e' su disco PRIMA che il ping
+            // risponda 204 — nessuna riga persa se il server muore subito dopo
+            parent.fs.appendFileSync(parent.path.join(obj.installRunsDir, 'inst-' + String(rid7).replace(/[^a-zA-Z0-9_-]/g, '_') + '.log'), JSON.stringify({ t: Date.now(), m: String(m7).slice(0, 64), l: String(l7).slice(0, 300) }) + '\n');
+        } catch (eA2) { }
+    };
+    obj.loadInstallRuns = function () {
+        try {
+            var names2 = [];
+            try { names2 = parent.fs.readdirSync(obj.installRunsDir); } catch (eR2) { return; }
+            var now2 = Date.now();
+            for (var i2 = 0; i2 < names2.length; i2++) {
+                if (/\.json$/.test(names2[i2]) !== true) { continue; }
+                var full2 = parent.path.join(obj.installRunsDir, names2[i2]);
+                var meta2 = null;
+                try { meta2 = JSON.parse(parent.fs.readFileSync(full2)); } catch (eJ2) { }
+                var log2 = full2.replace(/\.json$/, '.log');
+                var hasLog = false;
+                try { hasLog = parent.fs.statSync(log2).isFile(); } catch (eL2) { }
+                if ((meta2 == null) || (meta2.done === true) || (meta2.started == null) || ((now2 - meta2.started) > (24 * 3600 * 1000))) {
+                    try { parent.fs.unlinkSync(full2); } catch (eU2) { } // v2.9.0: cleanup run vecchie/completate
+                    if (hasLog) { try { parent.fs.unlinkSync(log2); } catch (eU3) { } }
+                    continue;
+                }
+                var rid2 = String(meta2.rid || '');
+                if ((rid2 == '') || (obj.installProg[rid2] != null)) { continue; }
+                var pr3 = obj.installProg[rid2] = { machs: {}, meta: meta2 };
+                if (hasLog) {
+                    var lines2 = [];
+                    try { lines2 = String(parent.fs.readFileSync(log2)).split(/\r?\n/); } catch (e3b) { }
+                    for (var li2 = 0; li2 < lines2.length; li2++) {
+                        var t2 = null;
+                        try { t2 = JSON.parse(lines2[li2]); } catch (eP2) { }
+                        if ((t2 == null) || (t2.m == null) || (t2.l == null)) { continue; }
+                        var pm3 = pr3.machs[t2.m];
+                        if (pm3 == null) { pm3 = pr3.machs[t2.m] = { seq: 0, lines: [] }; }
+                        if (pm3.lines.length < 2000) { pm3.lines.push(String(t2.l)); pm3.seq++; }
+                        if (t2.t != null) { pr3.lastAt = t2.t; }
+                    }
+                }
+                obj.plog('run installazione RIPRESA dal disco: ' + rid2 + ' (macchine: ' + Object.keys(meta2.machines || {}).length + ')');
+            }
+        } catch (eL3) { obj.plog('loadInstallRuns fallito: ' + eL3); }
+    };
+    obj.loadInstallRuns();
     obj.storePath = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'store');
     obj.artifactCache = {}; // "<pkgid>/<file>" -> { sha384, mtime }
     // v2.0.7: MUTEX per le scritture del catalogo. I bundle multipli creati
@@ -4056,10 +4194,11 @@ module.exports.pkgmanager = function (parent) {
                     if (pr7 == null) { pr7 = obj.installProg[rid7] = { machs: {} }; }
                     if (pr7.cleanup != null) { try { clearTimeout(pr7.cleanup); } catch (eC7) { } }
                     pr7.lastAt = Date.now();
-                    pr7.cleanup = setTimeout(function () { try { delete obj.installProg[rid7]; } catch (eD7) { } }, 4 * 3600 * 1000);
+                    pr7.cleanup = setTimeout(function () { try { delete obj.installProg[rid7]; } catch (eD7) { } }, 24 * 3600 * 1000); // v2.9.0: TTL 24h (coerente col persist su disco)
                     var pm7 = pr7.machs[m7];
                     if (pm7 == null) { pm7 = pr7.machs[m7] = { seq: 0, lines: [] }; }
                     if (pm7.lines.length < 2000) { pm7.lines.push(l7); pm7.seq++; }
+                    obj.appendRunLine(rid7, m7, l7); // v2.9.0: riga persistita su disco (resume)
                 }
                 try { res.status(204).end(); } catch (eE7) { }
                 return;
@@ -5070,6 +5209,51 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
             try { obj.replyCatalog(session, null, 'Ricerca/estrazione binari del downloader rilanciata.'); } catch (e4) { }
             return;
         }
+        // v2.9.0: META della run (kind/mode/machines) dal CLIENT all'avvio —
+        // serve al resume: il registro dei ping non sa nemmeno CHE cosa stia
+        // installando. Persistito in install-runs/inst-<rid>.json.
+        if (command.pluginaction == 'instprogbegin') {
+            if (!isAdmin) { return; }
+            try {
+                var ridB = String(command.rid || '').slice(0, 64);
+                if (ridB != '') {
+                    var prB = obj.installProg[ridB];
+                    if (prB == null) { prB = obj.installProg[ridB] = { machs: {} }; }
+                    if (prB.meta == null) {
+                        var machsB = {};
+                        if ((command.machines != null) && (typeof command.machines == 'object')) { for (var mkB in command.machines) { machsB[mkB] = String(command.machines[mkB]); } }
+                        prB.meta = { rid: ridB, kind: String(command.kind || '?'), mode: ((command.mode != null) ? String(command.mode) : null), machines: machsB, started: Date.now(), done: false };
+                        obj.plog('run install registrata: ' + ridB + ' (' + prB.meta.kind + ', ' + Object.keys(machsB).length + ' macchina/e)');
+                    }
+                    obj.saveRunMeta(ridB);
+                }
+            } catch (eB) { obj.plog('instprogbegin fallito: ' + eB); }
+            return;
+        }
+        // v2.9.0: STATO delle run ATTIVE (per il resume dopo riavvio/refresh).
+        // Non admin: risposta vuota silenziosa (niente spam pkgDenied).
+        if (command.pluginaction == 'instprogstate') {
+            var runs9 = [];
+            if (isAdmin) {
+                try {
+                    for (var rid9 in obj.installProg) {
+                        var pr9 = obj.installProg[rid9];
+                        if ((pr9 == null) || (pr9.meta == null) || (pr9.meta.done === true)) { continue; }
+                        var machsOut9 = {};
+                        for (var m9 in pr9.machs) {
+                            var pm9 = pr9.machs[m9];
+                            if (pm9 == null) { continue; }
+                            var done9 = false;
+                            for (var li9 = 0; li9 < pm9.lines.length; li9++) { if (String(pm9.lines[li9]).indexOf('__pkgmInstallDone') >= 0) { done9 = true; break; } }
+                            machsOut9[m9] = { seq: pm9.seq, lines: pm9.lines.slice(0), done: done9 };
+                        }
+                        runs9.push({ rid: rid9, kind: pr9.meta.kind, mode: pr9.meta.mode, machines: pr9.meta.machines, started: pr9.meta.started, lastAt: (pr9.lastAt || null), machs: machsOut9 });
+                    }
+                } catch (e9) { obj.plog('instprogstate fallito: ' + e9); }
+            }
+            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgInstallState', runs: runs9 }); } catch (eS9) { }
+            return;
+        }
         // v2.7.0: POLL del progresso installazione (alimentato da op=instprog).
         // Non admin: risposta vuota silenziosa (niente spam pkgDenied nel poll).
         if (command.pluginaction == 'instprog') {
@@ -5088,8 +5272,14 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
             return;
         }
         // v2.7.0: pulizia del registro progresso a fine run
+        // v2.9.0: prima MARCA done sul disco (storico consultabile fino al
+        // TTL di 24h) e poi elimina dal registro in RAM.
         if (command.pluginaction == 'instprogclear') {
-            if (isAdmin) { try { delete obj.installProg[String(command.rid || '')]; } catch (eC8) { } }
+            if (isAdmin) {
+                var ridC8 = String(command.rid || '');
+                try { var prC8 = obj.installProg[ridC8]; if ((prC8 != null) && (prC8.meta != null)) { prC8.meta.done = true; obj.saveRunMeta(ridC8); } } catch (eM8) { }
+                try { delete obj.installProg[ridC8]; } catch (eC8) { }
+            }
             return;
         }
         // v2.2.0: CODA DEI LOG DEL PLUGIN
