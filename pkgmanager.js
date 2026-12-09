@@ -20,6 +20,15 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.10.2 DROPDOWN WIRED (Mauro: «cambio la selezione del sistema
+ *     operativo e non cambia nulla»): pkgOsPlanSelChange (the «Sistema
+ *     operativo» onchange) previously re-rendered ONLY the dropdown itself —
+ *     machines and packages stayed frozen; and pkgOsPkgsRender built rows
+ *     from ALL groups, so packages were never group-filtered in the first
+ *     place. Now onchange re-renders packages AND machines after the plan,
+ *     and pkgOsPkgsRender scopes to the selected group (default: first).
+ *     «Seleziona tutte le mancanti» follows the filtered rows.
+ *
  *     v2.10.1 GROUP-SCOPED VIEW (Mauro: «quando seleziono il sistema
  *     operativo cambino anche i pacchetti e le macchine di quel sistema —
  *     non lasciami tutto mischiato»): «Macchine scansionate» now shows ONLY
@@ -773,8 +782,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.10.1'; };
-    obj.version = '2.10.1';
+    obj.pkgClientVersion = function () { return '2.10.2'; };
+    obj.version = '2.10.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3298,7 +3307,12 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerOsSelPkg == null) { window.pkgmanagerOsSelPkg = {}; }
             var rows = [];
             var keys = plan.groupKeys;
+            // v2.10.2: SOLO il gruppo SELEZIONATO nel menu «Sistema operativo»
+            // — i pacchetti degli altri gruppi NON si mischiano (stesso scope
+            // di «Macchine scansionate», v2.10.1). Default: primo gruppo.
+            var selG = ((window.pkgmanagerOsPlanSel != null) && (keys.indexOf(window.pkgmanagerOsPlanSel) >= 0)) ? window.pkgmanagerOsPlanSel : keys[0];
             for (var gi = 0; gi < keys.length; gi++) {
+                if (keys[gi] != selG) { continue; }
                 var grp = plan.groups[keys[gi]];
                 if ((grp == null) || (grp.updates == null) || (grp.updates.length == 0)) { continue; } // v2.2.5: anche windows
                 for (var ui = 0; ui < grp.updates.length; ui++) {
@@ -3408,7 +3422,16 @@ module.exports.pkgmanager = function (parent) {
     };
 
     obj.pkgOsPlanSelChange = function () {
-        try { var s2 = document.getElementById('pkgmanagerOsPlanSel'); if (s2 != null) { window.pkgmanagerOsPlanSel = s2.value; } pluginHandler.pkgmanager.pkgOsPlanRender(); } catch (e) { }
+        try {
+            var s2 = document.getElementById('pkgmanagerOsPlanSel'); if (s2 != null) { window.pkgmanagerOsPlanSel = s2.value; }
+            pluginHandler.pkgmanager.pkgOsPlanRender();
+            // v2.10.2: il cambio di gruppo deve RIFLETTERSI nelle liste —
+            // pacchetti e macchine ridisegnati sul gruppo appena selezionato
+            // (prima qui si ridisegnava solo il menu: cambiavi il selettore
+            // e non cambiava nulla, come segnalato da Mauro).
+            pluginHandler.pkgmanager.pkgOsPkgsRender();
+            pluginHandler.pkgmanager.pkgOsMachinesRender();
+        } catch (e) { }
     };
 
 
