@@ -20,6 +20,21 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.6.1 SUPERSESSION (Mauro: "queste verifiche deve farle il
+ *     plugin, cosi' da evitare di scaricare cose inutili"): the Windows
+ *     catalog lists EVERY monthly LCU and the plan used to download them
+ *     ALL (cap 30) — ~1 GB each, refused by wusa with 0x80240017 once the
+ *     build is newer. LCUs are CUMULATIVE: the plan now keeps ONLY the
+ *     newest row per product line (key = title without "YYYY-MM" month
+ *     prefix and without the KB number; newer wins by Version column,
+ *     falling back to catalog date — Win10 rows have no Version). A
+ *     machine that already has a NEWER row of the same line is COVERED
+ *     (not a target), even if its KB number never matches. Also removed
+ *     the windowsInstalled UNION skip that dropped a package for the whole
+ *     group when ANY single machine had it. wusa -2145124329 (0x80240017)
+ *     is now decoded as NON APPLICABILE (covered by a newer build OR a
+ *     pending reboot) instead of a red ERR.
+ *
  *     v2.6.0 MACHINE UPDATE STATE (Mauro): the "Macchine scansionate"
  *     rows no longer show inventory entries — per machine: "Aggiornata"
  *     (green) / "Non Aggiornata" (red) from the plan, and at the row end
@@ -586,8 +601,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.6.0'; };
-    obj.version = '2.6.0';
+    obj.pkgClientVersion = function () { return '2.6.1'; };
+    obj.version = '2.6.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3089,7 +3104,7 @@ module.exports.pkgmanager = function (parent) {
                 "  Write-Output ($f.n+': installazione in corso...')",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
                 "  $c=$p.ExitCode",
-                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -ge 2359296){Write-Output ($f.n+': OK (codice WU '+$c+')')}elseif($c -eq 2){Write-Output ($f.n+': ERR 2 — file non valido o non applicabile')}elseif($c -eq -2145116137){Write-Output ($f.n+': ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
+                "  if($c -eq 0){Write-Output ($f.n+': OK')}elseif($c -eq 3010){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359302){Write-Output ($f.n+': OK - RIAVVIO NECESSARIO')}elseif($c -eq 2359297){Write-Output ($f.n+': gia installato')}elseif($c -ge 2359296){Write-Output ($f.n+': OK (codice WU '+$c+')')}elseif($c -eq 2){Write-Output ($f.n+': ERR 2 — file non valido o non applicabile')}elseif($c -eq -2145116137){Write-Output ($f.n+': ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}elseif($c -eq -2145124329){Write-Output ($f.n+': NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso')}else{Write-Output ($f.n+': ERR wusa '+$c+' (0x{0:x}' -f $c+')')}",
                 " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message)}",
                 "}",
                 "Write-Output '__pkgmInstallDone'"
@@ -4110,7 +4125,7 @@ module.exports.pkgmanager = function (parent) {
             }
             if ((rows.length == 0) && (qErr != null)) { fskipped.push({ machine: '(catalogo Microsoft)', reason: 'ricerca fallita: ' + qErr }); continue; }
             var seenKb = {};
-            var cand = [];
+            var rowsAll = [];
             for (var ri = 0; ri < rows.length; ri++) {
                 var r2 = rows[ri];
                 // v2.3.0: kind ESATTO — i Dynamic Update sono "Critical Updates"
@@ -4128,18 +4143,74 @@ module.exports.pkgmanager = function (parent) {
                 var kPrio = ((r2.kind == 'Security Updates') ? 0 : ((r2.kind == 'Update Rollups') ? 1 : 2));
                 var exK = seenKb[kb];
                 if ((exK != null) && (exK.prio <= kPrio)) { continue; }
-                if (exK != null) { var ixK = cand.indexOf(exK.row); if (ixK >= 0) { cand.splice(ixK, 1); } }
+                if (exK != null) { var ixK = rowsAll.indexOf(exK.row); if (ixK >= 0) { rowsAll.splice(ixK, 1); } }
                 seenKb[kb] = { prio: kPrio, row: r2 };
-                if (grp.windowsInstalled[kb] === 1) { continue; } // installato su tutte le macchine del gruppo
+                r2.kb = kb;
+                rowsAll.push(r2);
+            }
+            // v2.6.1 SUPERSESSIONE (Mauro): gli LCU sono CUMULATIVI — il piano
+            // deve scaricare solo la riga PIU' RECENTE per linea di prodotto
+            // (chiave = titolo senza mese "YYYY-MM" e senza "(KBx)"), non tutti
+            // i mesi elencati dal catalogo. I cumulativi vecchi sono download
+            // inutili (~1 GB l'uno) e wusa li rifiuta con 0x80240017 quando
+            // la build della macchina e' piu' recente. Confronto per data
+            // (Win10 non espone la colonna Version; se presente si usa il
+            // build "OSVer.Ver"). In piu': una macchina che ha gia' una riga
+            // PIU' RECENTE della stessa linea NON e' target di quella piu'
+            // vecchia (coperta), anche se il numero KB risulta mancante.
+            var fVerKey = function (v) { var p = String(v == null ? '' : v).trim().split('.'); var out = []; for (var pi = 0; pi < p.length; pi++) { var n = parseInt(p[pi], 10); out.push(isNaN(n) ? -1 : n); } return out; };
+            var fVerCmp = function (va, vb) { var a = fVerKey(va), b = fVerKey(vb); var n2 = Math.max(a.length, b.length); for (var i2 = 0; i2 < n2; i2++) { var x = (i2 < a.length ? a[i2] : -1), y = (i2 < b.length ? b[i2] : -1); if (x != y) { return (x - y); } } return 0; };
+            var fNewer = function (ra, rb) {
+                var na = String(ra.ver == null ? '' : ra.ver).toLowerCase(), nb = String(rb.ver == null ? '' : rb.ver).toLowerCase();
+                if ((na != '') && (nb != '') && (na != 'n/a') && (nb != 'n/a')) { var c2 = fVerCmp(ra.ver, rb.ver); if (c2 != 0) { return (c2 > 0); } }
+                var da = Date.parse(ra.date == null ? '' : ra.date), db2 = Date.parse(rb.date == null ? '' : rb.date);
+                if (isNaN(da)) { da = 0; } if (isNaN(db2)) { db2 = 0; }
+                return (da > db2);
+            };
+            var fKeyOf = function (r) { return String(r.title == null ? '' : r.title).replace(/^\s*20[0-9]{2}[- ][0-9]{1,2}\s+/i, '').replace(/\(KB[0-9]+\)/ig, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+            var bestByKey = {}; var keyOf = {};
+            for (var ri2 = 0; ri2 < rowsAll.length; ri2++) {
+                var r3 = rowsAll[ri2]; var k3 = fKeyOf(r3); keyOf[r3.guid] = k3;
+                if ((bestByKey[k3] == null) || fNewer(r3, bestByKey[k3])) { bestByKey[k3] = r3; }
+            }
+            // copertura per macchina: per ogni linea, la riga piu' recente
+            // della linea che la macchina HA gia' installata
+            var covByKey = {};
+            for (var mid2 in grp.machines) {
+                covByKey[mid2] = {};
+                var kbS2 = ((grp.machKbs != null) && (grp.machKbs[mid2] != null)) ? grp.machKbs[mid2] : null;
+                if (kbS2 == null) { continue; }
+                for (var ri3 = 0; ri3 < rowsAll.length; ri3++) {
+                    var r4 = rowsAll[ri3];
+                    if (kbS2[r4.kb] !== 1) { continue; }
+                    var k4 = keyOf[r4.guid];
+                    if ((covByKey[mid2][k4] == null) || fNewer(r4, covByKey[mid2][k4])) { covByKey[mid2][k4] = r4; }
+                }
+            }
+            var cand = [];
+            for (var k5 in bestByKey) {
+                var c5 = bestByKey[k5];
+                // v2.6.1: il vecchio skip su windowsInstalled (UNIONE dei KB di
+                // tutte le macchine) eliminava il pacchetto se ANCHE UNA SOLA
+                // macchina lo aveva — in un gruppo misto le altre restavano
+                // senza. Ora decide SOLO il target per-macchina: riga tenuta
+                // se almeno una macchina la vuole davvero.
                 // v2.6.0: targets REALI per macchina — solo le macchine che
                 // NON hanno quel KB (prima: tutte le macchine del gruppo)
+                // v2.6.1: una macchina con una riga PIU' RECENTE della stessa
+                // linea gia' installata e' COPERTA (cumulativo) -> non target
                 var targets2 = {};
-                for (var mid in grp.machines) {
-                    var kbSet = ((grp.machKbs != null) && (grp.machKbs[mid] != null)) ? grp.machKbs[mid] : null;
-                    if ((kbSet == null) || (kbSet[kb] !== 1)) { targets2[mid] = 1; }
+                for (var mid5 in grp.machines) {
+                    var kbS5 = ((grp.machKbs != null) && (grp.machKbs[mid5] != null)) ? grp.machKbs[mid5] : null;
+                    if (kbS5 == null) { targets2[mid5] = 1; continue; } // inventario senza KB (scansione vecchia): non verificabile -> target
+                    if (kbS5[c5.kb] === 1) { continue; } // gia' installato
+                    var cov = (covByKey[mid5] != null) ? covByKey[mid5][k5] : null;
+                    if ((cov != null) && !fNewer(c5, cov)) { continue; } // sovrastato: build piu' recente gia' presente
+                    targets2[mid5] = 1;
                 }
-                r2.kb = kb; r2.targets = targets2;
-                cand.push(r2);
+                if (Object.keys(targets2).length == 0) { continue; } // nessuna macchina interessata: niente download
+                c5.targets = targets2;
+                cand.push(c5);
             }
             // v2.3.0: ordine di installazione — SSU PRIMA (il 0x80242017 nasce
             // dall LCU senza SSU aggiornata), poi LCU/.NET per data decrescente.
