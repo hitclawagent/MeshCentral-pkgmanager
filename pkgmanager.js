@@ -20,6 +20,22 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.10.0 WATCH REGISTRY (Mauro: «facciamo un nostro registro interno:
+ *     quando parte l'aggiornamento di una macchina segniamo data/ora/
+ *     macchina, e quando termina o risulta aggiornata la voce esce dal
+ *     registro — così sappiamo sempre quali sono le macchine da tenere
+ *     d'occhio»): the multi-run resume panel is REPLACED by a simple
+ *     machine watch registry, server-side and persisted (install-runs/
+ *     watch.json). Entries are added when an install starts (one per
+ *     machine, newest run wins), removed when the machine's run ends
+ *     (done-marker ping) or when the plan says Aggiornata (missing==0,
+ *     pruned at plan compute and after downloads). «Avanzamento
+ *     aggiornamenti» now renders THE REGISTRY (machine, start time,
+ *     elapsed) with live lines only for runs started in THIS page; no
+ *     client-side run resume anymore (that's what made ghosts), and the
+ *     automatic post-install rescan (the «seconda scansione che non
+ *     completa mai») is GONE — rescan is manual.
+ *
  *     v2.9.6 RESUME VISIBLE (Mauro: «continuo a non vedere niente», log
  *     con 3 run riprese dal disco): the liveness check of pkgInstallState
  *     iterated the PROGRESS LINES (machs) — a run resumed from disk whose
@@ -748,8 +764,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.6'; };
-    obj.version = '2.9.6';
+    obj.pkgClientVersion = function () { return '2.10.0'; };
+    obj.version = '2.10.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2845,7 +2861,7 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerInstallRuns == null) { window.pkgmanagerInstallRuns = {}; }
             var machs = {};
             for (var i = 0; i < machines.length; i++) { var nid = machines[i]; machs[nid] = { name: (names[nid] || nid), lines: [], live: [], done: false, lastAt: null }; }
-            var run = window.pkgmanagerInstallRuns[rid] = { rid: rid, started: Date.now(), kind: kind, machs: machs, mode: (mode || null), polls: 0, since: {}, finished: false, autoRescan: false };
+            var run = window.pkgmanagerInstallRuns[rid] = { rid: rid, started: Date.now(), kind: kind, machs: machs, mode: (mode || null), polls: 0, since: {}, finished: false };
             window.pkgmanagerInstallRun = run; // alias di compatibilita' (rimane la piu' recente)
             // v2.9.3: cap 20 run — cadono le piu' vecchie GIA' completate
             var ridsC = Object.keys(window.pkgmanagerInstallRuns);
@@ -2872,6 +2888,7 @@ module.exports.pkgmanager = function (parent) {
                             if ((doneA >= totA) || (rA.polls > 1350)) { // tutte fatte o cap 45 min
                                 rA.finished = true;
                                 try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogclear', rid: ridA }); } catch (eC) { }
+                                try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogstate' }); } catch (eC2) { } // v2.10.0: refresh registro (voci uscite)
                                 continue;
                             }
                             anyOpen = true;
@@ -2894,58 +2911,16 @@ module.exports.pkgmanager = function (parent) {
 
     obj.pkgInstallState = function (server, message) {
         try {
-            if ((message == null) || (!Array.isArray(message.runs))) { return; }
-            if (window.pkgmanagerInstallRuns == null) { window.pkgmanagerInstallRuns = {}; }
-            var resumed = 0;
-            // v2.9.3: il resume prende TUTTE le run non completate (prima solo
-            // la piu' recente) — ognuna torna nel pannello con le sue macchine
-            var for2 = message.runs.slice(0).sort(function (a2, b2) { return ((a2.started || 0) - (b2.started || 0)); });
-            for (var iS = 0; iS < for2.length; iS++) {
-                var pick2 = for2[iS];
-                if ((pick2 == null) || (pick2.rid == null) || (pick2.machines == null)) { continue; }
-                if (window.pkgmanagerInstallRuns[pick2.rid] != null) { continue; } // gia' in pagina
-                // v2.9.6 FIX (il «non vedo niente»): il check di vivacita' doveva
-                // iterare LE MACCHINE DEL META, non le righe di avanzamento —
-                // una run ripresa dal disco con i ping andati in 403 (rotazione
-                // token) ha machs VUOTA -> il vecchio loop non girava mai ->
-                // anyLive=false -> la run veniva SCARTATA e il pannello restava
-                // VUOTO nonostante il server l'avesse ripresa. Una macchina
-                // SENZA riga e' «mai sentita» = VIVA, non «completata».
-                var anyLive2 = false;
-                try { for (var mk2 in pick2.machines) { var nmQ = String(pick2.machines[mk2] || mk2); var mmQ = ((pick2.machs != null) ? ((pick2.machs[nmQ] != null) ? pick2.machs[nmQ] : pick2.machs[mk2]) : null); if ((mmQ == null) || (mmQ.done !== true)) { anyLive2 = true; break; } } } catch (eL2) { } // join per NOME (il ping registra hostname)
-                if (!anyLive2) { continue; } // gia' tutta completata: niente da riprendere
-                var nids2 = Object.keys(pick2.machines);
-                var names2 = {};
-                for (var nk2 = 0; nk2 < nids2.length; nk2++) { names2[nids2[nk2]] = (pick2.machines[nids2[nk2]] || nids2[nk2]); }
-                pluginHandler.pkgmanager.pkgInstallRunBegin(pick2.rid, (pick2.kind || '?'), nids2, names2, (pick2.mode || null));
-                var run2 = window.pkgmanagerInstallRuns[pick2.rid];
-                if (run2 != null) {
-                    run2.started = ((pick2.started != null) ? pick2.started : run2.started); // orologio coerente col passato
-                    var nLive = 0;
-                    for (var mI2 in pick2.machs) {
-                        var rM2 = run2.machs[mI2];
-                        if (rM2 == null) {
-                            var hostL = String(mI2).toLowerCase(); // il registro pinga per HOSTNAME
-                            for (var nidI2 in run2.machs) {
-                                var nameL = String(run2.machs[nidI2].name).toLowerCase();
-                                if ((nameL == hostL) || (nameL.indexOf(hostL) == 0) || (hostL.indexOf(nameL) == 0)) { rM2 = run2.machs[nidI2]; break; }
-                            }
-                        }
-                        if (rM2 == null) { continue; }
-                        var arr2 = ((pick2.machs[mI2] != null) && Array.isArray(pick2.machs[mI2].lines)) ? pick2.machs[mI2].lines : [];
-                        for (var a2 = 0; a2 < arr2.length; a2++) {
-                            rM2.live.push(String(arr2[a2]));
-                            if (String(arr2[a2]).indexOf('__pkgmInstallDone') >= 0) { rM2.done = true; }
-                        }
-                        if (arr2.length > 0) { rM2.lastAt = ((pick2.lastAt != null) ? pick2.lastAt : Date.now()); nLive++; }
-                        run2.since[mI2] = ((pick2.machs[mI2] != null) && (pick2.machs[mI2].seq != null)) ? pick2.machs[mI2].seq : arr2.length;
-                    }
-                    if (nLive > 0) { resumed++; }
-                }
+            // v2.10.0: SEMPLIFICATO — niente piu' resume di run lato client
+            // (creava righe fantasma): qui si cache-sa soltanto il REGISTRO
+            // delle macchine da tenere d'occhio (source of truth: server) e
+            // si ridisegna. Le righe live arrivano solo dalle run avviate in
+            // QUESTA pagina (poll per rid).
+            if ((message != null) && Array.isArray(message.watch)) {
+                window.pkgmanagerWatch = message.watch.slice(0);
             }
-            if (resumed > 0) { pluginHandler.pkgmanager.pkgMsg('Installazioni RIPRESE dal server: ' + resumed + ' run tornate nel pannello (avanzamento ricollegato, poll attivo).'); }
             pluginHandler.pkgmanager.pkgInstallProgressRender();
-        } catch (eS) { console.log('pkgmanager install state resume failed: ' + eS); }
+        } catch (eS) { console.log('pkgmanager install state failed: ' + eS); }
     };
 
     // v2.7.0: risposte del poll instprog dal server (method pkgInstallProg).
@@ -2981,79 +2956,56 @@ module.exports.pkgmanager = function (parent) {
         try {
             var el = document.getElementById('pkgmanagerOsSummary');
             if (el == null) return;
-            // v2.9.3: MULTI-RUN — il pannello mostra TUTTE le run avviate
-            // (Mauro: «le prime che ho messo ad aggiornare spariscono dalla
-            // lista»): una nuova installazione NON sposta la precedente; le
-            // run completate RESTANO (etichetta «terminata») finche' la pagina
-            // resta aperta. Cap 20 run: cadono le piu' vecchie GIA' completate.
-            var runs2 = ((window.pkgmanagerInstallRuns != null) && (typeof window.pkgmanagerInstallRuns == 'object')) ? window.pkgmanagerInstallRuns : {};
-            var rids2 = Object.keys(runs2);
-            if (rids2.length == 0) { el.innerHTML = '<div style="color:#888">Nessuna installazione in corso: spunta le macchine e premi «Aggiorna online (Windows Update)» o «Installa da store locale (airgap)».</div>'; return; }
-            rids2.sort(function (a2, b2) { return ((runs2[b2].started || 0) - (runs2[a2].started || 0)); }); // piu' recente in cima
-            var x = '';
-            for (var ri2 = 0; ri2 < rids2.length; ri2++) {
-                var run = runs2[rids2[ri2]];
-                var nids = Object.keys(run.machs);
-                var done = 0;
-                for (var i = 0; i < nids.length; i++) { if (run.machs[nids[i]].done) { done++; } }
-                var pct = (nids.length > 0) ? Math.round((done / nids.length) * 100) : 0;
-                var elapsed = Math.round((Date.now() - run.started) / 1000);
-                x += '<div style="margin:8px 0 2px 0;font-weight:bold">Installazione ' + EscapeHtml(run.kind) + ' — avviata alle ' + new Date(run.started).toLocaleTimeString() + ' — <b>' + done + '/' + nids.length + '</b> macchine completate (' + pct + '%)' + (((done < nids.length) && (run.finished !== true)) ? (' — in corso (' + elapsed + 's)') : ' — terminata') + '</div>';
-                x += '<div style="height:10px;background:#ddd;border-radius:5px;margin-bottom:8px"><div style="height:10px;background:#080;border-radius:5px;width:' + pct + '%"></div></div>';
-            for (var j = 0; j < nids.length; j++) {
-                var nid = nids[j], mm = run.machs[nid];
-                // v2.7.0: se e' arrivato il dump finale (agente) vince lui,
-                // ALTRIMENTI si guarda il LIVE via ping HTTP (2s di risoluzione)
-                var src = ((mm.lines != null) && (mm.lines.length > 0)) ? mm.lines : ((mm.live != null) ? mm.live : []);
+            // v2.10.0: REGISTRO «MACCHINE DA TENERE D'OCCHIO» (richiesta di
+            // Mauro): una voce per macchina, scritta quando PARTE l'aggiornamento
+            // (data/ora), cancellata quando TERMINA o quando la macchina risulta
+            // AGGIORNATA nel piano. Le righe live (⏳✓✗) si mostrano SOLO per le
+            // run avviate in QUESTA pagina; il registro (server) copre il resto
+            // (riavvii, altre pagine). Niente piu' run fantasma, niente
+            // ri-scansioni automatiche.
+            var watch = ((window.pkgmanagerWatch != null) && Array.isArray(window.pkgmanagerWatch)) ? window.pkgmanagerWatch : [];
+            var runs = ((window.pkgmanagerInstallRuns != null) && (typeof window.pkgmanagerInstallRuns == 'object')) ? window.pkgmanagerInstallRuns : {};
+            var x2 = '';
+            var nShow = 0;
+            var seen = {};
+            for (var wi = 0; wi < watch.length; wi++) {
+                var w = watch[wi];
+                if ((w == null) || (w.nid == null)) { continue; }
+                seen[w.nid] = 1;
+                var modeR = ((w.mode != null) ? String(w.mode) : null);
+                var mm = null;
+                if (runs[String(w.rid || '')] != null) { mm = ((runs[String(w.rid || '')].machs != null) ? runs[String(w.rid || '')].machs[w.nid] : null); }
+                var src = ((mm != null) && (mm.lines != null) && (mm.lines.length > 0)) ? mm.lines : ((mm != null) ? mm.live : []);
                 var chunk = src.join('\n');
-                var stato;
-                if (mm.done) { stato = '<span style="color:#080">completata</span>'; }
-                else if (chunk != '') { stato = '<span style="color:#a60">in corso…</span>'; }
-                else { stato = '<span style="color:#888">in attesa di risposta…</span>'; }
-                // v2.7.0: attivita' recente (ping o chunk) — se e' passata piu'
-                // di 3 minuti senza nulla, allarme freeze (wusa lungo o blocco)
-                // v2.9.6: una macchina MAI sentita (lastAt null, es. run ripresa
-                // con ping 403) usa run.started come riferimento — il freeze
-                // si vede anche per lei, invece di un eterno «in attesa».
-                if (!mm.done) {
-                    var refAt = ((mm.lastAt != null) ? mm.lastAt : run.started);
-                    var idleS = Math.round((Date.now() - refAt) / 1000);
-                    var freezed = (idleS >= 180);
-                    stato += ' <span style="color:' + ((freezed) ? '#d00' : '#888') + ';font-size:11px">— ' + ((freezed) ? '⚠ nessun progresso da ' : 'attiva ') + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>';
-                }
-                x += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(mm.name) + '</b> — ' + stato;
+                var doneW = ((mm != null) && (mm.done === true));
+                nShow++;
+                var idleS = Math.round((Date.now() - (w.started || Date.now())) / 1000);
+                var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span> <span style="color:#888;font-size:11px">da ' + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>'));
+                x2 += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(w.name || w.nid) + '</b> <span style="color:#888;font-size:11px">· avviata alle ' + new Date(w.started || Date.now()).toLocaleTimeString() + ' (' + EscapeHtml(w.kind || '?') + ')</span> — ' + stato;
                 if (chunk != '') {
                     var kbLines = [];
                     var ls = chunk.split(/\r?\n/);
-                    // v2.5.0: una riga per file — lo stato finale sostituisce
-                    // 'installazione in corso' (mappa file -> ultima riga)
                     var byFile = {};
-                    var fileOrder = [];
                     for (var k2 = 0; k2 < ls.length; k2++) {
                         var t2 = ls[k2].trim();
-                        var mf2 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t2); // v2.7.0: dedup anche .deb
-                        if (mf2 != null) {
-                            var fk2 = mf2[1].toLowerCase();
-                            if (byFile[fk2] == null) { fileOrder.push(mf2[1]); }
-                            byFile[fk2] = t2;
-                        }
+                        var mf2 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t2);
+                        if (mf2 != null) { byFile[mf2[1].toLowerCase()] = t2; }
                     }
                     for (var k = 0; k < ls.length; k++) {
                         var t = ls[k].trim();
-                        var wasPhase = false; // v2.7.0: riga di fase dal ping (avvio/download/dpkg/...)
+                        var wasPhase = false;
                         if (t.indexOf('__pkgmPhase: ') === 0) { t = t.slice(13); wasPhase = true; }
                         var mf1 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t);
                         if (mf1 != null) {
-                            var last2 = byFile[mf1[1].toLowerCase()];
-                            if (last2 !== t) { continue; } // riga superata (es. in corso -> finale)
+                            var lastF = byFile[mf1[1].toLowerCase()];
+                            if (lastF !== t) { continue; }
                         }
-                        // v2.3.0: righe della modalita' Windows Update online
-                        if ((run.mode == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
-                        if ((run.mode == 'wua') && (t == '__pkgmInstallDone')) { continue; }
-                        if ((run.mode == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
+                        if ((modeR == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
+                        if ((modeR == 'wua') && (t == '__pkgmInstallDone')) { continue; }
+                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
                             var icon = '•';
-                            if (run.mode == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
-                            if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; } // v2.7.0: fase download live
+                            if (modeR == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
+                            if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
                             else if (t.indexOf('installazione in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
                             else if (t.indexOf('RIAVVIO') >= 0) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; }
                             else if (t.indexOf('ERR') >= 0) { icon = '<span style="color:#d00">✗</span>'; }
@@ -3062,19 +3014,64 @@ module.exports.pkgmanager = function (parent) {
                             kbLines.push(icon + ' ' + EscapeHtml(t));
                         }
                     }
-                    if (kbLines.length > 0) { x += '<div style="font-size:11px;margin-top:2px">' + kbLines.join('<br>') + '</div>'; }
+                    if (kbLines.length > 0) { x2 += '<div style="font-size:11px;margin-top:2px">' + kbLines.join('<br>') + '</div>'; }
                 }
-                x += '</div>';
+                x2 += '</div>';
             }
-                if ((done >= nids.length) && (run.autoRescan !== true) && (run.kind == 'Windows')) {
-                    // v2.2.24: a run completato, ri-scansione automatica per la
-                    // verita' sullo stato (le KB installate spariscono dai mancanti)
-                    run.autoRescan = true;
-                    pluginHandler.pkgmanager.pkgMsg('Installazione terminata su ' + nids.length + ' macchina/e — ri-scansione automatica per verificare gli esiti…');
-                    setTimeout(function () { try { pluginHandler.pkgmanager.pkgOsScan(); } catch (e3) { } }, 3000);
+            for (var ridL in runs) {
+                var rL = runs[ridL];
+                if ((rL == null) || (rL.machs == null)) { continue; }
+                for (var nidL in rL.machs) {
+                    if (seen[nidL] == 1) { continue; }
+                    var mmL = rL.machs[nidL];
+                    var modeR = ((rL.mode != null) ? String(rL.mode) : null);
+                    var src = ((mmL.lines != null) && (mmL.lines.length > 0)) ? mmL.lines : mmL.live;
+                    var chunk = src.join('\n');
+                    var doneW = (mmL.done === true);
+                    nShow++;
+                    var idleS2 = Math.round((Date.now() - (rL.started || Date.now())) / 1000);
+                    var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span> <span style="color:#888;font-size:11px">da ' + Math.floor(idleS2 / 60) + 'm ' + (idleS2 % 60) + 's</span>'));
+                    x2 += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(mmL.name || nidL) + '</b> <span style="color:#888;font-size:11px">· avviata alle ' + new Date(rL.started || Date.now()).toLocaleTimeString() + ' (' + EscapeHtml(rL.kind || '?') + ')</span> — ' + stato;
+                if (chunk != '') {
+                    var kbLines = []; // run locale non (ancora) nel registro
+                    var ls = chunk.split(/\r?\n/);
+                    var byFile = {};
+                    for (var k2 = 0; k2 < ls.length; k2++) {
+                        var t2 = ls[k2].trim();
+                        var mf2 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t2);
+                        if (mf2 != null) { byFile[mf2[1].toLowerCase()] = t2; }
+                    }
+                    for (var k = 0; k < ls.length; k++) {
+                        var t = ls[k].trim();
+                        var wasPhase = false;
+                        if (t.indexOf('__pkgmPhase: ') === 0) { t = t.slice(13); wasPhase = true; }
+                        var mf1 = /^([^:\r\n]+\.(?:msu|deb)):/i.exec(t);
+                        if (mf1 != null) {
+                            var lastF = byFile[mf1[1].toLowerCase()];
+                            if (lastF !== t) { continue; }
+                        }
+                        if ((modeR == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
+                        if ((modeR == 'wua') && (t == '__pkgmInstallDone')) { continue; }
+                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
+                            var icon = '•';
+                            if (modeR == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
+                            if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
+                            else if (t.indexOf('installazione in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
+                            else if (t.indexOf('RIAVVIO') >= 0) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; }
+                            else if (t.indexOf('ERR') >= 0) { icon = '<span style="color:#d00">✗</span>'; }
+                            else if (t.indexOf('gia installato') >= 0) { icon = '<span style="color:#888">=</span>'; }
+                            else if (t.indexOf(': OK') >= 0) { icon = '<span style="color:#080">✓</span>'; }
+                            kbLines.push(icon + ' ' + EscapeHtml(t));
+                        }
+                    }
+                    if (kbLines.length > 0) { x2 += '<div style="font-size:11px;margin-top:2px">' + kbLines.join('<br>') + '</div>'; }
+                }
+                    x2 += '</div>';
                 }
             }
-            el.innerHTML = x;
+            el.innerHTML = ((nShow == 0)
+                ? '<div style="color:#888">Registro vuoto: nessuna macchina sotto aggiornamento. Le installazioni avviate compaiono qui con data/ora e spariscono quando terminano o quando la macchina risulta aggiornata.</div>'
+                : ('<div style="margin-bottom:4px;font-weight:bold">Macchine da tenere d\'occhio (' + nShow + ')</div>' + x2));
         } catch (e) { console.log('pkgmanager install progress render failed: ' + e); }
     };
 
@@ -4099,6 +4096,58 @@ module.exports.pkgmanager = function (parent) {
     }
     obj.installProg = {}; // v2.7.0: avanzamento install via ping HTTP (op=instprog)
     obj.pingFallbackLogged = {}; // v2.9.5: un log per rid dei ping accettati col fallback
+    // v2.10.0 REGISTRO «MACCHINE DA TENERE D'OCCHIO» (richiesta di Mauro):
+    // quando parte l'aggiornamento di una macchina si segna data/ora/macchina;
+    // la voce ESCE dal registro quando la run termina (marker di fine) OPPURE
+    // quando la macchina risulta Aggiornata nel piano (missing==0). Una voce
+    // per macchina (l'ultima run vince), persistita in install-runs/watch.json
+    // cosi' sopravvive ai riavvii. Il pannello mostra QUESTO registro — niente
+    // piu' run fantasma riprese dal passato.
+    obj.watchPath = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'install-runs', 'watch.json');
+    obj.watch = {};
+    try { var wJ = JSON.parse(parent.fs.readFileSync(obj.watchPath, 'utf8')); if ((wJ != null) && (typeof wJ == 'object')) { obj.watch = wJ; } } catch (eW1) { }
+    obj.watchSave = function () {
+        try {
+            parent.fs.mkdirSync(parent.path.dirname(obj.watchPath), { recursive: true });
+            parent.fs.writeFileSync(obj.watchPath, JSON.stringify(obj.watch));
+        } catch (eW2) { obj.plog('watch save fallito: ' + eW2); }
+    };
+    obj.watchAdd = function (nid, name, rid, kind, mode) {
+        try {
+            if ((nid == null) || (String(nid) == '')) { return; }
+            obj.watch[nid] = { nid: String(nid), name: String(name || nid), rid: String(rid || ''), kind: String(kind || '?'), mode: ((mode != null) ? String(mode) : null), started: Date.now() };
+            obj.watchSave();
+            obj.plog('registro: AGGIUNTA ' + obj.watch[nid].name + ' (aggiornamento ' + kind + ')');
+        } catch (eA) { }
+    };
+    obj.watchDel = function (nid, why) {
+        try {
+            if ((nid == null) || (obj.watch[nid] == null)) { return; }
+            obj.plog('registro: RIMOSSA ' + obj.watch[nid].name + ' (' + String(why || '?') + ')');
+            delete obj.watch[nid];
+            obj.watchSave();
+        } catch (eD) { }
+    };
+    obj.watchDelByHost = function (hostname, why) {
+        try {
+            var h = String(hostname || '').toLowerCase();
+            if (h == '') { return; }
+            for (var nid in obj.watch) {
+                var n2 = String(obj.watch[nid].name || '').toLowerCase();
+                if ((n2 == h) || (n2.indexOf(h) == 0) || (h.indexOf(n2) == 0)) { obj.watchDel(nid, why); return; }
+            }
+        } catch (eB) { }
+    };
+    // v2.10.0: poda del registro sul piano — una macchina AGGIORNATA
+    // (missing==0) non e' piu' da tenere d'occhio.
+    obj.watchPrune = function (grp) {
+        try {
+            if ((grp == null) || (grp.machUpd == null) || (obj.watch == null)) { return; }
+            for (var nid in obj.watch) {
+                if ((grp.machUpd[nid] != null) && (grp.machUpd[nid].missing === 0)) { obj.watchDel(nid, 'risulta Aggiornata nel piano'); }
+            }
+        } catch (eP) { }
+    };
     // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
     // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
     // nessuna traccia di dove erano le macchine. Ogni run ora viene scritta
@@ -4367,6 +4416,7 @@ module.exports.pkgmanager = function (parent) {
                     if (pm7 == null) { pm7 = pr7.machs[m7] = { seq: 0, lines: [] }; }
                     if (pm7.lines.length < 2000) { pm7.lines.push(l7); pm7.seq++; }
                     obj.appendRunLine(rid7, m7, l7); // v2.9.0: riga persistita su disco (resume)
+                    if (l7.indexOf('__pkgmInstallDone') >= 0) { obj.watchDelByHost(m7, 'run terminata (' + rid7 + ')'); } // v2.10.0: la voce ESCE quando la macchina finisce
                 }
                 try { res.status(204).end(); } catch (eE7) { }
                 return;
@@ -4638,6 +4688,7 @@ module.exports.pkgmanager = function (parent) {
             }
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
             obj.osMachUpdCompute(grp); // v2.9.2: estratto — vedi la funzione
+            obj.watchPrune(grp); // v2.10.0: macchina Aggiornata -> fuori dal registro
         }
         return { groups: groupsBy, groupKeys: gkeys, skipped: fskipped };
     };
@@ -5424,6 +5475,9 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         if ((command.machines != null) && (typeof command.machines == 'object')) { for (var mkB in command.machines) { machsB[mkB] = String(command.machines[mkB]); } }
                         prB.meta = { rid: ridB, kind: String(command.kind || '?'), mode: ((command.mode != null) ? String(command.mode) : null), machines: machsB, started: Date.now(), done: false };
                         obj.plog('run install registrata: ' + ridB + ' (' + prB.meta.kind + ', ' + Object.keys(machsB).length + ' macchina/e)');
+                        // v2.10.0: REGISTRO — ogni macchina della run entra nel
+                        // registro con data/ora (una voce per macchina).
+                        for (var mkW in machsB) { obj.watchAdd(mkW, machsB[mkW], ridB, String(command.kind || '?'), ((command.mode != null) ? String(command.mode) : null)); }
                     }
                     obj.saveRunMeta(ridB);
                 }
@@ -5451,7 +5505,9 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     }
                 } catch (e9) { obj.plog('instprogstate fallito: ' + e9); }
             }
-            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgInstallState', runs: runs9 }); } catch (eS9) { }
+            var watch9 = [];
+            try { for (var wI in obj.watch) { watch9.push(obj.watch[wI]); } watch9.sort(function (a2, b2) { return (b2.started - a2.started); }); } catch (eW9) { }
+            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgInstallState', runs: runs9, watch: watch9 }); } catch (eS9) { }
             return;
         }
         // v2.7.0: POLL del progresso installazione (alimentato da op=instprog).
@@ -5721,7 +5777,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     // v2.9.2: i conteggi per-macchina vanno ricalcolati DOPO i
                     // download (inStore mutato dentro il loop): senza questo il
                     // piano spedito diceva «mancanti» con i file gia' in store.
-                    for (var giR = 0; giR < gkeys.length; giR++) { var grpR = plan.groups[gkeys[giR]]; if (grpR != null) { obj.osMachUpdCompute(grpR); } }
+                    for (var giR = 0; giR < gkeys.length; giR++) { var grpR = plan.groups[gkeys[giR]]; if (grpR != null) { obj.osMachUpdCompute(grpR); obj.watchPrune(grpR); } } // v2.10.0: prune anche a fine download
                     sendProg(null, 'end', 0, null);
                     obj.plog('osfetch -> ' + dlok + ' scaricati, ' + fskipped.length + ' saltati');
                     var opMsg = ((ftot == 0) ? 'Tutti i pacchetti selezionati sono già nello store: nessun download necessario.' : ('Scaricati ' + dlok + ' nuovi file nello store; ' + fskipped.length + ' saltati (dettaglio qui sotto).' + ((fsel != null) ? ' Selezione: ' + Object.keys(fsel).length + ' pacchetti.' : '')));
