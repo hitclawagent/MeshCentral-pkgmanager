@@ -20,6 +20,24 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.4 PERSISTENT DOWNLOAD TOKEN + CLIENT-SIDE PROGRESS (Mauro:
+ *     «il tuo sistema a quanto pare non funziona» + «cerca nella
+ *     manualistica WSUS un comando per l'avanzamento lato client»):
+ *     (1) dlToken was regenerated at EVERY server start — in-flight
+ *     install scripts kept pinging with the embedded OLD token -> 403 on
+ *     every ping forever: the resume repopulated the panel but nothing new
+ *     arrived. The token now persists on disk (dlToken.txt, 48 hex) and is
+ *     reused across restarts, so machine pings survive server reboots.
+ *     (2) WUApi has no status poller and COM events are unreliable through
+ *     the agent, so real-time client progress comes from the client-side
+ *     sources (the «WSUS client manual»): a background job polls
+ *     %windir%\SoftwareDistribution\Download total bytes every 10s during
+ *     WUA downloads («download WU in corso: X MB»), and CBS.log (the
+ *     servicing engine log) growth every 15s during installs («CBS.log +X
+ *     KB negli ultimi 15s - servicing ATTIVO») — proof-of-life that also
+ *     feeds the freeze clock, for both airgap wusa and WUA paths. Jobs are
+ *     stopped on exit paths; all PS stays ASCII.
+ *
  *     v2.9.3 MULTI-RUN INSTALL PANEL (Mauro: «se metto ad aggiornare piu'
  *     macchine in tempi diversi, le prime spariscono dagli Avanzamenti»):
  *     the client tracked ONE run (window.pkgmanagerInstallRun) — a new
@@ -708,8 +726,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.3'; };
-    obj.version = '2.9.3';
+    obj.pkgClientVersion = function () { return '2.9.4'; };
+    obj.version = '2.9.4';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2754,6 +2772,13 @@ module.exports.pkgmanager = function (parent) {
                 "$purl=$wbase+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
                 "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
                 "PING '__pkgmPhase: avvio Windows Update'",
+                // v2.9.4: AVANZAMENTO REALE lato client — WUApi non ha poller
+                // di stato e gli eventi COM non affidabili via agente: si usano
+                // le fonti del client (la «manualistica WSUS» lato client):
+                // 1) download: byte totali in %windir%\\SoftwareDistribution\\Download
+                // 2) install: crescita di CBS.log (motore di servicing)
+                "$wuDir=Join-Path $env:SystemRoot 'SoftwareDistribution\\Download'",
+                "$wuJob=Start-Job -ScriptBlock { param($pf) $last=-1; while($true){ Start-Sleep -Seconds 10; $sum=0; try{ $sum=(Get-ChildItem $pf -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum }catch{}; if($sum -gt 0){ $mb=[math]::Round(($sum/1MB),1); if($mb -ne $last){ & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('download WU in corso: '+$mb+' MB in SoftwareDistribution')) 2>$null | Out-Null; $last=$mb } } } } -ArgumentList $purl",
                 "$session=New-Object -ComObject Microsoft.Update.Session",
                 "$session.ClientApplicationID='MeshCentral-pkgmanager'",
                 "$searcher=$session.CreateUpdateSearcher()",
@@ -2762,10 +2787,14 @@ module.exports.pkgmanager = function (parent) {
                 "Write-Output ('__pkgmWuaFound:'+ $sr.Updates.Count); PING ('__pkgmWuaFound:'+ $sr.Updates.Count)",
                 "$coll=New-Object -ComObject Microsoft.Update.UpdateColl",
                 "foreach($u in $sr.Updates){ if($u.InstallationBehavior.CanRequestUserInput){Write-Output ($u.Title+': SALTATO (richiede input utente)'); PING ($u.Title+': SALTATO (richiede input utente)'); continue}; if(-not $u.EulaAccepted){$u.AcceptEula()|Out-Null}; [void]$coll.Add($u); Write-Output ($u.Title+': in coda'); PING ($u.Title+': in coda') }",
-                "if($coll.Count -eq 0){Write-Output 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; PING 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit}",
+                "if($coll.Count -eq 0){try{ Stop-Job $wuJob -ErrorAction SilentlyContinue; Remove-Job $wuJob -Force -ErrorAction SilentlyContinue }catch{}; Write-Output 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; PING 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit}",
                 "$dl=$session.CreateUpdateDownloader();$dl.Updates=$coll; PING '__pkgmPhase: download in corso (puo richiedere minuti)...' ; $dr=$dl.Download()",
                 "Write-Output ('__pkgmWuaDownloaded:'+ $dr.ResultCode); PING ('__pkgmWuaDownloaded:'+ $dr.ResultCode)",
+                "try{ Stop-Job $wuJob -ErrorAction SilentlyContinue; Remove-Job $wuJob -Force -ErrorAction SilentlyContinue }catch{}",
+                "$cbs0=0; try{ $cbs0=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}",
+                "$cbsJob=Start-Job -ScriptBlock { param($pf) $sz0=0; try{ $sz0=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; while($true){ Start-Sleep -Seconds 15; $sz=0; try{ $sz=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; if($sz -gt $sz0){ & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('CBS.log '+[math]::Round((($sz-$sz0)/1024),1)+' KB ultimi 15s - servicing ATTIVO')) 2>$null | Out-Null; $sz0=$sz } } } -ArgumentList $purl",
                 "$inst=$session.CreateUpdateInstaller();$inst.Updates=$coll; PING '__pkgmPhase: installazione in corso (puo richiedere molti minuti)...' ; $ir=$inst.Install()",
+                "try{ Stop-Job $cbsJob -ErrorAction SilentlyContinue; Remove-Job $cbsJob -Force -ErrorAction SilentlyContinue }catch{}",
                 "$t=@{2='OK';3='OK (con errori)';4='ERR';5='annullato'}",
                 "for($i=0;$i -lt $coll.Count;$i++){ $r=$ir.GetUpdateResult($i); $x=$t[[int]$r.ResultCode]; if($x -eq $null){$x=('codice '+$r.ResultCode)}; $h=$r.HResult; $hx=''; if($h -ne 0){$hx=(' (0x{0:x})' -f $h)}; Write-Output ($coll.Item($i).Title+': '+$x+$hx); PING ($coll.Item($i).Title+': '+$x+$hx) }",
                 "if($ir.RebootRequired){Write-Output 'REBOOT: RICHIESTO — riavvio manuale per completare'; PING 'REBOOT: RICHIESTO — riavvio manuale per completare'}else{Write-Output 'REBOOT: non richiesto'; PING 'REBOOT: non richiesto'}",
@@ -3450,6 +3479,14 @@ module.exports.pkgmanager = function (parent) {
                 "$purl=$base+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
                 "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
                 "PING ('__pkgmPhase: avvio installazione ('+$files.Count+' file)')",
+                // v2.9.4: PROVA DI VITA dal motore di servicing — CBS.log cresce
+                // mentre wusa applica (Applying/Installed/errori): un job che
+                // lo polla ogni 15s e pinga la crescita fa vedere se la
+                // macchina lavora DAVVERO o e' ferma (freeze vero), in tempo
+                // reale, anche per wusa che durano decine di minuti.
+                "$cbsLog=Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log'",
+                "$cbs0=0; try{ $cbs0=(Get-Item $cbsLog -ErrorAction SilentlyContinue).Length }catch{}",
+                "$cbsJob=Start-Job -ScriptBlock { param($pf,$pme) $sz0=0; try{ $sz0=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; while($true){ Start-Sleep -Seconds 15; $sz=0; try{ $sz=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; if($sz -gt $sz0){ & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('CBS.log '+[math]::Round((($sz-$sz0)/1024),1)+' KB negli ultimi 15s - servicing ATTIVO (da '+$pme+')')) 2>$null | Out-Null; $sz0=$sz } } } -ArgumentList $purl,$me",
                 "foreach($f in $files){",
                 " $o=Join-Path $env:TEMP $f.n",
                 " try{",
@@ -3467,7 +3504,8 @@ module.exports.pkgmanager = function (parent) {
                 "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",
                 " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message); PING ($f.n+': ERR '+$_.Exception.Message)}",
                 "}",
-                "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'"
+                "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'",
+                "try{ Stop-Job $cbsJob -ErrorAction SilentlyContinue; Remove-Job $cbsJob -Force -ErrorAction SilentlyContinue }catch{}"
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines);
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
@@ -4009,7 +4047,23 @@ module.exports.pkgmanager = function (parent) {
     // LAN via /pkgstore.ashx (GET download: per-process token; POST
     // upload/delete: session-authenticated full site admin). Devices download
     // from THIS server only — no internet is ever involved.
-    obj.dlToken = crypto.randomBytes(24).toString('hex');
+    // v2.9.4: dlToken PERSISTENTE — prima si rigenerava a OGNI avvio: gli
+    // script di installazione in volo sulle macchine pingano con il token
+    // incorporato alla partenza; dopo un riavvio del server (update plugin,
+    // crash) il token era un altro -> 403 su OGNI ping -> il resume mostrava
+    // il salvato ma NIENTE di nuovo e il pannello sembrava morto (il caso di
+    // Mauro). Ora il token vive su disco (dlToken.txt): chi lo pinga con
+    // quello vecchio continua a passare anche dopo il riavvio.
+    obj.dlTokenFile = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'dlToken.txt');
+    obj.dlToken = null;
+    try {
+        var tokOld = String(parent.fs.readFileSync(obj.dlTokenFile, 'utf8')).trim();
+        if (/^[0-9a-f]{48}$/i.test(tokOld)) { obj.dlToken = tokOld.toLowerCase(); }
+    } catch (eT1) { }
+    if (obj.dlToken == null) {
+        obj.dlToken = crypto.randomBytes(24).toString('hex');
+        try { parent.fs.mkdirSync(parent.path.dirname(obj.dlTokenFile), { recursive: true }); parent.fs.writeFileSync(obj.dlTokenFile, obj.dlToken); } catch (eT2) { obj.plog('dlToken non salvato su disco: ' + eT2); }
+    }
     obj.installProg = {}; // v2.7.0: avanzamento install via ping HTTP (op=instprog)
     // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
     // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
