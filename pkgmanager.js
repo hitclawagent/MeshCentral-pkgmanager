@@ -20,6 +20,17 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.9.6 RESUME VISIBLE (Mauro: «continuo a non vedere niente», log
+ *     con 3 run riprese dal disco): the liveness check of pkgInstallState
+ *     iterated the PROGRESS LINES (machs) — a run resumed from disk whose
+ *     pings all 403'd during a token rotation has an EMPTY machs map, so
+ *     anyLive stayed false and the client DISCARDED the run: panel empty
+ *     although the server had resumed it. The check now walks the META
+ *     machines (joined by NAME — the ping registry keys by hostname):
+ *     never-heard = live. Machines never heard from get the freeze clock
+ *     too (lastAt falls back to run.started), so silent machines show
+ *     «⚠ nessun progresso da Xm» instead of an eternal «in attesa».
+ *
  *     v2.9.5 PING AUTH BY RUN-ID (Mauro: «continuo a non vedere niente»):
  *     the persisted token only helps FUTURE boots — the run already in
  *     flight still embeds the token of the boot it started under, which
@@ -737,8 +748,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.9.5'; };
-    obj.version = '2.9.5';
+    obj.pkgClientVersion = function () { return '2.9.6'; };
+    obj.version = '2.9.6';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2893,8 +2904,15 @@ module.exports.pkgmanager = function (parent) {
                 var pick2 = for2[iS];
                 if ((pick2 == null) || (pick2.rid == null) || (pick2.machines == null)) { continue; }
                 if (window.pkgmanagerInstallRuns[pick2.rid] != null) { continue; } // gia' in pagina
+                // v2.9.6 FIX (il «non vedo niente»): il check di vivacita' doveva
+                // iterare LE MACCHINE DEL META, non le righe di avanzamento —
+                // una run ripresa dal disco con i ping andati in 403 (rotazione
+                // token) ha machs VUOTA -> il vecchio loop non girava mai ->
+                // anyLive=false -> la run veniva SCARTATA e il pannello restava
+                // VUOTO nonostante il server l'avesse ripresa. Una macchina
+                // SENZA riga e' «mai sentita» = VIVA, non «completata».
                 var anyLive2 = false;
-                try { for (var mk2 in pick2.machs) { if (pick2.machs[mk2] == null) { anyLive2 = true; break; } if (pick2.machs[mk2].done !== true) { anyLive2 = true; break; } } } catch (eL2) { }
+                try { for (var mk2 in pick2.machines) { var nmQ = String(pick2.machines[mk2] || mk2); var mmQ = ((pick2.machs != null) ? ((pick2.machs[nmQ] != null) ? pick2.machs[nmQ] : pick2.machs[mk2]) : null); if ((mmQ == null) || (mmQ.done !== true)) { anyLive2 = true; break; } } } catch (eL2) { } // join per NOME (il ping registra hostname)
                 if (!anyLive2) { continue; } // gia' tutta completata: niente da riprendere
                 var nids2 = Object.keys(pick2.machines);
                 var names2 = {};
@@ -2994,8 +3012,12 @@ module.exports.pkgmanager = function (parent) {
                 else { stato = '<span style="color:#888">in attesa di risposta…</span>'; }
                 // v2.7.0: attivita' recente (ping o chunk) — se e' passata piu'
                 // di 3 minuti senza nulla, allarme freeze (wusa lungo o blocco)
-                if ((!mm.done) && (mm.lastAt != null)) {
-                    var idleS = Math.round((Date.now() - mm.lastAt) / 1000);
+                // v2.9.6: una macchina MAI sentita (lastAt null, es. run ripresa
+                // con ping 403) usa run.started come riferimento — il freeze
+                // si vede anche per lei, invece di un eterno «in attesa».
+                if (!mm.done) {
+                    var refAt = ((mm.lastAt != null) ? mm.lastAt : run.started);
+                    var idleS = Math.round((Date.now() - refAt) / 1000);
                     var freezed = (idleS >= 180);
                     stato += ' <span style="color:' + ((freezed) ? '#d00' : '#888') + ';font-size:11px">— ' + ((freezed) ? '⚠ nessun progresso da ' : 'attiva ') + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>';
                 }
