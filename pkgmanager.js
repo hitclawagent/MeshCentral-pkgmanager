@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.25.1'; };
-    obj.version = '2.25.1';
+    obj.pkgClientVersion = function () { return '2.25.2'; };
+    obj.version = '2.25.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3025,7 +3025,8 @@ module.exports.pkgmanager = function (parent) {
                     cmds: [
                         "Write-Output 'PASSO D: provo a raggiungere il server via HTTP (download .msu e ping passano da qui)'",
                         "$mBase='" + pluginHandler.pkgmanager.pkgMachBase() + "'",
-                        "$prD=& curl.exe -ksS --connect-timeout 6 --max-time 12 -o NUL -w '%{http_code}' ($mBase+'/pkgstore.ashx') 2>$null; $cD=$LASTEXITCODE; $okD='HTTP OK (codice '+$prD+') — la macchina RAGGIUNGE il server: download e ping devono funzionare'; if($cD -ne 0){ $okD='curl exit '+$cD+' — la macchina NON raggiunge il server (rete/DNS): questo spiega installazioni mute e ping morti; rimedio: settings.plugins.pkgmanagerStoreUrl con un URL raggiungibile dalle macchine' }; Write-Output ('PASSO D: '+$okD)",
+                        "$mTok='" + (window.pkgmanagerToken || '') + "'", // v2.25.2: probe CON token — il 403 senza token non distingueva rete da autorizzazione
+                        "$prD=& curl.exe -ksS --connect-timeout 6 --max-time 12 -o NUL -w '%{http_code}' ($mBase+'/pkgstore.ashx?t='+$mTok) 2>$null; $cD=$LASTEXITCODE; $okD=''; if($cD -ne 0){ $okD='curl exit '+$cD+' — la macchina NON raggiunge il server (rete/DNS): rimedio settings.plugins.pkgmanagerStoreUrl' }; if($cD -eq 0){ if($prD -eq '400'){ $okD='HTTP 400 (risposta attesa a richiesta senza file) — raggiungibile E token VALIDO: download e ping sono autorizzati' } elseif($prD -eq '403'){ $okD='HTTP 403 — il server RIFIUTA il token: ping e download muoiono QUI; ricarica la pagina (token fresco dal catalogo) e rilancia' } else { $okD='HTTP '+$prD+' — raggiungibile, codice inatteso (da indagare)' } }; Write-Output ('PASSO D: '+$okD)",
                         "Write-Output 'PASSO D: fine — scaletta completa: canale e rete SANI in questa modalità'"
                     ].join('; ')
                 }

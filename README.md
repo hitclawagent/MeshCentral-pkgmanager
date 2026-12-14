@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.25.1** — requires MeshCentral **1.3.1**
+Current version: **2.25.2** — requires MeshCentral **1.3.1**
+
+> **2.25.2**: PASSO D refined (Mauro's run: «HTTP OK (codice 403)» was misleading) — the probe now carries the store token: HTTP **400** = reachable AND token valid (400 «Bad path» is the expected answer for a bare request) → downloads and pings are authorized; HTTP **403** = the server REFUSES the token (pings/downloads die right there → reload the page for a fresh token and relaunch); curl exit ≠ 0 = unreachable (network/DNS). The earlier tokenless 403 proved only HTTP-level reachability.
 
 > **2.25.1**: the diagnostic ladder gains PASSO D — reachability of the server over HTTP FROM THE MACHINE (`curl --connect-timeout 6 --max-time 12` against `pkgstore.ashx`, using the machine base URL incl. the `pkgmanagerStoreUrl` override): A proved the agent channel, B the child process, C DISM — but the machine→server HTTP channel (the one .msu downloads and progress pings use) was never tested by the ladder, and it is exactly the channel that can be dead while everything else works. D names it: HTTP OK, or the curl exit code with the fix hint (`pkgmanagerStoreUrl`). Ladder is now A→B→C→D.
 

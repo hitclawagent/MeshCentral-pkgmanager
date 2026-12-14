@@ -53,6 +53,7 @@ obj.pkgMsg = function (m) { msgs.push(String(m)); };
 obj.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok — 42 pacchetti Installed\nPASSO C: fine' });
 obj.pkgMsg = oldMsg;
 chk('D: risposta C -> parte passo D (raggiungibilita HTTP dalla macchina)', (sentCmds.length === 4) && (sentCmds[3].responseid.indexOf('pkgm-diag-D-') === 0) && (sentCmds[3].cmds.indexOf('pkgstore.ashx') >= 0) && (sentCmds[3].cmds.indexOf('--connect-timeout 6') >= 0));
+chk('D: PASSO D con token e interpretazione 400/403', (sentCmds[3].cmds.indexOf('pkgstore.ashx?t=') >= 0) && (sentCmds[3].cmds.indexOf("\$prD -eq '400'") >= 0) && (sentCmds[3].cmds.indexOf("\$prD -eq '403'") >= 0));
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responseid, nodeid: 'm1', result: 'PASSO D: HTTP OK (codice 000)\nPASSO D: fine' });
 obj.pkgMsg = oldMsg;
