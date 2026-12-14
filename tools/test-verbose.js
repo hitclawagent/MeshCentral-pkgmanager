@@ -63,9 +63,15 @@ chk('WUA vista: runAsUser resta 0 (COM senza finestre)', rc()[0].runAsUser === 0
 setWindow(gWin(), 'windows', false); clear(); obj.pkgOsPlanInstall();
 chk('.msu silent: wusa con /quiet', rc().length === 1 && rc()[0].cmds.indexOf('/quiet /norestart') >= 0);
 chk('.msu silent: runAsUser 0', rc()[0].runAsUser === 0);
+chk('.msu silent: verifica DISM dello stato installato (Get-Packages)', rc()[0].cmds.indexOf('Get-Packages') >= 0);
+chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
+chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
 setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();
 chk('.msu vista: wusa SENZA /quiet (dialog visibile)', rc().length === 1 && rc()[0].cmds.indexOf('/quiet') < 0 && rc()[0].cmds.indexOf('/norestart') >= 0);
 chk('.msu vista: runAsUser 2 (UserOnly)', rc()[0].runAsUser === 2);
+chk('.msu vista: log wusa dedicato (/log:)', rc()[0].cmds.indexOf('/log:') >= 0);
+chk('.msu vista: ping di sessione/utente all avvio', rc()[0].cmds.indexOf('SESSIONNAME') >= 0);
+chk('.msu vista: tail del log wusa nel pannello', rc()[0].cmds.indexOf('Tail 12') >= 0);
 
 // ===== linux =====
 setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();

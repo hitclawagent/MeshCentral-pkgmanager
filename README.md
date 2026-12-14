@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.18.1** — requires MeshCentral **1.3.1**
+Current version: **2.19.0** — requires MeshCentral **1.3.1**
+
+> **2.19.0**: diagnostics for the «Bella vista» reports (Mauro: users ARE logged in but nothing appears on screen; airgap install may fail silently) — (1) every verbose run now pings `sessione: … - utente: …` at start: it shows whether the script runs in the machine CONSOLE (windows visible only there — RDP sessions see their own desktop) and as which user; (2) verbose `.msu` installs run wusa with a dedicated `/log:` and tail the last 12 lines of that log into the panel (real wusa errors, not just exit codes); (3) EVERY airgap install (silent too) now verifies the outcome against the servicing engine itself: `Dism /Online /Get-Packages /Format:Table` matched on the file's KBs → «CONFERMATO Installed (DISM)» / state / «NON trovato in DISM» pinged in the panel. UI wording updated: windows appear on the physical CONSOLE, not RDP.
 
 > **2.18.1**: fix (Mauro: «non ho avviato l'aggiornamento di tutte le macchine ma di una sola, e comunque è partito il controllo su tutte») — the run-start registration (`instprogbegin`) was sending the WHOLE machine group (`names` = every machine of the selected OS group) instead of just the run's machines, so the watch registry gained ghost entries for machines that were never selected (one real run + 23 phantom rows). Now only the selected machines are registered; the `runcommands` itself was already correct (`nodeids: picked`). Phantom entries from before are cleared with the «chiudi tutte» button (2.18.0).
 
