@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.21.0'; };
-    obj.version = '2.21.0';
+    obj.pkgClientVersion = function () { return '2.21.1'; };
+    obj.version = '2.21.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2921,7 +2921,7 @@ module.exports.pkgmanager = function (parent) {
                 "$cu=(Get-Command curl.exe -ErrorAction SilentlyContinue); if($cu -eq $null){ Write-Output 'CURL.EXE: NON TROVATO' } else { Write-Output ('CURL.EXE: '+$cu.Source) }", // v2.20.1: PS 5.1 non supporta ternario ?: ne' !=null (errore di parsing bloccava l'intero script diagnostico)
                 "Write-Output ('WUSA PRESENTE: '+(Test-Path ($env:windir+'\\system32\\wusa.exe')))",
                 "try{ $d=(Dism /Online /English /Get-Packages /Format:Table | Out-String); $cD=($d -split \"`n\" | Where-Object { $_ -match 'Installed' }).Count; Write-Output ('DISM: OK — '+$cD+' pacchetti Installed') }catch{ Write-Output ('DISM: ERRORE '+$_.Exception.Message) }",
-                "$pD=Start-Process wusa.exe -ArgumentList '-?' -PassThru; Start-Sleep -Seconds 2; Write-Output ('TEST LANCIO GUI wusa: '+((($pD -ne $null) -and (-not $pD.HasExited))?'PROCESSO VIVO (finestra di help aperta sulla CONSOLE)':'processo terminato subito'))",
+                "$pD=Start-Process wusa.exe -ArgumentList '-?' -PassThru; Start-Sleep -Seconds 2; $guiMsg='PROCESSO VIVO (finestra di help aperta sulla CONSOLE)'; if(($pD -eq $null) -or ($pD.HasExited)){ $guiMsg='processo terminato subito' }; Write-Output ('TEST LANCIO GUI wusa: '+$guiMsg)", // v2.21.1: PS 5.1 non supporta il ternario (secondo ternario sfuggito all'audit: ora audit per pattern )?' )
                 "try{ Stop-Process -Id $pD.Id -Force -ErrorAction SilentlyContinue }catch{}",
                 "Write-Output 'FINE DIAGNOSI — se questo messaggio manca, lo script e' morto a meta'"
             ].filter(Boolean).join('; ');

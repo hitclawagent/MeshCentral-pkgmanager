@@ -25,6 +25,7 @@ chk('D: vista? nessuna spunta -> runAsUser 0 (come silent)', sentCmds[0].runAsUs
 chk('D: script con i controlli chiave (sessione, curl, wusa, DISM, GUI)', ['SESSIONE', 'CURL.EXE', 'WUSA PRESENTE', 'DISM: OK', 'TEST LANCIO GUI'].every((k) => sentCmds[0].cmds.indexOf(k) >= 0));
 chk('D: nessun watchAdd/instprogbegin (la diagnosi non tocca il registro)', sentCmds.every((m) => m.pluginaction !== 'instprogbegin'));
 chk('D: PS 5.1-safe (nessun ternario !=null nello script generato)', sentCmds[0].cmds.indexOf('!=null') < 0);
+chk('D: PS 5.1-safe (nessun ternario )?\' nello script generato)', sentCmds[0].cmds.indexOf(")?'" ) < 0);
 
 global.window.pkgmanagerOsVerbose = true; sentCmds = [];
 obj.pkgOsDiagnose();

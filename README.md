@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.21.0** — requires MeshCentral **1.3.1**
+Current version: **2.21.1** — requires MeshCentral **1.3.1**
+
+> **2.21.1**: fix — a SECOND PowerShell 7 ternary had slipped through the 2.20.1 audit, in the diagnostic's real GUI-launch test (`…?'PROCESSO VIVO…':'processo terminato subito'`), aborting the whole script with a parse error again (Mauro's second DIAGNOSI). Rewritten 5.1-safe (`$guiMsg=…; if(…){…}; Write-Output …`) and the audit is now systematic: no generated PS script may contain `)?'` ternaries.
 
 > **2.21.0**: UI (Mauro: «riducimi "Avanzamento aggiornamenti", e a destra facci entrare un'altra scheda "Diagnostica"») — the full-width 280px update-progress panel is now a two-card row: left «Avanzamento aggiornamenti» shrunk to 200px (scroll kept), right a new «Diagnostica» card with the «Diagnostica macchina» button, a hint line, and a monospace log of the last 10 diagnoses (timestamp + node, newest first, refill on every render). Diagnose results still arrive in chat too.
 
