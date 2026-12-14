@@ -73,5 +73,35 @@ chk('S: bottone Diagnostica macchina nel render', src.indexOf('Diagnostica macch
 chk('S: exports I5 (pkgOsDiagnose + pkgOsDiagStep)', (obj.exports.indexOf('pkgOsDiagnose') >= 0) && (obj.exports.indexOf('pkgOsDiagStep') >= 0));
 chk('S: silenzio 45s dichiarato nel codice', src.indexOf('SENZA risposta in 45s') >= 0);
 chk('S: versione coerente con config.json', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
+
+// ==== BRIDGE SIMULATION (la lezione 2.23.1) ====
+// MeshCentral refreshJS/prepExports: il browser riceve pluginHandlerBuilder che
+// copia SOLE le funzioni in obj.exports via toString() dentro uno scope dove
+// 'obj' e' il TOP-LEVEL (obj.pkgmanager = {}), con closure morte. Simuliamo
+// ESATTAMENTE quello: se la scaletta funziona qui, funziona nel browser.
+function bridgeSim(srcObj) {
+    let src = 'return function() {\n  var obj = {};\n  obj.pkgmanager = {};\n';
+    for (const name of srcObj.exports) { src += '  obj.pkgmanager.' + name + ' = ' + srcObj[name].toString() + ';\n'; }
+    src += '  return obj;\n}';
+    return new Function(src)();
+}
+const bridged = bridgeSim(obj)(); // builder + chiamata, come pluginHandler = new pluginHandlerBuilder()
+chk('BR: bridge copia tutte le exports (pkgOsDiagStep inclusa)', (typeof bridged.pkgmanager.pkgOsDiagnose === 'function') && (typeof bridged.pkgmanager.pkgOsDiagStep === 'function') && (typeof bridged.pkgmanager.pkgD2Receive === 'function'));
+sentCmds = []; msgs = [];
+global.window.pkgmanagerDiagLog = [];
+global.window.pkgmanagerOsVerbose = false;
+global.pluginHandler.pkgmanager = bridged.pkgmanager; // le funzioni bridge chiamano pluginHandler.pkgmanager.*
+global.window.pkgmanagerPluginVersion = bridged.pkgmanager.pkgClientVersion();
+const oldBMsg = bridged.pkgmanager.pkgMsg; bridged.pkgmanager.pkgMsg = function (m) { msgs.push(String(m)); }; // spia sulla COPIA bridge
+bridged.pkgmanager.pkgOsDiagnose();
+chk('BR: pkgOsDiagnose bridge -> PASSO A inviato (il bug 2.23.0 e\' morto)', (sentCmds.length === 1) && (sentCmds[0].responseid.indexOf('pkgm-diag-A-') === 0));
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'PASSO A: canale ok' });
+chk('BR: risposta A -> passo B via bridge', (sentCmds.length === 2) && (sentCmds[1].responseid.indexOf('pkgm-diag-B-') === 0));
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PASSO B: wusa VIVO' });
+chk('BR: risposta B -> passo C via bridge', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0));
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok' });
+chk('BR: risposta C -> SCALETTA COMPLETA via bridge', msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+chk('BR: nessun TypeError nel bridge', !msgs.some((m) => m.indexOf('not a function') >= 0));
+
 console.log(FAIL ? 'DIAG: FAIL' : 'DIAG: TUTTI OK');
 process.exit(FAIL);

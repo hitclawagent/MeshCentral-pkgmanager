@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.23.0'; };
-    obj.version = '2.23.0';
+    obj.pkgClientVersion = function () { return '2.23.1'; };
+    obj.version = '2.23.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1190,10 +1190,10 @@ module.exports.pkgmanager = function (parent) {
                     var isLadderDg = (pDg != null) && (pDg.ladder === true);
                     // v2.23.0: scaletta A->B->C — ogni risposta avanza la scaletta
                     try {
-                        if (isLadderDg && (window.pkgmanagerDiagRun != null) && (window.pkgmanagerDiagRun.active === true) && (obj.pkgOsDiagSteps != null) && (obj.pkgOsDiagSteps[pDg.step] != null)) {
-                            var stDg = obj.pkgOsDiagSteps[pDg.step];
+                        if (isLadderDg && (window.pkgmanagerDiagRun != null) && (window.pkgmanagerDiagRun.active === true) && (window.pkgmanagerDiagSteps != null) && (window.pkgmanagerDiagSteps[pDg.step] != null)) {
+                            var stDg = window.pkgmanagerDiagSteps[pDg.step];
                             pluginHandler.pkgmanager.pkgMsg('PASSO ' + stDg.id + ' ARRIVATO \u2713 — ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 500));
-                            if ((pDg.step + 1) < obj.pkgOsDiagSteps.length) { window.pkgmanagerDiagRun.step = pDg.step + 1; obj.pkgOsDiagStep(); }
+                            if ((pDg.step + 1) < window.pkgmanagerDiagSteps.length) { window.pkgmanagerDiagRun.step = pDg.step + 1; pluginHandler.pkgmanager.pkgOsDiagStep(); }
                             else { window.pkgmanagerDiagRun.active = false; pluginHandler.pkgmanager.pkgMsg('SCALETTA COMPLETA (' + window.pkgmanagerDiagRun.mode + '): canale, processo figlio e DISM hanno risposto TUTTI — il canale runcommands e\' SANO. Se l\'installazione vera resta muta, il problema non e\' il canale: si va a guardare lo script di installazione.'); }
                         } else {
                             pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 600));
@@ -1206,7 +1206,7 @@ module.exports.pkgmanager = function (parent) {
                         var nmDg = nDg;
                         if (isLadderDg && (window.pkgmanagerDiagRun != null)) { nmDg = String(window.pkgmanagerDiagRun.mach); }
                         else if ((window.pkgmanagerOsScan != null) && (window.pkgmanagerOsScan.machs != null) && (window.pkgmanagerOsScan.machs[nDg] != null)) { nmDg = String(window.pkgmanagerOsScan.machs[nDg].name || nDg); }
-                        var tagDg = (isLadderDg && (pDg != null) && (obj.pkgOsDiagSteps != null) && (obj.pkgOsDiagSteps[pDg.step] != null)) ? ('PASSO ' + obj.pkgOsDiagSteps[pDg.step].id + ' -> ') : '';
+                        var tagDg = (isLadderDg && (pDg != null) && (window.pkgmanagerDiagSteps != null) && (window.pkgmanagerDiagSteps[pDg.step] != null)) ? ('PASSO ' + window.pkgmanagerDiagSteps[pDg.step].id + ' -> ') : '';
                         window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmDg, text: tagDg + resDg });
                         if (window.pkgmanagerDiagLog.length > 12) { window.pkgmanagerDiagLog.length = 12; }
                         pluginHandler.pkgmanager.pkgOsDiagRender();
@@ -2938,7 +2938,11 @@ module.exports.pkgmanager = function (parent) {
             //   C = DISM in job con tetto 15s
             var nmD = String(run.machs[picked[0]].name || picked[0]);
             var modeD = ((window.pkgmanagerOsVerbose === true) ? 'runAsUser 2 (utente loggato, come Bella vista)' : 'runAsUser 0 (agente SYSTEM, come il flusso silent)');
-            obj.pkgOsDiagSteps = [
+            // v2.23.1: LEZIONE BRIDGE — il browser non esegue il file: refreshJS genera
+            // pluginHandlerBuilder copiando SOLE le funzioni in obj.exports via toString();
+            // le closure muoiono e nel copione generato 'obj' e' il TOP-LEVEL, non obj.pkgmanager.
+            // Quindi: stato client su window, chiamate via pluginHandler.pkgmanager.*. MAI obj.X().
+            window.pkgmanagerDiagSteps = [
                 {
                     id: 'A', label: 'canale + controlli istantanei, NESSUN processo figlio',
                     cmds: [
@@ -2971,7 +2975,7 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
             window.pkgmanagerDiagRun = { mach: nmD, mode: modeD, step: 0, active: true, nodeids: picked.slice() };
             pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ' (' + modeD + '): scaletta in 3 passi — A canale, B processo figlio, C DISM. Ogni passo ha 45s; se uno tace ti dico ESATTAMENTE dove muore il canale.');
-            obj.pkgOsDiagStep();
+            pluginHandler.pkgmanager.pkgOsDiagStep();
         } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
     };
 
@@ -2982,8 +2986,8 @@ module.exports.pkgmanager = function (parent) {
         try {
             var runL = window.pkgmanagerDiagRun;
             if ((runL == null) || (runL.active !== true)) { return; }
-            if ((obj.pkgOsDiagSteps == null) || (obj.pkgOsDiagSteps[runL.step] == null)) { runL.active = false; return; }
-            var stL = obj.pkgOsDiagSteps[runL.step];
+            if ((window.pkgmanagerDiagSteps == null) || (window.pkgmanagerDiagSteps[runL.step] == null)) { runL.active = false; return; }
+            var stL = window.pkgmanagerDiagSteps[runL.step];
             var ridL = 'pkgm-diag-' + stL.id + '-' + Date.now();
             if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
             window.pkgmanagerD2[ridL] = { ladder: true, step: runL.step, answered: false };
