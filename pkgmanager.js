@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.27.0'; };
-    obj.version = '2.27.0';
+    obj.pkgClientVersion = function () { return '2.28.0'; };
+    obj.version = '2.28.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4024,9 +4024,10 @@ module.exports.pkgmanager = function (parent) {
                 "$cbsLog=Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log'",
                 "$cbs0=0; try{ $cbs0=(Get-Item $cbsLog -ErrorAction SilentlyContinue).Length }catch{}",
                 "$cbsJob=Start-Job -ScriptBlock { param($pf,$pme) $sz0=0; try{ $sz0=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; while($true){ Start-Sleep -Seconds 15; $sz=0; try{ $sz=(Get-Item (Join-Path $env:SystemRoot 'Logs\\CBS\\CBS.log') -ErrorAction SilentlyContinue).Length }catch{}; if($sz -gt $sz0){ & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('CBS.log '+[math]::Round((($sz-$sz0)/1024),1)+' KB negli ultimi 15s - servicing ATTIVO (da '+$pme+')')) 2>$null | Out-Null; $sz0=$sz } } } -ArgumentList $purl,$me",
-                "if($probeOk){ foreach($f in $files){",
+"if($probeOk) {",
+                "  foreach($f in $files) {",
                 " $o=Join-Path $env:TEMP $f.n",
-                " try{",
+"    try {",
                 "  PING ($f.n+': download in corso')",
                 "  $u=$base+[uri]::EscapeDataString($f.n); $dl=$false; $errD=''",
 "  & curl.exe -ksS -f --connect-timeout 8 --max-time 600 -o $o $u" + ((window.pkgmanagerOsVerbose === true) ? '' : ' 2>$null') + "; if($LASTEXITCODE -eq 0){$dl=$true}else{$errD=('curl1('+$LASTEXITCODE+')')}", // v2.25.0 tetto 10 min/attempt; v2.27.0 in bella vista il progresso di curl resta VISIBILE nella finestra
@@ -4039,15 +4040,22 @@ module.exports.pkgmanager = function (parent) {
                 "  Write-Output ($f.n+': installazione in corso...'); PING ($f.n+': installazione in corso...')",
                 "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" " + ((window.pkgmanagerOsVerbose === true) ? "/norestart /log:\"'+(Join-Path $env:TEMP ('w-'+$f.n+'.log'))+'\"" : "/quiet /norestart") + "') -Wait -PassThru", // v2.16.0: bella vista = wusa SENZA /quiet (dialog visibile sulla CONSOLE, va confermato lì); v2.19.0: log wusa dedicato in vista
                 "  $c=$p.ExitCode; $o2=''",
-                "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+')')}",
+                "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU'}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+')')}",
                 "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",
                 (window.pkgmanagerOsVerbose === true) ? "  try{ $wt=Get-Content (Join-Path $env:TEMP ('w-'+$f.n+'.log')) -Tail 12 -ErrorAction Stop; foreach($wtL in $wt){ Write-Output ('[wusa '+$f.n+'] '+$wtL); PING ('[wusa '+$f.n+'] '+$wtL) } }catch{}" : null, // v2.19.0: tail del log wusa (errori VERI, non solo exit code)
                 "  try{ PING ($f.n+': verifica DISM dello stato installato (tetto 30s)...'); $vJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Out-String }; if(Wait-Job $vJ -Timeout 30){ $dp=Receive-Job $vJ; $row=@($dp -split \"`n\" | Where-Object { $_ -match ('(?i)\\b('+$f.k+')\\b') }); if(($row.Count -gt 0) -and ((($row -join ' ') -match 'Installed'))){ Write-Output ($f.n+': CONFERMATO Installed (DISM)'); PING ($f.n+': CONFERMATO Installed (DISM)') } elseif($row.Count -gt 0){ Write-Output ($f.n+': presente in DISM con stato NON Installed'); PING ($f.n+': presente in DISM con stato NON Installed') } else { Write-Output ($f.n+': NON trovato in DISM (KB del pacchetto diverso? valere l esito wusa)'); PING ($f.n+': NON trovato in DISM (KB del pacchetto diverso? valere l esito wusa)') } } else { Stop-Job $vJ; Write-Output ($f.n+': verifica DISM oltre 30s — saltata (l esito wusa resta valido)'); PING ($f.n+': verifica DISM oltre 30s — saltata (l esito wusa resta valido)') }; Remove-Job $vJ -Force -ErrorAction SilentlyContinue }catch{ PING ($f.n+': verifica DISM non disponibile ('+$_.Exception.Message+')') }", // v2.23.3: DISM di verifica in job con tetto 30s (lo stesso muro che aveva zittito la diagnosi); l esito wusa resta la verita' primaria
-                " }catch{Write-Output ($f.n+': ERR '+$_.Exception.Message); PING ($f.n+': ERR '+$_.Exception.Message)}",
-                "} } else { Write-Output ('installazione saltata: server non raggiungibile dalla macchina'); PING ('installazione saltata: server non raggiungibile dalla macchina') }",
+"    } catch {",
+                "      Write-Output ($f.n+': ERR '+$_.Exception.Message)",
+                "      PING ($f.n+': ERR '+$_.Exception.Message)",
+                "    }",
+"  }",
+                "} else {",
+                "  Write-Output ('installazione saltata: server non raggiungibile dalla macchina')",
+                "  PING ('installazione saltata: server non raggiungibile dalla macchina')",
+                "}",
                 "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'",
                 "try{ Stop-Job $cbsJob -ErrorAction SilentlyContinue; Remove-Job $cbsJob -Force -ErrorAction SilentlyContinue }catch{}"
-            ].filter(Boolean).join('; ');
+            ].filter(Boolean).join('\r\n'); // v2.28.0: SCRIPT MULTI-RIGA — il one-giant-line con blocchi annidati manda in crisi il parser PS 5.1 (parse error reale visto da Mauro nella finestra bella vista)
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines);
             // v2.16.0: bella vista = runAsUser 2 (UserOnly): senza utente loggato
             // l'agente RIFIUTA subito (risposta visibile nel pannello, run chiusa
@@ -4061,6 +4069,7 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerOsVerbose === true) {
                 var psWin = "$host.UI.RawUI.WindowTitle='PKG Manager — installazione (chiudi a fine lavoro)';\n" + ps;
                 var launcher = [
+                    "$rid='" + responseid + "'",
                     "$b='" + pluginHandler.pkgmanager.pkgB64u(psWin) + "'",
                     "$f=Join-Path $env:TEMP ('pkgm-'+$rid+'.ps1')",
                     "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",

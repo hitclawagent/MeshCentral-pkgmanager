@@ -69,6 +69,7 @@ chk('.msu silent: PROBE di raggiungibilita a inizio script', rc()[0].cmds.indexO
 chk('.msu silent: PROBE fallita -> messaggio PROBLEMA DI RETE + skip', rc()[0].cmds.indexOf('PROBLEMA DI RETE') >= 0);
 chk('.msu silent: download curl con tetto 600s', rc()[0].cmds.indexOf('--connect-timeout 8 --max-time 600') >= 0);
 chk('.msu silent: BITS in job con tetto 120s', rc()[0].cmds.indexOf('Wait-Job $bJ -Timeout 120') >= 0);
+chk('.msu silent: script MULTI-RIGA + bilanciamento (semantica PS)', (rc()[0].cmds.split('\n').length > 10) && psBalance(rc()[0].cmds));
 chk('.msu silent: download curl SILENZIATO (2>$null) senza spunta', rc()[0].cmds.indexOf('-o $o $u 2>$null; if($LASTEXITCODE -eq 0)') >= 0);
 chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
 chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
@@ -82,6 +83,18 @@ chk('.msu vista: script decodificato ping di sessione/utente all avvio', psWinDe
 chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 12') >= 0);
 chk('.msu vista: script decodificato DISM verifica con tetto 30s', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
 chk('.msu vista: script decodificato marker finale', psWinDec.indexOf('__pkgmInstallDone') >= 0);
+function psBalance(src) {
+  let inQ = false, cb = 0, cp = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQ) { if (ch === String.fromCharCode(39)) { if (src[i+1] === String.fromCharCode(39)) { i++; } else { inQ = false; } } continue; }
+    if (ch === String.fromCharCode(39)) { inQ = true; continue; }
+    if (ch === '{') cb++; if (ch === '}') cb--; if (ch === '(') cp++; if (ch === ')') cp--;
+  }
+  return (cb === 0) && (cp === 0) && (inQ === false);
+}
+chk('.msu vista: script decodificato MULTI-RIGA (blocchi su righe vere)', psWinDec.split('\n').length > 10);
+chk('.msu vista: bilanciamento graffe/parentesi (semantica PS) su script finestra', psBalance(psWinDec));
 
 // ===== linux =====
 setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();
