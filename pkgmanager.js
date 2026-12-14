@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.22.0'; };
-    obj.version = '2.22.0';
+    obj.pkgClientVersion = function () { return '2.23.0'; };
+    obj.version = '2.23.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1184,16 +1184,31 @@ module.exports.pkgmanager = function (parent) {
             // (non solo nel pannello): il motivo dell'errore invisibile si vede.
             try {
                 if (String(message.responseid).indexOf('pkgm-diag-') === 0) {
-                    try { var pDg = window.pkgmanagerD2[message.responseid]; if (pDg != null) { pDg.answered = true; } } catch (eDgA) { }
-                    pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + String((message.result == null) ? '(nessun output)' : message.result).replace(/\r?\n/g, ' | ').slice(0, 600));
-                    // v2.21.0: la diagnosi vive ANCHE nella scheda «Diagnostica»
+                    var pDg = null;
+                    try { pDg = window.pkgmanagerD2[message.responseid]; if (pDg != null) { pDg.answered = true; } } catch (eDgA) { }
+                    var resDg = String((message.result == null) ? '(nessun output)' : message.result);
+                    var isLadderDg = (pDg != null) && (pDg.ladder === true);
+                    // v2.23.0: scaletta A->B->C — ogni risposta avanza la scaletta
+                    try {
+                        if (isLadderDg && (window.pkgmanagerDiagRun != null) && (window.pkgmanagerDiagRun.active === true) && (obj.pkgOsDiagSteps != null) && (obj.pkgOsDiagSteps[pDg.step] != null)) {
+                            var stDg = obj.pkgOsDiagSteps[pDg.step];
+                            pluginHandler.pkgmanager.pkgMsg('PASSO ' + stDg.id + ' ARRIVATO \u2713 — ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 500));
+                            if ((pDg.step + 1) < obj.pkgOsDiagSteps.length) { window.pkgmanagerDiagRun.step = pDg.step + 1; obj.pkgOsDiagStep(); }
+                            else { window.pkgmanagerDiagRun.active = false; pluginHandler.pkgmanager.pkgMsg('SCALETTA COMPLETA (' + window.pkgmanagerDiagRun.mode + '): canale, processo figlio e DISM hanno risposto TUTTI — il canale runcommands e\' SANO. Se l\'installazione vera resta muta, il problema non e\' il canale: si va a guardare lo script di installazione.'); }
+                        } else {
+                            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 600));
+                        }
+                    } catch (eDgN) { }
+                    // la diagnosi vive ANCHE nella scheda «Diagnostica»
                     try {
                         if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
                         var nDg = String((message.nodeid != null) ? message.nodeid : '');
-                        var runDg = window.pkgmanagerOsScan;
-                        var nmDg = ((runDg != null) && (runDg.machs != null) && (runDg.machs[nDg] != null)) ? String(runDg.machs[nDg].name || nDg) : nDg; // v2.21.0: il NOME macchina, non l id grezzo
-                        window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmDg, text: String((message.result == null) ? '(nessun output)' : message.result) });
-                        if (window.pkgmanagerDiagLog.length > 10) { window.pkgmanagerDiagLog.length = 10; }
+                        var nmDg = nDg;
+                        if (isLadderDg && (window.pkgmanagerDiagRun != null)) { nmDg = String(window.pkgmanagerDiagRun.mach); }
+                        else if ((window.pkgmanagerOsScan != null) && (window.pkgmanagerOsScan.machs != null) && (window.pkgmanagerOsScan.machs[nDg] != null)) { nmDg = String(window.pkgmanagerOsScan.machs[nDg].name || nDg); }
+                        var tagDg = (isLadderDg && (pDg != null) && (obj.pkgOsDiagSteps != null) && (obj.pkgOsDiagSteps[pDg.step] != null)) ? ('PASSO ' + obj.pkgOsDiagSteps[pDg.step].id + ' -> ') : '';
+                        window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmDg, text: tagDg + resDg });
+                        if (window.pkgmanagerDiagLog.length > 12) { window.pkgmanagerDiagLog.length = 12; }
                         pluginHandler.pkgmanager.pkgOsDiagRender();
                     } catch (eDgL) { }
                 }
@@ -2788,7 +2803,7 @@ module.exports.pkgmanager = function (parent) {
             // DIAGNOSTICA (bottone + output monospace delle diagnosi).
             x += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px">';
             x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
-            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM. Il risultato arriva qui e in chat"> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#111;line-height:1.35"></div></div>';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="SCALETTA in 3 passi (solo la prima macchina spuntata): A canale+controlli istantanei, B processo figlio wusa, C DISM in job. Ogni passo 45s: se uno tace, si dichiara ESATTAMENTE dove muore il canale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM."> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#111;line-height:1.35"></div></div>';
             x += '</div>';
             x += '<div id="pkgmanagerMsg" style="margin-top:10px;color:#888"></div>';
             m.innerHTML = x;
@@ -2912,37 +2927,80 @@ module.exports.pkgmanager = function (parent) {
             for (var nid in run.machs) { if ((msel[nid] === true) && (onlineMap[nid] != null)) { picked.push(nid); } }
             if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Spunta UNA macchina online per la diagnosi (viene usata solo la prima).'); return; }
             picked = picked.slice(0, 1);
-            var diagRid = 'pkgm-diag-' + Date.now();
-            if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
-            window.pkgmanagerD2[diagRid] = { nodes: picked.slice(), results: {} };
-            var ps = [
-                "$t0=Get-Date",
-                "Write-Output ('CANALE: runcommands arrivato — powershell gira')",
-                "Write-Output ('SESSIONE: '+$env:SESSIONNAME+' — UTENTE: '+[Environment]::UserDomainName+'\\'+[Environment]::UserName)",
-                "Write-Output ('POWERSHELL: '+$PSVersionTable.PSVersion.ToString())",
-                "$cu=(Get-Command curl.exe -ErrorAction SilentlyContinue); if($cu -eq $null){ Write-Output 'CURL.EXE: NON TROVATO' } else { Write-Output ('CURL.EXE: '+$cu.Source) }", // v2.20.1: PS 5.1 non supporta ternario ?: ne' !=null (errore di parsing bloccava l'intero script diagnostico)
-                "Write-Output ('WUSA PRESENTE: '+(Test-Path ($env:windir+'\\system32\\wusa.exe')))",
-                "try{ $dJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Select-String -SimpleMatch 'Installed' }; if(Wait-Job $dJ -Timeout 25){ $cD=@(Receive-Job $dJ).Count; Write-Output ('DISM: OK — '+$cD+' pacchetti Installed') } else { Stop-Job $dJ; Write-Output 'DISM: TIMEOUT 25s — conteggio saltato (macchina occupata, non blocca la diagnosi)' }; Remove-Job $dJ -Force -ErrorAction SilentlyContinue }catch{ Write-Output ('DISM: ERRORE '+$_.Exception.Message) }", // v2.22.0: DISM e' LENTO su VM cariche (sforava i 120s del canale: l'agente uccideva e zero risposta) — ora in job con tetto 25s
-                "$pD=Start-Process wusa.exe -ArgumentList '-?' -PassThru; Start-Sleep -Seconds 2; $guiMsg='PROCESSO VIVO (finestra di help aperta sulla CONSOLE)'; if(($pD -eq $null) -or ($pD.HasExited)){ $guiMsg='processo terminato subito' }; Write-Output ('TEST LANCIO GUI wusa: '+$guiMsg)", // v2.21.1: PS 5.1 non supporta il ternario (secondo ternario sfuggito all'audit: ora audit per pattern )?' )
-                "try{ Stop-Process -Id $pD.Id -Force -ErrorAction SilentlyContinue }catch{}",
-                "Write-Output ('FINE DIAGNOSI — durata '+[int]((Get-Date)-$t0).TotalSeconds+'s (se manca: script morto a meta, alza il sospetto sul canale)'"
-            ].filter(Boolean).join('; ');
-            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: diagRid, timeout: 120 });
-            // v2.21.2: ATTESA VISIBILE — se entro 60s l'agente non risponde (né
-            // rifiuto né output), NON è più silenzio: si dice in chat. Cosi' il
-            // «niente» diventa un dato diagnostico.
+            // v2.23.0: SCALETTA A->B->C invece dello script unico. FATTI:
+            // script con errore di parse rispondeva SUBITO (l'errore ERA la
+            // risposta); script valido tace. Quindi l'ingrediente che uccide
+            // il ritorno e' DENTRO l'esecuzione. Un passo per runcommand,
+            // 45s ciascuno; se un passo tace si dichiara ESATTAMENTE dove
+            // muore il canale. Niente piu' congetture.
+            //   A = canale + controlli istantanei (nessun processo figlio)
+            //   B = processo figlio reale (wusa -? aperto 2s e killato)
+            //   C = DISM in job con tetto 15s
             var nmD = String(run.machs[picked[0]].name || picked[0]);
+            var modeD = ((window.pkgmanagerOsVerbose === true) ? 'runAsUser 2 (utente loggato, come Bella vista)' : 'runAsUser 0 (agente SYSTEM, come il flusso silent)');
+            obj.pkgOsDiagSteps = [
+                {
+                    id: 'A', label: 'canale + controlli istantanei, NESSUN processo figlio',
+                    cmds: [
+                        "Write-Output ('PASSO A: canale ok — powershell esegue e risponde')",
+                        "Write-Output ('SESSIONE: '+$env:SESSIONNAME+' — UTENTE: '+[Environment]::UserDomainName+'\\'+[Environment]::UserName)",
+                        "Write-Output ('POWERSHELL: '+$PSVersionTable.PSVersion.ToString())",
+                        "$cu=(Get-Command curl.exe -ErrorAction SilentlyContinue); if($cu -eq $null){ Write-Output 'CURL.EXE: NON TROVATO' } else { Write-Output ('CURL.EXE: '+$cu.Source) }",
+                        "Write-Output ('WUSA PRESENTE: '+(Test-Path ($env:windir+'\\system32\\wusa.exe')))",
+                        "Write-Output 'PASSO A: fine'"
+                    ].join('; ')
+                },
+                {
+                    id: 'B', label: 'processo figlio reale (wusa.exe -? aperto 2s e killato)',
+                    cmds: [
+                        "Write-Output 'PASSO B: apro wusa.exe -? come processo figlio'",
+                        "$pB=Start-Process wusa.exe -ArgumentList '-?' -PassThru; Start-Sleep -Seconds 2; $vB='wusa VIVO dopo 2s (finestra di help sulla CONSOLE)'; if(($pB -eq $null) -or ($pB.HasExited)){ $vB='wusa terminato subito' }; Write-Output ('PASSO B: '+$vB)",
+                        "try{ Stop-Process -Id $pB.Id -Force -ErrorAction SilentlyContinue }catch{}",
+                        "Write-Output 'PASSO B: fine — processo figlio aperto e chiuso'"
+                    ].join('; ')
+                },
+                {
+                    id: 'C', label: 'DISM in job con tetto 15s',
+                    cmds: [
+                        "Write-Output 'PASSO C: avvio DISM in job (tetto 15s)'",
+                        "$dJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Select-String -SimpleMatch 'Installed' }; if(Wait-Job $dJ -Timeout 15){ $cD=@(Receive-Job $dJ).Count; Write-Output ('PASSO C: DISM ok — '+$cD+' pacchetti Installed') } else { Stop-Job $dJ; Write-Output 'PASSO C: DISM oltre 15s — conteggio saltato' }; Remove-Job $dJ -Force -ErrorAction SilentlyContinue",
+                        "Write-Output 'PASSO C: fine — scaletta completa: canale SANO in questa modalità'"
+                    ].join('; ')
+                }
+            ];
             if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
-            window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmD, text: 'IN ATTESA DI RISPOSTA (fino a 60s)…' });
+            window.pkgmanagerDiagRun = { mach: nmD, mode: modeD, step: 0, active: true, nodeids: picked.slice() };
+            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ' (' + modeD + '): scaletta in 3 passi — A canale, B processo figlio, C DISM. Ogni passo ha 45s; se uno tace ti dico ESATTAMENTE dove muore il canale.');
+            obj.pkgOsDiagStep();
+        } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
+    };
+
+    // v2.23.0: invia il passo corrente della scaletta diagnostica (A->B->C).
+    // Un passo per runcommand: se uno tace 45s, si dichiara ESATTAMENTE
+    // quale ingrediente uccide il ritorno. Niente congetture.
+    obj.pkgOsDiagStep = function () {
+        try {
+            var runL = window.pkgmanagerDiagRun;
+            if ((runL == null) || (runL.active !== true)) { return; }
+            if ((obj.pkgOsDiagSteps == null) || (obj.pkgOsDiagSteps[runL.step] == null)) { runL.active = false; return; }
+            var stL = obj.pkgOsDiagSteps[runL.step];
+            var ridL = 'pkgm-diag-' + stL.id + '-' + Date.now();
+            if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
+            window.pkgmanagerD2[ridL] = { ladder: true, step: runL.step, answered: false };
+            if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
+            window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: runL.mach, text: 'PASSO ' + stL.id + ' (' + stL.label + ') — IN ATTESA DI RISPOSTA (45s)…' });
             pluginHandler.pkgmanager.pkgOsDiagRender();
             setTimeout(function () {
                 try {
-                    var pTo = (window.pkgmanagerD2 != null) ? window.pkgmanagerD2[diagRid] : null;
-                    if ((pTo != null) && (pTo.answered !== true)) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + nmD + ': NESSUNA risposta in 60s — l\'agente non ha eseguito ne\' risposto alla runcommand (canale runcommands sospetto: versione agente, busy, o il comando non parte affatto). Riprova con la spunta Bella vista nell\'altro stato.'); }
-                } catch (eTo) { }
-            }, 60000);
-            pluginHandler.pkgmanager.pkgMsg('Diagnosi avviata su ' + nmD + ' (' + ((window.pkgmanagerOsVerbose === true) ? 'runAsUser utente, come Bella vista' : 'come agente SYSTEM, come il flusso silent') + ') — il risultato arriva qui e nella scheda Diagnostica tra qualche secondo.');
-        } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
+                    var pTo = (window.pkgmanagerD2 != null) ? window.pkgmanagerD2[ridL] : null;
+                    if ((pTo != null) && (pTo.answered !== true)) {
+                        runL.active = false;
+                        pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO ' + stL.id + ' SENZA risposta in 45s -> il canale muore ESATTAMENTE qui. Ingredienti del passo: ' + stL.label + '. ' + ((runL.step === 0) ? 'L\'agente non risponde nemmeno a un echo puro: controllare versione/health dell\'agente MeshCentral su questa macchina.' : 'I passi precedenti sono arrivati: e\' l\'INGREDIENTE di questo passo a bloccare il ritorno del risultato.'));
+                    }
+                } catch (eToL) { }
+            }, 45000);
+            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: stL.cmds, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: ridL, timeout: 90 });
+        } catch (eSdL) { pluginHandler.pkgmanager.pkgMsg('Diagnosi (passo) fallita: ' + eSdL); }
     };
 
     // v2.21.0: RENDER della scheda «Diagnostica» — blocco per ogni diagnosi

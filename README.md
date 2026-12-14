@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.22.0** — requires MeshCentral **1.3.1**
+Current version: **2.23.0** — requires MeshCentral **1.3.1**
+
+> **2.23.0**: method change (Mauro: «fai ordine nella mente… ordine e disciplina») — no more single-shot diagnosis. The «Diagnostica macchina» button now runs an automatic LADDER A->B->C: one runcommand per step, 45s answer window each, auto-advance on every reply. A = channel + instant checks (SESSIONE/UTENTE/POWERSHELL/CURL/WUSA), NO child processes; B = a real child process (wusa -? opened 2s and killed); C = DISM in a job capped at 15s. Rationale: scripts that died at PARSE always answered instantly (the error WAS the answer), while valid scripts went silent — so the killer ingredient is INSIDE execution. The ladder isolates it: if a step gets no answer in 45s, the chat names exactly which ingredient killed the return (step A silent = agent doesn't answer even a pure echo -> check agent version/health; B or C silent = the child-process/job ingredient). If all three answer: «SCALETTA COMPLETA — canale SANO», and the suspicion moves to the install script itself.
 
 > **2.22.0**: fix (Mauro: «la diagnosi non va più, eppure poco fa funzionava») — root cause: the DIAGNOSTIC script itself was too SLOW. The DISM `/Get-Packages` count ran synchronously and unbounded: on busy VMs it exceeded the 120s runcommands window, the agent killed the script and returned NOTHING (with the earlier parse-error scripts the result came back instantly, which is why «prima funzionava»). DISM now runs in a background job capped at 25s (`Start-Job`/`Wait-Job -Timeout 25` → «DISM: TIMEOUT 25s» instead of hanging), the whole script is bounded ≤ ~30s, and it prints its own elapsed time (`FINE DIAGNOSI — durata Ns`). Also: the Diagnostica card text is now dark and readable (was 11px gray), and the waiting entry is highlighted.
 

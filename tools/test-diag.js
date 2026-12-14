@@ -1,6 +1,8 @@
-// v2.20.0 — «Diagnostica macchina»: runcommand minima che risponde in CHAT
-// (prefix pkgm-diag-). Test: selezione 1 macchina, runAsUser coerente con la
-// spunta (2 vista / 0 silent), script con i controlli chiave, result -> pkgMsg.
+// v2.23.0 — Diagnostica a SCALETTA A→B→C: un passo per runcommand, 45s
+// ciascuno, avanzamento automatico a ogni risposta. A=canale puro,
+// B=processo figlio (wusa), C=DISM in job con tetto 15s.
+// Test: avvio -> solo passo A; risposta A -> parte B; risposta B -> parte C;
+// risposta C -> SCALETTA COMPLETA; audit PS 5.1 su TUTTI i passi; card.
 const fs = require('fs'), path = require('path'), osm = require('os');
 const tmp = fs.mkdtempSync(path.join(osm.tmpdir(), 'pkgm-diag-'));
 const parent = { fs, path, parent: { datapath: tmp, config: { settings: { plugins: {} } } }, db: { getPlugins: (cb) => cb(null, []) } };
@@ -18,45 +20,58 @@ global.nodes = { m1: { _id: 'm1', conn: 1 }, m2: { _id: 'm2', conn: 1 } };
 global.location = { origin: 'http://test' };
 global.window = { pkgmanagerOsScan: { machs: { m1: { name: 'VBS-101', os: 'windows', got: true, info: [], items: [] }, m2: { name: 'VBS-102', os: 'windows', got: true, info: [], items: [] } } }, pkgmanagerOsMachSel: { m1: true, m2: true }, pkgmanagerPluginVersion: obj.pkgClientVersion() };
 
+// ---- PASSO A: avvio
 obj.pkgOsDiagnose();
-chk('D: UNA sola macchina (la prima spuntata), non tutte', (sentCmds.length === 1) && (sentCmds[0].nodeids.length === 1) && (sentCmds[0].nodeids[0] === 'm1'));
-chk('D: responseid con prefix pkgm-diag-', (sentCmds[0].responseid || '').indexOf('pkgm-diag-') === 0);
-chk('D: scheda mostra IN ATTESA subito dopo l avvio', (global.window.pkgmanagerDiagLog != null) && (global.window.pkgmanagerDiagLog[0].text.indexOf('IN ATTESA') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('IN ATTESA') >= 0));
-chk('D: vista? nessuna spunta -> runAsUser 0 (come silent)', sentCmds[0].runAsUser === 0);
-chk('D: script con i controlli chiave (sessione, curl, wusa, DISM, GUI)', ['SESSIONE', 'CURL.EXE', 'WUSA PRESENTE', 'DISM: OK', 'TEST LANCIO GUI'].every((k) => sentCmds[0].cmds.indexOf(k) >= 0));
+chk('D: UNA sola macchina (la prima spuntata)', (sentCmds.length === 1) && (sentCmds[0].nodeids.length === 1) && (sentCmds[0].nodeids[0] === 'm1'));
+chk('D: responseid passo A (pkgm-diag-A-)', (sentCmds[0].responseid || '').indexOf('pkgm-diag-A-') === 0);
+chk('D: passo A = controlli istantanei, NESSUN processo figlio', (sentCmds[0].cmds.indexOf('PASSO A') >= 0) && (sentCmds[0].cmds.indexOf('SESSIONE') >= 0) && (sentCmds[0].cmds.indexOf('CURL.EXE') >= 0) && (sentCmds[0].cmds.indexOf('Start-Process') < 0) && (sentCmds[0].cmds.indexOf('Start-Job') < 0));
+chk('D: nessuna spunta -> runAsUser 0 (come silent)', sentCmds[0].runAsUser === 0);
+chk('D: scheda mostra PASSO A in attesa', (global.window.pkgmanagerDiagLog[0].text.indexOf('PASSO A') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('IN ATTESA') >= 0));
 chk('D: nessun watchAdd/instprogbegin (la diagnosi non tocca il registro)', sentCmds.every((m) => m.pluginaction !== 'instprogbegin'));
-chk('D: PS 5.1-safe (nessun ternario !=null nello script generato)', sentCmds[0].cmds.indexOf('!=null') < 0);
-chk('D: PS 5.1-safe (nessun ternario )?\' nello script generato)', sentCmds[0].cmds.indexOf(")?'" ) < 0);
-chk('D: DISM limitato a 25s (job, non blocca il canale)', sentCmds[0].cmds.indexOf('Wait-Job $dJ -Timeout 25') >= 0);
-chk('D: durata stampata in FINE DIAGNOSI', sentCmds[0].cmds.indexOf('FINE DIAGNOSI — durata ') >= 0);
+chk('D: timeout agente 90s sul passo A', sentCmds[0].timeout === 90);
 
-global.window.pkgmanagerOsVerbose = true; sentCmds = [];
-global.window.pkgmanagerDiagLog = []; // reset: conto le voci di QUESTA diagnosi
-obj.pkgOsDiagnose();
-chk('D: con spunta -> runAsUser 2 (stesso percorso di Bella vista)', sentCmds[0].runAsUser === 2);
-
-// result in CHAT (pkgD2Receive con prefix pkgm-diag-)
+// ---- risposta A -> parte B
 let msgs = [];
 const oldMsg = obj.pkgMsg;
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
-obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'CANALE: runcommands arrivato\nSESSIONE: Console — UTENTE: LAB\\admin' });
+obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'PASSO A: canale ok\nSESSIONE: Console — UTENTE: LAB\\admin\nPASSO A: fine' });
 obj.pkgMsg = oldMsg;
-chk('D: result diagnostico mostrato in chat con sessione/utente', msgs.some((m) => m.indexOf('DIAGNOSI') === 0 && m.indexOf('SESSIONE: Console') >= 0 && m.indexOf('LAB\\admin') >= 0));
-chk('D: scheda Diagnostica popolata (log last-10, monospace)', (function () {
-    var elD = els['pkgmanagerOsDiag'];
-    if ((elD == null) || (elD.innerHTML.length == 0)) { return false; }
-    var ok = (elD.innerHTML.indexOf('SESSIONE: Console') >= 0) && (elD.innerHTML.indexOf('VBS-101') >= 0);
-    return ok;
-})());
-chk('D: log memorizzato in window (IN ATTESA + risposta = 2 voci)', (global.window.pkgmanagerDiagLog != null) && (global.window.pkgmanagerDiagLog.length === 2));
-obj.pkgD2RenderCheck = els['pkgmanagerOsDiag'].innerHTML;
-obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'SECONDA diagnosi' });
-chk('D: due diagnosi (attesa+risposta = 3 voci) -> la risposta piu recente sopra la prima', (global.window.pkgmanagerDiagLog.length === 3) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('SECONDA diagnosi') < els['pkgmanagerOsDiag'].innerHTML.indexOf('CANALE: runcommands')));
-chk('D: result NON-diag NON va in chat (nessuno spam)', (function () { msgs = []; obj.pkgMsg = function (m) { msgs.push(String(m)); }; obj.pkgD2Receive({ responseid: 'rX', nodeid: 'm1', result: 'test' }); obj.pkgMsg = oldMsg; return msgs.length === 0; })());
+chk('D: risposta A mostrata in chat con sessione/utente', msgs.some((m) => m.indexOf('PASSO A ARRIVATO') === 0 && m.indexOf('SESSIONE: Console') >= 0 && m.indexOf('LAB\\admin') >= 0));
+chk('D: risposta A -> parte passo B con processo figlio wusa', (sentCmds.length === 2) && (sentCmds[1].responseid.indexOf('pkgm-diag-B-') === 0) && (sentCmds[1].cmds.indexOf('Start-Process wusa.exe') >= 0) && (sentCmds[1].cmds.indexOf('Stop-Process') >= 0) && (sentCmds[1].cmds.indexOf('Start-Job') < 0));
 
+// ---- spunta Bella vista ON: il passo C eredita runAsUser 2
+global.window.pkgmanagerOsVerbose = true;
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+obj.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PASSO B: wusa VIVO dopo 2s\nPASSO B: fine' });
+obj.pkgMsg = oldMsg;
+chk('D: risposta B -> parte passo C con DISM in job (tetto 15s)', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0) && (sentCmds[2].cmds.indexOf('Start-Job') >= 0) && (sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0));
+chk('D: passo C eredita runAsUser della spunta (2 = utente)', sentCmds[2].runAsUser === 2);
+chk('D: card popolata con PASSO A e PASSO B (nome macchina)', (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO A') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO B') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('VBS-101') >= 0));
+
+// ---- risposta C -> scaletta completa
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+obj.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok — 42 pacchetti Installed\nPASSO C: fine' });
+obj.pkgMsg = oldMsg;
+chk('D: risposta C -> SCALETTA COMPLETA, nessuna runcommand extra', (sentCmds.length === 3) && msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+
+// ---- audit sistematico su TUTTI i passi
+const allPs = sentCmds.map((m) => m.cmds).join('\n');
+chk('D: PS 5.1-safe su TUTTI i passi (no !=null, no ternario )?\')', (allPs.indexOf('!=null') < 0) && (allPs.indexOf(")?'") < 0));
+chk('D: timeout agente 90s su ogni passo', sentCmds.every((m) => m.timeout === 90));
+
+// ---- secondo giro: la scaletta riparte pulita dal passo A
+sentCmds = []; msgs = [];
+global.window.pkgmanagerDiagLog = [];
+obj.pkgOsDiagnose();
+chk('D: secondo avvio -> riparte dal passo A', (sentCmds.length === 1) && (sentCmds[0].responseid.indexOf('pkgm-diag-A-') === 0));
+obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'PASSO A: canale ok' });
+chk('D: secondo giro -> passo B parte di nuovo', (sentCmds.length === 2) && (sentCmds[1].responseid.indexOf('pkgm-diag-B-') === 0));
+
+// ---- statici
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
 chk('S: bottone Diagnostica macchina nel render', src.indexOf('Diagnostica macchina') >= 0);
-chk('S: exports I5 (pkgOsDiagnose)', obj.exports.indexOf('pkgOsDiagnose') >= 0);
-chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
+chk('S: exports I5 (pkgOsDiagnose + pkgOsDiagStep)', (obj.exports.indexOf('pkgOsDiagnose') >= 0) && (obj.exports.indexOf('pkgOsDiagStep') >= 0));
+chk('S: silenzio 45s dichiarato nel codice', src.indexOf('SENZA risposta in 45s') >= 0);
+chk('S: versione coerente con config.json', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'DIAG: FAIL' : 'DIAG: TUTTI OK');
 process.exit(FAIL);
