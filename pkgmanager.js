@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.12.0'; };
-    obj.version = '2.12.0';
+    obj.pkgClientVersion = function () { return '2.12.1'; };
+    obj.version = '2.12.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3421,7 +3421,7 @@ module.exports.pkgmanager = function (parent) {
                     if ((f.inStore === true) && (f.sha384 != null) && (f.file != null)) {
                         x += '<div style="margin-bottom:4px">ISO in store: <b>' + EscapeHtml(f.file) + '</b> (' + EscapeHtml(((f.isoDir != '') ? (f.isoDir + '/') : '') + f.file) + ', ' + Math.round((f.size || 0) / 1048576) + ' MB) <input type=button value="Installa upgrade offline (ISO)" onclick="pluginHandler.pkgmanager.pkgOsFuInstall()" title="Scarica l ISO sulla macchina spuntata e online, monta (Mount-DiskImage) e lancia setup.exe /auto upgrade /quiet /noreboot /eula accept — airgap, niente Windows Update. Riavvio MANUALE, poi «Scansiona macchine» per il nuovo verdetto"></div>';
                     } else {
-                        x += '<div style="color:#a60;margin-bottom:4px">⚠ ISO assente dallo store: metti il media Windows x64 <b>Business/VLSC</b> (NON Media Creation Tool — es. la «Pro for Workstations» esiste solo nel media business; lingua = quella delle macchine) con «10» nel nome in <b>store/' + ((f.isoDir != '') ? (EscapeHtml(f.isoDir) + '/') : '') + '</b> — il piano la trova da solo al ricalcolo.</div>';
+                        x += '<div style="color:#a60;margin-bottom:4px">⚠ ISO assente dallo store: scarica la ISO MULTIEDIZIONE ufficiale di Microsoft — contiene anche la «Pro for Workstations» — da <b>www.microsoft.com/it-it/software-download/windows10iso</b> (lingua italiana, pulsante «a 64 bit», ~5,4 GB, SHA1 in pagina) e mettila in <b>store/' + ((f.isoDir != '') ? (EscapeHtml(f.isoDir) + '/') : '') + '</b> (nome con «10», piu di 100 MB) — il piano la trova da solo al ricalcolo.</div>';
                     }
                 }
                 x += '</div>';
@@ -3721,7 +3721,10 @@ module.exports.pkgmanager = function (parent) {
     // update completo e' l UNICA via offline: i .msu enablement NON sono
     // in catalogo (KB5015684: «Catalog: No») e da 1909- non si installano
     // manualmente («bundled... with the feature update», pagina stessa).
-    // Lo store fa da WSUS «Upgrades»: l ISO in store viene SCARICATA sulla
+    // Lo store fa da WSUS «Upgrades»: l ISO MULTIEDIZIONE ufficiale di
+    // Microsoft (software-download/windows10iso — contiene ANCHE la «Pro
+    // for Workstations»: lista verificata Home/Home N/Pro/Pro N/PfW/PfW N/
+    // Pro Education±N/Education±N) viene SCARICATA sulla
     // macchina, MONTATA (Mount-DiskImage) e setup.exe /auto upgrade parte
     // dal media (flag ufficiali Learn). AIRGAP: /dynamicupdate disable —
     // setup NON tocca Windows Update. INDIPENDENTE dalla modalita online
@@ -3748,7 +3751,7 @@ module.exports.pkgmanager = function (parent) {
             var fu = null;
             for (var fi = 0; fi < grp.updates.length; fi++) { if ((grp.updates[fi] != null) && (grp.updates[fi].fu === true)) { fu = grp.updates[fi]; break; } }
             if (fu == null) { pluginHandler.pkgmanager.pkgMsg('Nessun upgrade di sistema per questo gruppo: gia all ultima release della famiglia (o Windows Server).'); return; }
-            if ((fu.inStore !== true) || (fu.sha384 == null) || (fu.file == null)) { pluginHandler.pkgmanager.pkgMsg('ISO NON presente nello store: metti il media Windows Business x64 in store/' + ((fu.isoDir != '') ? (fu.isoDir + '/') : '') + ' e ricalcola il piano (il box UPGRADE dice il file atteso).'); return; }
+            if ((fu.inStore !== true) || (fu.sha384 == null) || (fu.file == null)) { pluginHandler.pkgmanager.pkgMsg('ISO NON presente nello store: scarica la ISO multiedizione di Microsoft (www.microsoft.com/it-it/software-download/windows10iso — contiene anche la Pro for Workstations) e mettila in store/' + ((fu.isoDir != '') ? (fu.isoDir + '/') : '') + ' con «10» nel nome, poi ricalcola il piano.'); return; }
             if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
             // v2.12.0: SOLO le macchine TARGET dell'upgrade (sotto l'ultima
             // release), spuntate e online — le gia all'ultima release non

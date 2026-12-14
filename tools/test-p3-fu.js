@@ -63,7 +63,7 @@ chk('T1: ISO <100MB ignorata (gate size)', grpC.updates[0].file !== 'win10_fake_
 // ================= T2: RENDER (mock DOM minimale) =================
 const els = {};
 global.document = { getElementById: function (id) { if (els[id] == null) { els[id] = { innerHTML: '', innerText: '' }; } return els[id]; } };
-global.window = { pkgmanagerOsPlan: null, pkgmanagerOsPlanSel: null, pkgmanagerOsSelPkg: {}, pkgmanagerPluginVersion: '2.12.0', pkgmanagerInstallRuns: {}, pkgmanagerToken: 'TOK', pkgmanagerOsMachSel: {} };
+global.window = { pkgmanagerOsPlan: null, pkgmanagerOsPlanSel: null, pkgmanagerOsSelPkg: {}, pkgmanagerPluginVersion: obj.pkgClientVersion(), pkgmanagerInstallRuns: {}, pkgmanagerToken: 'TOK', pkgmanagerOsMachSel: {} };
 global.EscapeHtml = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 global.pluginHandler = { pkgmanager: obj };
 const msuRow = { package: 'KB5005412', version: '1909', title: '2021-08 SSU 1909 x64', file: 'windows10.0-kb5005412-x64_f18f14f5a2e21a64.msu', size: 5 * 1024 * 1024, sha384: 'a'.repeat(96), inStore: true, targets: { m1: 1 } };
@@ -139,6 +139,6 @@ chk('T3: pkgOsFuInstall negli exports', obj.exports.indexOf('pkgOsFuInstall') >=
 chk('T3: NESSUNA scansione automatica partita', scans === 0);
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
 chk('T3: osfetch server salta le righe fu', /var u2p = grp2\.updates\[ui2\]; if \(u2p\.fu === true\) \{ continue; \}/.test(src));
-chk('T3: versione 2.12.0', src.indexOf("return '2.12.0'") >= 0);
+chk('T3: versione 2.12.1', src.indexOf("return '2.12.1'") >= 0);
 console.log(FAIL ? 'P3: FAIL' : 'P3: TUTTI OK');
 process.exit(FAIL);
