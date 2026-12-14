@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.20.0** — requires MeshCentral **1.3.1**
+Current version: **2.20.1** — requires MeshCentral **1.3.1**
+
+> **2.20.1**: fix (Mauro's DIAGNOSI output itself proved the channel works — the parse error came back in chat) — the diagnostic script used a PowerShell 7 ternary (`$cu!=null ? … : …`) which Windows PowerShell 5.1 cannot parse: the parse error aborted the whole diagnostic before any answer. Rewritten 5.1-safe (`if($cu -eq $null)…else…`); audited every generated PS script for 5.1-incompatible syntax (ternaries, `!=null`). Everything else unchanged — press «Diagnostica macchina» again: now the real answers (sessione/utente/curl/wusa/DISM/GUI test) will arrive.
 
 > **2.20.0**: new — «Diagnostica macchina» button next to the airgap install button (Mauro still sees nothing and suspects a silent error in the airgap flow). It runs a MINIMAL runcommand on the FIRST checked+online machine and reports the answer straight into chat: canale runcommands (does it arrive/run at all), SESSIONE (Console vs RDP) and utente, PowerShell version, curl.exe present, wusa.exe present, DISM working (Installed count), and a REAL GUI launch test (`wusa -?`, opened and killed) that proves whether windows can appear in that session. With «Bella vista» ON it runs exactly like the GUI flow (`runAsUser: 2`); with it OFF exactly like silent (`0`) — so one click discriminates «the channel/checkbox path is broken» from «the airgap script fails». The result is delivered as a chat message (`DIAGNOSI <node>: …`) regardless of panels.
 
