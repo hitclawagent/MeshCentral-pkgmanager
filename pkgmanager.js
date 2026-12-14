@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.16.0'; };
-    obj.version = '2.16.0';
+    obj.pkgClientVersion = function () { return '2.17.0'; };
+    obj.version = '2.17.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3516,6 +3516,7 @@ module.exports.pkgmanager = function (parent) {
                     if ((f.inStore === true) && (f.sha384 != null) && (f.file != null)) {
                         x += '<div style="margin-bottom:4px">ISO in store: <b>' + EscapeHtml(f.file) + '</b> (' + EscapeHtml(((f.isoDir != '') ? (f.isoDir + '/') : '') + f.file) + ', ' + Math.round((f.size || 0) / 1048576) + ' MB) <input type=button value="Installa upgrade offline (ISO)" onclick="pluginHandler.pkgmanager.pkgOsFuInstall()" title="Scarica l ISO sulla macchina spuntata e online, monta (Mount-DiskImage) e lancia setup.exe /auto upgrade /quiet /noreboot /eula accept — airgap, niente Windows Update. Riavvio MANUALE, poi «Scansiona macchine» per il nuovo verdetto"></div>';
                     } else {
+                        if (f.isoHint != null) { x += '<div style="color:#d00;margin-bottom:4px">⚠ DIAGNOSI: in <b>store/</b> ci sono file .iso ma NESSUNO matcha la firma «win10» (o «w10»): ' + EscapeHtml(String(f.isoHint)) + ' — <b>rinominalo</b> con «win10» nel nome (es. <b>win10.iso</b>), oppure dimmi il nome esatto e lo aggiungo.</div>'; }
                         x += '<div style="color:#a60;margin-bottom:4px">⚠ ISO assente dallo store: scarica la ISO MULTIEDIZIONE ufficiale di Microsoft — contiene anche la «Pro for Workstations» — da <b>www.microsoft.com/it-it/software-download/windows10iso</b> (lingua italiana, pulsante «a 64 bit», ~5,4 GB, SHA1 in pagina) e mettila in <b>store/' + ((f.isoDir != '') ? (EscapeHtml(f.isoDir) + '/') : '') + '</b> (nome con «10», piu di 100 MB) — il piano la trova da solo al ricalcolo.</div>';
                     }
                 }
@@ -5211,8 +5212,8 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
     obj.osIsoFind = function (familyNum) {
         try {
             if ((familyNum == null) || (String(familyNum) == '')) { return null; }
-            var reIso = new RegExp('win(?:dows)?[\\s_.\\-]*' + String(familyNum) + '[^0-9]', 'i');
-            var dirs = [obj.storePath, parent.path.join(obj.storePath, 'os-updates-windows')];
+            var reIso = new RegExp('(win(?:dows)?|w)[\\s_.\\-]*' + String(familyNum) + '[^0-9]', 'i'); // v2.17.0: anche la firma «w10» (W10_22H2.iso non matchava)
+            var dirs = obj.osIsoDirs(); // v2.17.0: TUTTE le sub-cartelle dello store (una ISO messa altrove spariva)
             for (var dI = 0; dI < dirs.length; dI++) {
                 var names2 = [];
                 try { names2 = parent.fs.readdirSync(dirs[dI]); } catch (e2r) { continue; }
@@ -5227,12 +5228,47 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                         var ckey = isoPath + ':' + stI.size + ':' + stI.mtimeMs;
                         if ((obj.isoShaCache != null) && (obj.isoShaCache[ckey] != null)) { shaI = obj.isoShaCache[ckey]; }
                         else { shaI = crypto.createHash('sha384').update(parent.fs.readFileSync(isoPath)).digest('hex'); if (obj.isoShaCache == null) { obj.isoShaCache = {}; } obj.isoShaCache[ckey] = shaI; }
-                        return { name: names2[nI], dir: ((dI == 0) ? '' : 'os-updates-windows'), size: stI.size, sha384: shaI }; // v2.12.0: dir RELATIVA allo store (client: p=<dir>/) — la radice e ''
+                        var relD = parent.path.relative(obj.storePath, dirs[dI]).split(parent.path.sep).join('/');
+                        return { name: names2[nI], dir: relD, size: stI.size, sha384: shaI }; // v2.17.0: dir RELATIVA REALE (prima hard-coded 'os-updates-windows')
                     } catch (e3r) { }
                 }
             }
         } catch (eIr) { }
         return null;
+    };
+    // v2.17.0: TUTTI i .iso presenti in store (qualunque nome, qualunque
+    // sub-cartella, >100 MB) — per la diagnosi esplicita («c'e' una ISO ma
+    // non riconosco il nome» invece del silenzio).
+    obj.osIsoList = function () {
+        var out = [];
+        try {
+            var dirs = obj.osIsoDirs();
+            for (var dI = 0; dI < dirs.length; dI++) {
+                var names2 = [];
+                try { names2 = parent.fs.readdirSync(dirs[dI]); } catch (e2l) { continue; }
+                for (var nI = 0; nI < names2.length; nI++) {
+                    if (!/\.iso$/i.test(names2[nI])) { continue; }
+                    try {
+                        var stL = parent.fs.statSync(parent.path.join(dirs[dI], names2[nI]));
+                        if (stL.isFile() && (stL.size >= 104857600)) {
+                            var relL = parent.path.relative(obj.storePath, dirs[dI]).split(parent.path.sep).join('/');
+                            out.push({ name: names2[nI], dir: relL, size: stL.size });
+                        }
+                    } catch (e3l) { }
+                }
+            }
+        } catch (eIr2) { }
+        return out;
+    };
+    obj.osIsoDirs = function () {
+        var dirs = [obj.storePath];
+        try {
+            var sub2 = parent.fs.readdirSync(obj.storePath);
+            for (var si = 0; si < sub2.length; si++) {
+                try { if (parent.fs.statSync(parent.path.join(obj.storePath, sub2[si])).isDirectory()) { dirs.push(parent.path.join(obj.storePath, sub2[si])); } } catch (eSD) { }
+            }
+        } catch (eSR) { }
+        return dirs;
     };
     obj.osFuCompute = function (grp) {
         try {
@@ -5252,8 +5288,15 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             }
             if (Object.keys(targets).length == 0) { return; } // tutte le macchine gia' all'ultima release
             var iso = obj.osIsoFind(fam);
-            obj.plog('fu: gruppo «' + grp.distro + '» sotto la release finale (' + target + ') — target: ' + Object.keys(targets).length + ' macchina/e; ISO: ' + ((iso != null) ? iso.name : 'ASSENTE (metti un ISO ' + fam + ' x64 in store/)'));
-            grp.updates.push({ fu: true, package: 'UPGRADE', version: target, title: ('Upgrade di sistema: ' + String(grp.distro || '') + ' → Windows ' + fam + ' ' + target + ' (in-place da ISO, riavvio manuale)'), file: ((iso != null) ? iso.name : null), isoDir: ((iso != null) ? iso.dir : 'os-updates-windows'), size: ((iso != null) ? iso.size : 0), sha384: ((iso != null) ? iso.sha384 : null), inStore: (iso != null), targets: targets, installed: null });
+            // v2.17.0: ISO presente ma NON riconosciuta? Lo si DICE nel piano
+            // (isoHint = nomi dei .iso in store che non matchano la firma).
+            var isoHint = null;
+            if (iso == null) {
+                var isoList = obj.osIsoList();
+                if (isoList.length > 0) { isoHint = isoList.map(function (z) { return (((z.dir != '') ? (z.dir + '/') : '') + z.name); }).slice(0, 4).join(' | '); }
+            }
+            obj.plog('fu: gruppo «' + grp.distro + '» sotto la release finale (' + target + ') — target: ' + Object.keys(targets).length + ' macchina/e; ISO: ' + ((iso != null) ? iso.name : ((isoHint != null) ? ('ASSENTE ma in store ci sono .iso non riconosciuti: ' + isoHint) : 'ASSENTE (metti un ISO ' + fam + ' x64 in store/)')));
+            grp.updates.push({ fu: true, package: 'UPGRADE', version: target, title: ('Upgrade di sistema: ' + String(grp.distro || '') + ' → Windows ' + fam + ' ' + target + ' (in-place da ISO, riavvio manuale)'), file: ((iso != null) ? iso.name : null), isoDir: ((iso != null) ? iso.dir : 'os-updates-windows'), size: ((iso != null) ? iso.size : 0), sha384: ((iso != null) ? iso.sha384 : null), inStore: (iso != null), isoHint: isoHint, targets: targets, installed: null });
         } catch (eF) { obj.plog('fu compute fallito: ' + eF); }
     };
 
