@@ -21,6 +21,7 @@ global.window = { pkgmanagerOsScan: { machs: { m1: { name: 'VBS-101', os: 'windo
 obj.pkgOsDiagnose();
 chk('D: UNA sola macchina (la prima spuntata), non tutte', (sentCmds.length === 1) && (sentCmds[0].nodeids.length === 1) && (sentCmds[0].nodeids[0] === 'm1'));
 chk('D: responseid con prefix pkgm-diag-', (sentCmds[0].responseid || '').indexOf('pkgm-diag-') === 0);
+chk('D: scheda mostra IN ATTESA subito dopo l avvio', (global.window.pkgmanagerDiagLog != null) && (global.window.pkgmanagerDiagLog[0].text.indexOf('IN ATTESA') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('IN ATTESA') >= 0));
 chk('D: vista? nessuna spunta -> runAsUser 0 (come silent)', sentCmds[0].runAsUser === 0);
 chk('D: script con i controlli chiave (sessione, curl, wusa, DISM, GUI)', ['SESSIONE', 'CURL.EXE', 'WUSA PRESENTE', 'DISM: OK', 'TEST LANCIO GUI'].every((k) => sentCmds[0].cmds.indexOf(k) >= 0));
 chk('D: nessun watchAdd/instprogbegin (la diagnosi non tocca il registro)', sentCmds.every((m) => m.pluginaction !== 'instprogbegin'));

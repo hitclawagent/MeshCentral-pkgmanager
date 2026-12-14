@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.21.1** — requires MeshCentral **1.3.1**
+Current version: **2.21.2** — requires MeshCentral **1.3.1**
+
+> **2.21.2**: fix (Mauro: «la diagnosi è stata avviata ma non vedo niente nella scheda») — silence about a missing ANSWER is now impossible: pressing «Diagnostica macchina» immediately puts «IN ATTESA DI RISPOSTA (fino a 60s)…» into the Diagnosi card, and if no answer arrives within 60s the chat says explicitly «NESSUNA risposta in 60s — l'agente non ha eseguito né risposto» (try the checkbox in the other state). A received answer marks the run answered and fills the card + chat as before.
 
 > **2.21.1**: fix — a SECOND PowerShell 7 ternary had slipped through the 2.20.1 audit, in the diagnostic's real GUI-launch test (`…?'PROCESSO VIVO…':'processo terminato subito'`), aborting the whole script with a parse error again (Mauro's second DIAGNOSI). Rewritten 5.1-safe (`$guiMsg=…; if(…){…}; Write-Output …`) and the audit is now systematic: no generated PS script may contain `)?'` ternaries.
 

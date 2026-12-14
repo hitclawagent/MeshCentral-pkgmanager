@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.21.1'; };
-    obj.version = '2.21.1';
+    obj.pkgClientVersion = function () { return '2.21.2'; };
+    obj.version = '2.21.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1184,6 +1184,7 @@ module.exports.pkgmanager = function (parent) {
             // (non solo nel pannello): il motivo dell'errore invisibile si vede.
             try {
                 if (String(message.responseid).indexOf('pkgm-diag-') === 0) {
+                    try { var pDg = window.pkgmanagerD2[message.responseid]; if (pDg != null) { pDg.answered = true; } } catch (eDgA) { }
                     pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + String((message.result == null) ? '(nessun output)' : message.result).replace(/\r?\n/g, ' | ').slice(0, 600));
                     // v2.21.0: la diagnosi vive ANCHE nella scheda «Diagnostica»
                     try {
@@ -2926,7 +2927,20 @@ module.exports.pkgmanager = function (parent) {
                 "Write-Output 'FINE DIAGNOSI — se questo messaggio manca, lo script e' morto a meta'"
             ].filter(Boolean).join('; ');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: diagRid, timeout: 120 });
-            pluginHandler.pkgmanager.pkgMsg('Diagnosi avviata su ' + (run.machs[picked[0]].name || picked[0]) + ' (' + ((window.pkgmanagerOsVerbose === true) ? 'runAsUser utente, come Bella vista' : 'come agente SYSTEM, come il flusso silent') + ') — il risultato arriva qui tra qualche secondo.');
+            // v2.21.2: ATTESA VISIBILE — se entro 60s l'agente non risponde (né
+            // rifiuto né output), NON è più silenzio: si dice in chat. Cosi' il
+            // «niente» diventa un dato diagnostico.
+            var nmD = String(run.machs[picked[0]].name || picked[0]);
+            if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
+            window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmD, text: 'IN ATTESA DI RISPOSTA (fino a 60s)…' });
+            pluginHandler.pkgmanager.pkgOsDiagRender();
+            setTimeout(function () {
+                try {
+                    var pTo = (window.pkgmanagerD2 != null) ? window.pkgmanagerD2[diagRid] : null;
+                    if ((pTo != null) && (pTo.answered !== true)) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + nmD + ': NESSUNA risposta in 60s — l\'agente non ha eseguito ne\' risposto alla runcommand (canale runcommands sospetto: versione agente, busy, o il comando non parte affatto). Riprova con la spunta Bella vista nell\'altro stato.'); }
+                } catch (eTo) { }
+            }, 60000);
+            pluginHandler.pkgmanager.pkgMsg('Diagnosi avviata su ' + nmD + ' (' + ((window.pkgmanagerOsVerbose === true) ? 'runAsUser utente, come Bella vista' : 'come agente SYSTEM, come il flusso silent') + ') — il risultato arriva qui e nella scheda Diagnostica tra qualche secondo.');
         } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
     };
 
