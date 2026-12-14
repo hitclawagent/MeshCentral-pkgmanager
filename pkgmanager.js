@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.12.1'; };
-    obj.version = '2.12.1';
+    obj.pkgClientVersion = function () { return '2.13.0'; };
+    obj.version = '2.13.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3190,7 +3190,7 @@ module.exports.pkgmanager = function (parent) {
                         nGroups = Object.keys(planM.groups).length;
                         for (var gkM in planM.groups) {
                             var gM = planM.groups[gkM];
-                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } gLbl = ((gM.distro || '') + ' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')); break; }
+                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } gLbl = ((gM.distro || '') + ((gM.os == 'linux') ? (' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')) : '')); break; }
                         }
                     }
                 } catch (eM) { }
@@ -3548,7 +3548,15 @@ module.exports.pkgmanager = function (parent) {
             var selX = '<span style="font-weight:bold">Sistema operativo:</span> <select id="pkgmanagerOsPlanSel" onchange="pluginHandler.pkgmanager.pkgOsPlanSelChange()" style="padding:3px 6px">';
             for (var i = 0; i < keys.length; i++) {
                 var g = plan.groups[keys[i]];
-                var label = g.distro + ' ' + g.ver + ((g.codename != null) ? ' (' + g.codename + ')' : '') + ' — ' + Object.keys(g.machines).length + ' macchina/e';
+                // v2.13.0 (P4 Mauro): nel menu a tendina SOLO il nome del sistema
+                // operativo — service pack e build cambiano con gli aggiornamenti
+                // e NON possono far parte del filtro (le specifiche per
+                // macchina — versione compresa — restano in «Scansiona
+                // macchine»). Linux mantiene ver+codename: il codename e'
+                // l'identita' della release (store os-updates-<codename>) e
+                // senza di lui due release della stessa distro sarebbero
+                // indistinguibili nel filtro.
+                var label = g.distro + ((g.os != 'linux') ? '' : (' ' + g.ver + ((g.codename != null) ? ' (' + g.codename + ')' : ''))) + ' — ' + Object.keys(g.machines).length + ' macchina/e';
                 selX += '<option value="' + EscapeHtml(keys[i]) + '"' + (keys[i] == window.pkgmanagerOsPlanSel ? ' selected' : '') + '>' + EscapeHtml(label) + '</option>';
             }
             selX += '</select> <span style="color:#888;font-size:12px">' + ((grp.updates.length > 0) ? (grp.updates.length + ' aggiornamenti nel piano — ' + ((grp.machNames != null) ? grp.machNames.join(', ') : '') + ((grp.os == 'windows') ? ' (dal catalogo Microsoft, primissimi 30 per data)' : '')) : ((grp.os == 'windows') ? 'nessun aggiornamento mancante nel catalogo per questa release' : 'mancanti non deducibili dalla scansione (best effort)')) + '</span> <span style="color:#a60;font-size:12px">piano basato sulla scansione delle ' + EscapeHtml(scanTime) + ' — dopo un install o installazioni locali rilancia «Scansiona macchine».</span>';

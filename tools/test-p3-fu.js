@@ -139,6 +139,6 @@ chk('T3: pkgOsFuInstall negli exports', obj.exports.indexOf('pkgOsFuInstall') >=
 chk('T3: NESSUNA scansione automatica partita', scans === 0);
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
 chk('T3: osfetch server salta le righe fu', /var u2p = grp2\.updates\[ui2\]; if \(u2p\.fu === true\) \{ continue; \}/.test(src));
-chk('T3: versione 2.12.1', src.indexOf("return '2.12.1'") >= 0);
+chk('T3: versione coerente col codice', src.indexOf("return '" + obj.pkgClientVersion() + "'") >= 0);
 console.log(FAIL ? 'P3: FAIL' : 'P3: TUTTI OK');
 process.exit(FAIL);
