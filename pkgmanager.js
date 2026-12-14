@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.14.0'; };
-    obj.version = '2.14.0';
+    obj.pkgClientVersion = function () { return '2.14.1'; };
+    obj.version = '2.14.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2823,6 +2823,18 @@ module.exports.pkgmanager = function (parent) {
     // pkgOsPlanInstall. Riavvio manuale; esiti per aggiornamento nel
     // pannello Avanzamento (ResultCode WUA: 2 OK, 3 OK con errori,
     // 4 fallito, 5 annullato).
+    // v2.14.1 (Mauro: «fa partire ancora lo script con tutte le macchine da
+    // tenere d'occhio»): le macchine GIA' sotto aggiornamento (registro
+    // «da tenere d'occhio», run in corso) non ricevono MAI una seconda run
+    // dal tasto online/airgap/upgrade — il pick le salta e il messaggio le
+    // nomina una per una.
+    obj.pkgWatchSkip = function () {
+        var w = [];
+        try { w = ((typeof window != 'undefined') && (window != null) && (window.pkgmanagerWatch != null) && Array.isArray(window.pkgmanagerWatch)) ? window.pkgmanagerWatch : []; } catch (eW1) { w = []; }
+        var m = {};
+        for (var i = 0; i < w.length; i++) { if ((w[i] != null) && (w[i].nid != null)) { m[w[i].nid] = 1; } }
+        return m;
+    };
     obj.pkgOsWuaInstall = function () {
         try {
             var plan = window.pkgmanagerOsPlan;
@@ -2844,11 +2856,14 @@ module.exports.pkgmanager = function (parent) {
             var picked = [], skippedOff = [], notSel = [];
             var onlineMap = {};
             try { for (var oi in nodes) { var n = nodes[oi]; if (n && n._id && ((n.conn & 1) != 0)) { onlineMap[n._id] = 1; } } } catch (e0) { }
+            var wMap = pluginHandler.pkgmanager.pkgWatchSkip();
+            var skippedWatch = [];
             for (var nid in grp.machines) {
                 if (msel[nid] !== true) { notSel.push(grp.machines[nid]); continue; }
+                if (wMap[nid] != null) { skippedWatch.push(grp.machines[nid]); continue; }
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(grp.machines[nid]); }
             }
-            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
             if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
             var hasD2Dialog = (typeof d2runBegin == 'function');
             var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
@@ -2891,7 +2906,7 @@ module.exports.pkgmanager = function (parent) {
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'wua');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
-            pluginHandler.pkgmanager.pkgMsg('Aggiornamento ONLINE (Windows Update) avviato su ' + picked.length + ' macchina/e — ricerca/download/installazione decisi da Windows stesso; riavvio manuale.' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : ''));
+            pluginHandler.pkgmanager.pkgMsg('Aggiornamento ONLINE (Windows Update) avviato su ' + picked.length + ' macchina/e — ricerca/download/installazione decisi da Windows stesso; riavvio manuale.' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : ''));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Aggiornamento online completato', 14400000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Aggiornamento online fallito: ' + e); }
     };
@@ -3625,11 +3640,14 @@ module.exports.pkgmanager = function (parent) {
             var picked = [], skippedOff = [], notSel = [];
             var onlineMap = {};
             try { for (var oi in nodes) { var n = nodes[oi]; if (n && n._id && ((n.conn & 1) != 0)) { onlineMap[n._id] = 1; } } } catch (e0) { }
+            var wMap = pluginHandler.pkgmanager.pkgWatchSkip();
+            var skippedWatch = [];
             for (var nid in grp.machines) {
                 if (msel[nid] !== true) { notSel.push(grp.machines[nid]); continue; }
+                if (wMap[nid] != null) { skippedWatch.push(grp.machines[nid]); continue; }
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(grp.machines[nid]); }
             }
-            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
             var base = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent(grp.storeDirName + '/');
             var fl = [];
             for (var j = 0; j < have.length; j++) { fl.push("@{n='" + have[j].file + "';s='" + have[j].sha384 + "'}"); }
@@ -3676,7 +3694,7 @@ module.exports.pkgmanager = function (parent) {
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines);
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
-            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione Windows completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install Windows fallita: ' + e); }
             return; }
@@ -3709,18 +3727,21 @@ module.exports.pkgmanager = function (parent) {
             var msel2 = (window.pkgmanagerOsMachSel != null) ? window.pkgmanagerOsMachSel : {};
             var onlineMap2 = {};
             try { for (var oi2 in nodes) { var n2 = nodes[oi2]; if (n2 && n2._id && ((n2.conn & 1) != 0)) { onlineMap2[n2._id] = 1; } } } catch (e0) { }
+            var wMap = pluginHandler.pkgmanager.pkgWatchSkip();
+            var skippedWatch = [];
             for (var nid3 in grp.machines) {
                 if (msel2[nid3] !== true) { notSel.push(grp.machines[nid3]); continue; }
+                if (wMap[nid3] != null) { skippedWatch.push(grp.machines[nid3]); continue; }
                 if (onlineMap2[nid3] != null) { picked.push(nid3); } else { skippedOff.push(grp.machines[nid3]); }
             }
             var online = picked;
             if (online.length == 0) {
-                pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate» (tutte/nessuna nell intestatura del riquadro)' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.');
+                pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate» (tutte/nessuna nell intestatura del riquadro)' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.');
                 return;
             }
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid2, 'Linux', online, grp.machines);
             meshserver.send({ action: 'runcommands', nodeids: online, type: 3, cmds: cmd, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
-            pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione aggiornamenti completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install fallito: ' + e); }
     };
@@ -3767,13 +3788,16 @@ module.exports.pkgmanager = function (parent) {
             var msel = (window.pkgmanagerOsMachSel != null) ? window.pkgmanagerOsMachSel : {};
             var onlineMap = {};
             try { for (var oi in nodes) { var n = nodes[oi]; if (n && n._id && ((n.conn & 1) != 0)) { onlineMap[n._id] = 1; } } } catch (e0) { }
+            var wMap = pluginHandler.pkgmanager.pkgWatchSkip();
+            var skippedWatch = [];
             var picked = [], skippedOff = [], notSel = [];
             for (var nid in fu.targets) {
                 var nm = ((grp.machines != null) && (grp.machines[nid] != null)) ? grp.machines[nid] : nid;
                 if (msel[nid] !== true) { notSel.push(nm); continue; }
+                if (wMap[nid] != null) { skippedWatch.push(nm); continue; }
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(nm); }
             }
-            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina target selezionata per l upgrade' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina target selezionata per l upgrade' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
             var base = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + (((fu.isoDir != null) && (fu.isoDir != '')) ? ('&p=' + encodeURIComponent(fu.isoDir + '/')) : '');
             var hasD2Dialog = (typeof d2runBegin == 'function');
             var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
@@ -3823,7 +3847,7 @@ module.exports.pkgmanager = function (parent) {
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'fu');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
-            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Upgrade offline completato', 14400000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Upgrade offline fallito: ' + e); }
     };

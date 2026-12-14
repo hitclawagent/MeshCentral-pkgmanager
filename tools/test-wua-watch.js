@@ -1,0 +1,80 @@
+// v2.14.1 — fix Mauro: «il tasto di installazione online fa partire ancora lo
+// script con tutte le macchine da tenere d'occhio». Il pick dei QUATTRO tasti
+// di installazione deve SALTARE le macchine gia' sotto aggiornamento (registro
+// watch, run in corso) e dirlo a parole nei messaggi. Test FUNZIONALE del pick
+// WUA dal vero (window/plan/msel/watch/nodes/meshserver mock, entry-point
+// reale pkgOsWuaInstall), + helper pkgWatchSkip, + assert sorgente sui 4 loop.
+const fs = require('fs'), path = require('path'), osm = require('os');
+const tmp = fs.mkdtempSync(path.join(osm.tmpdir(), 'pkgm-wwatch-'));
+const parent = { fs, path, parent: { datapath: tmp, config: { settings: { plugins: {} } } }, db: { getPlugins: (cb) => cb(null, []) } };
+const obj = require(path.join(__dirname, '..', 'pkgmanager.js')).pkgmanager(parent);
+obj.ensureBinaries = function () { };
+let FAIL = 0;
+const chk = (n, c) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + n); if (!c) FAIL = 1; };
+
+// ---- helper pkgWatchSkip ----
+chk('W: pkgWatchSkip esportato', obj.exports.indexOf('pkgWatchSkip') >= 0);
+global.window = { pkgmanagerWatch: [{ nid: 'm2', name: 'M2', rid: 'rW', kind: 'Windows', started: Date.now() }] };
+chk('W: pkgWatchSkip mappa la macchina in corso', obj.pkgWatchSkip()['m2'] === 1 && Object.keys(obj.pkgWatchSkip()).length === 1);
+global.window.pkgmanagerWatch = [];
+chk('W: pkgWatchSkip vuoto con registro vuoto', Object.keys(obj.pkgWatchSkip()).length === 0);
+delete global.window.pkgmanagerWatch;
+chk('W: pkgWatchSkip regge registro assente', Object.keys(obj.pkgWatchSkip()).length === 0);
+
+// ---- pick WUA funzionale: m1 libera, m2 IN CORSO (registro), m3 non spuntata ----
+const grp = () => ({ os: 'windows', name: 'Windows 10 Pro', machines: { m1: 'M1-libera', m2: 'M2-in-corso', m3: 'M3-non-sel' }, updates: [] });
+let sent = [], msgs = [];
+global.window = {
+  pkgmanagerOsPlan: { groups: { 'g1': grp() } },
+  pkgmanagerOsPlanSel: 'g1',
+  pkgmanagerPluginVersion: obj.pkgClientVersion(),
+  pkgmanagerOsMachSel: { m1: true, m2: true, m3: false },
+  pkgmanagerToken: 'TOK',
+  pkgmanagerWatch: [{ nid: 'm2', name: 'M2-in-corso', rid: 'rW', kind: 'Windows', started: Date.now() }]
+};
+global.nodes = { m1: { _id: 'm1', conn: 1 }, m2: { _id: 'm2', conn: 1 }, m3: { _id: 'm3', conn: 1 } };
+global.location = { origin: 'http://test' };
+global.meshserver = { send: (m) => sent.push(m) };
+global.d2runBegin = (ids) => 'rT';
+global.pluginHandler = { pkgmanager: obj };
+const msg0 = obj.pkgMsg;
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+obj.pkgOsMachGroupAutoSwitch = function () { return null; }; // non auto-commutare: gruppo fisso
+let regBegin = [];
+obj.pkgInstallRunBegin = function (rid, kind, ids, machs, mode) { regBegin.push({ rid: rid, kind: kind, ids: ids.slice(), mode: mode }); }; // il render interno usa il DOM: qui interessa SOLO il pick
+const rcs = () => sent.filter((m) => (m != null) && (m.action === 'runcommands'));
+
+obj.pkgOsWuaInstall();
+chk('W: UNA sola runcommands partita', rcs().length === 1);
+chk('W: nodeids SOLO m1 (m2 in registro SALTATA, m3 non selezionata)', (rcs().length === 1) && (rcs()[0].nodeids.length === 1) && (rcs()[0].nodeids[0] === 'm1'));
+chk('W: registro run riceve SOLO m1 (mode wua)', (regBegin.length === 1) && (regBegin[0].ids.length === 1) && (regBegin[0].ids[0] === 'm1') && (regBegin[0].mode === 'wua'));
+chk('W: messaggio finale nomina M2 come GIA\' IN CORSO', msgs.some((m) => ((m.indexOf('M2-in-corso') >= 0) && (m.indexOf('IN CORSO') >= 0))));
+
+// ---- tutte spuntate ma TUTTE in registro: nessuna run, rifiuto esplicito ----
+sent = []; msgs = []; regBegin = [];
+global.window.pkgmanagerOsMachSel = { m1: true, m2: true, m3: true };
+global.window.pkgmanagerWatch = [
+  { nid: 'm1', name: 'M1', rid: 'rA', kind: 'Windows', started: Date.now() },
+  { nid: 'm2', name: 'M2', rid: 'rB', kind: 'Windows', started: Date.now() },
+  { nid: 'm3', name: 'M3', rid: 'rC', kind: 'Windows', started: Date.now() }
+];
+obj.pkgOsWuaInstall();
+chk('W: tutte in corso -> NESSUNA runcommands', rcs().length === 0);
+chk('W: tutte in corso -> NESSUNA run registrata', regBegin.length === 0);
+chk('W: rifiuto dice GIA\' IN CORSO + i tre nomi', msgs.some((m) => ((m.indexOf('IN CORSO') >= 0) && (m.indexOf('M1') >= 0) && (m.indexOf('M2') >= 0) && (m.indexOf('M3') >= 0))));
+
+// ---- registro vuoto: comportamento classico (m1+m2 partono) ----
+sent = []; msgs = []; regBegin = [];
+global.window.pkgmanagerOsMachSel = { m1: true, m2: true };
+global.window.pkgmanagerWatch = [];
+obj.pkgOsWuaInstall();
+chk('W: registro vuoto -> m1 E m2 partono (nessuna regressione)', (rcs().length === 1) && (rcs()[0].nodeids.length === 2) && (regBegin.length === 1) && (regBegin[0].ids.length === 2));
+obj.pkgMsg = msg0;
+
+// ---- assert sorgente: il guard e' in TUTTI e QUATTRO i pick ----
+const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
+chk('W: guard wMap in 4 punti (WUA+airgap+linux+ISO)', src.split('var wMap = pluginHandler.pkgmanager.pkgWatchSkip();').length === 5);
+chk('W: skip nel loop windows (x2)', (src.match(/if \(wMap\[nid\] != null\) \{ skippedWatch\.push\(grp\.machines\[nid\]\); continue; \}/g) || []).length === 2);
+chk('W: skip nel loop linux', /if \(wMap\[nid3\] != null\) \{ skippedWatch\.push\(grp\.machines\[nid3\]\); continue; \}/.test(src));
+chk('W: skip nel loop ISO (nm alias)', /if \(wMap\[nid\] != null\) \{ skippedWatch\.push\(nm\); continue; \}/.test(src));
+process.exit(FAIL);
