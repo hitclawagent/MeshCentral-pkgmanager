@@ -105,7 +105,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8')
 chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOsVerboseBox') >= 0);
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
-chk('S: runAsUser UserOnly nei 2 flussi GUI', (src.split('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)').length === 3));
+chk('S: runAsUser UserOnly nei 2 flussi GUI + diagnosi', (src.split('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)').length === 4));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');
 process.exit(FAIL);

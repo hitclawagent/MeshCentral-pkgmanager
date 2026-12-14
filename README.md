@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.19.0** — requires MeshCentral **1.3.1**
+Current version: **2.20.0** — requires MeshCentral **1.3.1**
+
+> **2.20.0**: new — «Diagnostica macchina» button next to the airgap install button (Mauro still sees nothing and suspects a silent error in the airgap flow). It runs a MINIMAL runcommand on the FIRST checked+online machine and reports the answer straight into chat: canale runcommands (does it arrive/run at all), SESSIONE (Console vs RDP) and utente, PowerShell version, curl.exe present, wusa.exe present, DISM working (Installed count), and a REAL GUI launch test (`wusa -?`, opened and killed) that proves whether windows can appear in that session. With «Bella vista» ON it runs exactly like the GUI flow (`runAsUser: 2`); with it OFF exactly like silent (`0`) — so one click discriminates «the channel/checkbox path is broken» from «the airgap script fails». The result is delivered as a chat message (`DIAGNOSI <node>: …`) regardless of panels.
 
 > **2.19.0**: diagnostics for the «Bella vista» reports (Mauro: users ARE logged in but nothing appears on screen; airgap install may fail silently) — (1) every verbose run now pings `sessione: … - utente: …` at start: it shows whether the script runs in the machine CONSOLE (windows visible only there — RDP sessions see their own desktop) and as which user; (2) verbose `.msu` installs run wusa with a dedicated `/log:` and tail the last 12 lines of that log into the panel (real wusa errors, not just exit codes); (3) EVERY airgap install (silent too) now verifies the outcome against the servicing engine itself: `Dism /Online /Get-Packages /Format:Table` matched on the file's KBs → «CONFERMATO Installed (DISM)» / state / «NON trovato in DISM» pinged in the panel. UI wording updated: windows appear on the physical CONSOLE, not RDP.
 
