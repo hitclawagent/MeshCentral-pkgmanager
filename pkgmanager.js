@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.11.1'; };
-    obj.version = '2.11.1';
+    obj.pkgClientVersion = function () { return '2.12.0'; };
+    obj.version = '2.12.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -3365,8 +3365,10 @@ module.exports.pkgmanager = function (parent) {
                 if (keys[gi] != selG) { continue; }
                 var grp = plan.groups[keys[gi]];
                 if ((grp == null) || (grp.updates == null) || (grp.updates.length == 0)) { continue; } // v2.2.5: anche windows
+                var fuRows = []; // v2.12.0: righe UPGRADE separate (non sono .msu)
                 for (var ui = 0; ui < grp.updates.length; ui++) {
                     var u = grp.updates[ui];
+                    if (u.fu === true) { fuRows.push(u); continue; } // v2.12.0: box dedicato, mai checkbox download
                     rows.push({ key: grp.storeDirName + '/' + u.file, name: u.package, ver: u.version, code: ((grp.os == 'linux') ? grp.codename : ((grp.displayVer || grp.ver || grp.distro) + ' x64')), nmach: Object.keys(u.targets || {}).length, size: (u.size || 0), inStore: (u.inStore === true), title: u.title, storeState: (u.storeState || null), storeHave: (u.storeHave || null), storeExpect: (u.storeExpect || null) }); // v2.9.1: stato store con motivo
                 }
             }
@@ -3404,6 +3406,25 @@ module.exports.pkgmanager = function (parent) {
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + storeCell + '</td></tr>';
                 }
                 x += '</table>';
+            }
+            // v2.12.0: BOX UPGRADE DI SISTEMA (fu) — il salto di service pack
+            // NON esiste come .msu in catalogo (KB5015684: «Catalog: No»): la
+            // via offline e il feature update completo (media ISO), cioe'
+            // quello che WSUS distribuisce con Classification «Upgrades».
+            if (fuRows.length > 0) {
+                x += '<div style="border:1px solid #777;border-radius:4px;margin-top:10px;padding:6px">';
+                x += '<div style="margin-bottom:4px"><b>UPGRADE DI SISTEMA (offline)</b> — via ISO (feature update), NON .msu: in-place, app/dati/impostazioni restano, riavvio MANUALE. Indipendente dalla modalita online.</div>';
+                for (var fq = 0; fq < fuRows.length; fq++) {
+                    var f = fuRows[fq];
+                    var fN = Object.keys(f.targets || {}).length;
+                    x += '<div style="margin-bottom:2px"><b>→ Windows ' + EscapeHtml(String(f.version)) + '</b> — ' + fN + ' macch. target: <span style="color:#666;font-size:11px">' + EscapeHtml(String(f.title)) + '</span></div>';
+                    if ((f.inStore === true) && (f.sha384 != null) && (f.file != null)) {
+                        x += '<div style="margin-bottom:4px">ISO in store: <b>' + EscapeHtml(f.file) + '</b> (' + EscapeHtml(((f.isoDir != '') ? (f.isoDir + '/') : '') + f.file) + ', ' + Math.round((f.size || 0) / 1048576) + ' MB) <input type=button value="Installa upgrade offline (ISO)" onclick="pluginHandler.pkgmanager.pkgOsFuInstall()" title="Scarica l ISO sulla macchina spuntata e online, monta (Mount-DiskImage) e lancia setup.exe /auto upgrade /quiet /noreboot /eula accept — airgap, niente Windows Update. Riavvio MANUALE, poi «Scansiona macchine» per il nuovo verdetto"></div>';
+                    } else {
+                        x += '<div style="color:#a60;margin-bottom:4px">⚠ ISO assente dallo store: metti il media Windows x64 <b>Business/VLSC</b> (NON Media Creation Tool — es. la «Pro for Workstations» esiste solo nel media business; lingua = quella delle macchine) con «10» nel nome in <b>store/' + ((f.isoDir != '') ? (EscapeHtml(f.isoDir) + '/') : '') + '</b> — il piano la trova da solo al ricalcolo.</div>';
+                    }
+                }
+                x += '</div>';
             }
             if ((plan.skipped != null) && (plan.skipped.length > 0)) { x = '<div style="color:#a60;font-size:11px;margin-bottom:4px">Nota del piano: ' + EscapeHtml(plan.skipped.slice(0, 3).map(function (k2) { return k2.reason; }).join(' · ')) + ((plan.skipped.length > 3) ? ' (+' + (plan.skipped.length - 3) + ')' : '') + '</div>' + x; } // v2.2.5: errori piano visibili nel riquadro
             el.innerHTML = x;
@@ -3589,7 +3610,7 @@ module.exports.pkgmanager = function (parent) {
             if (grp.os == 'windows') {
         try {
             var have = [];
-            for (var i = 0; i < grp.updates.length; i++) { var u = grp.updates[i]; if ((u.inStore === true) && (u.sha384 != null)) { have.push(u); } }
+            for (var i = 0; i < grp.updates.length; i++) { var u = grp.updates[i]; if (u.fu === true) { continue; } if ((u.inStore === true) && (u.sha384 != null)) { have.push(u); } } // v2.12.0: le righe UPGRADE non passano dal flusso .msu (wusa) — hanno il loro runner setup.exe
             if (have.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessun .msu nello store per questo gruppo: prima «Scarica selezionati» nel riquadro Pacchetti rilevati, poi installa.'); return; }
             if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
             var msel = (window.pkgmanagerOsMachSel != null) ? window.pkgmanagerOsMachSel : {};
@@ -3694,6 +3715,106 @@ module.exports.pkgmanager = function (parent) {
             pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione aggiornamenti completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install fallito: ' + e); }
+    };
+
+    // v2.12.0: UPGRADE DI SISTEMA OFFLINE (punto 3 di Mauro). Il feature
+    // update completo e' l UNICA via offline: i .msu enablement NON sono
+    // in catalogo (KB5015684: «Catalog: No») e da 1909- non si installano
+    // manualmente («bundled... with the feature update», pagina stessa).
+    // Lo store fa da WSUS «Upgrades»: l ISO in store viene SCARICATA sulla
+    // macchina, MONTATA (Mount-DiskImage) e setup.exe /auto upgrade parte
+    // dal media (flag ufficiali Learn). AIRGAP: /dynamicupdate disable —
+    // setup NON tocca Windows Update. INDIPENDENTE dalla modalita online
+    // (WUA COM). Fuori dall'inventario KB: niente wusa, niente download di
+    // piano, non conta tra i «mancanti». Riavvio MANUALE a fine setup.
+    obj.pkgOsFuInstall = function () {
+        try {
+            var plan = window.pkgmanagerOsPlan;
+            var selKey = window.pkgmanagerOsPlanSel;
+            if ((plan == null) || (selKey == null) || (plan.groups[selKey] == null)) { pluginHandler.pkgmanager.pkgMsg('Nessun piano: fai «Scansiona macchine».'); return; }
+            var grp = plan.groups[selKey];
+            // v2.7.1: AUTO-COMMUTA il gruppo sulle macchine spuntate
+            var grpAuto = pluginHandler.pkgmanager.pkgOsMachGroupAutoSwitch();
+            if (grpAuto != null) { grp = grpAuto; selKey = window.pkgmanagerOsPlanSel; }
+            if (grp.os != 'windows') { pluginHandler.pkgmanager.pkgMsg('L upgrade offline da ISO e disponibile solo per i gruppi Windows.'); return; }
+            // v2.2.21: GATE di coerenza client/server
+            try {
+                var cvG = pluginHandler.pkgmanager.pkgClientVersion;
+                if ((typeof cvG == 'function') && (window.pkgmanagerPluginVersion != null) && (cvG() != window.pkgmanagerPluginVersion)) {
+                    pluginHandler.pkgmanager.pkgMsg('Il codice della pagina (v' + cvG() + ') e vecchio rispetto al server (v' + window.pkgmanagerPluginVersion + ') — ricarica la pagina (Ctrl+R) e riprova.');
+                    return;
+                }
+            } catch (eGate) { }
+            var fu = null;
+            for (var fi = 0; fi < grp.updates.length; fi++) { if ((grp.updates[fi] != null) && (grp.updates[fi].fu === true)) { fu = grp.updates[fi]; break; } }
+            if (fu == null) { pluginHandler.pkgmanager.pkgMsg('Nessun upgrade di sistema per questo gruppo: gia all ultima release della famiglia (o Windows Server).'); return; }
+            if ((fu.inStore !== true) || (fu.sha384 == null) || (fu.file == null)) { pluginHandler.pkgmanager.pkgMsg('ISO NON presente nello store: metti il media Windows Business x64 in store/' + ((fu.isoDir != '') ? (fu.isoDir + '/') : '') + ' e ricalcola il piano (il box UPGRADE dice il file atteso).'); return; }
+            if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
+            // v2.12.0: SOLO le macchine TARGET dell'upgrade (sotto l'ultima
+            // release), spuntate e online — le gia all'ultima release non
+            // vengono toccate nemmeno se spuntate.
+            var msel = (window.pkgmanagerOsMachSel != null) ? window.pkgmanagerOsMachSel : {};
+            var onlineMap = {};
+            try { for (var oi in nodes) { var n = nodes[oi]; if (n && n._id && ((n.conn & 1) != 0)) { onlineMap[n._id] = 1; } } } catch (e0) { }
+            var picked = [], skippedOff = [], notSel = [];
+            for (var nid in fu.targets) {
+                var nm = ((grp.machines != null) && (grp.machines[nid] != null)) ? grp.machines[nid] : nid;
+                if (msel[nid] !== true) { notSel.push(nm); continue; }
+                if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(nm); }
+            }
+            if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina target selezionata per l upgrade' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            var base = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + (((fu.isoDir != null) && (fu.isoDir != '')) ? ('&p=' + encodeURIComponent(fu.isoDir + '/')) : '');
+            var hasD2Dialog = (typeof d2runBegin == 'function');
+            var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
+            var ps = [
+                "$ErrorActionPreference='Continue'",
+                "[Net.ServicePointManager]::ServerCertificateValidationCallback={ $true }",
+                "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12",
+                "$base='" + base + "'",
+                "$rid='" + responseid + "'",
+                "$me=[Environment]::MachineName",
+                "$iso='" + fu.file + "'",
+                "$exp=" + (fu.size || 0),
+                "$sha='" + fu.sha384 + "'",
+                "$purl=$base+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
+                "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
+                "function FAIL($x){ Write-Output ($iso+': '+$x); PING ($iso+': '+$x); Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit 1 }",
+                "PING ('__pkgmPhase: upgrade di sistema offline da ISO ('+$iso+', '+[math]::Round(($exp/1MB),0)+' MB)')",
+                "$o=Join-Path $env:TEMP $iso",
+                "$szJob=Start-Job -ScriptBlock { param($pf,$pth,$tgt) while($true){ Start-Sleep -Seconds 20; $s=0; try{ $s=(Get-Item $pth -ErrorAction SilentlyContinue).Length }catch{}; if($s -gt 0){ & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('ISO download: '+[math]::Round(($s/1MB),1)+' MB / '+[math]::Round(($tgt/1MB),0)+' MB')) 2>$null | Out-Null } } } -ArgumentList $purl,$o,$exp",
+                "$dl=$false; $errD=''",
+                "& curl.exe -ksS -o $o ($base+[uri]::EscapeDataString($iso)) 2>$null; if($LASTEXITCODE -eq 0){ $dl=(Test-Path $o) } else { $errD=('curl('+$LASTEXITCODE+')') }",
+                "if(-not $dl){ Import-Module BitsTransfer -ErrorAction SilentlyContinue; try{ Start-BitsTransfer -Source ($base+[uri]::EscapeDataString($iso)) -Destination $o -ErrorAction Stop; $dl=(Test-Path $o) }catch{ } }",
+                "try{ Stop-Job $szJob -ErrorAction SilentlyContinue; Remove-Job $szJob -Force -ErrorAction SilentlyContinue }catch{}",
+                "if(-not $dl){ FAIL ('ERR download ISO fallito: '+$errD+'/bits') }",
+                "$is=0; try{ $is=(Get-Item $o -ErrorAction Stop).Length }catch{}",
+                "if($is -ne $exp){ FAIL ('ERR dimensione ISO '+$is+' != attesa '+$exp) }",
+                "$h=(Get-FileHash $o -Algorithm SHA384).Hash.ToLower()",
+                "if($h -ne $sha){ FAIL ('ERR sha384 ISO non corrisponde: '+$h) }",
+                "Write-Output ($iso+': download ok, sha384 ok — montaggio ISO'); PING ($iso+': download ok, sha384 ok — montaggio ISO')",
+                "$img=$null; $merr=''",
+                "try{ $img=Mount-DiskImage -ImagePath $o -ErrorAction Stop }catch{ $merr=$_.Exception.Message }",
+                "if(($img -eq $null) -or ($merr -ne '')){ FAIL ('ERR montaggio ISO fallito: '+$merr) }",
+                "$v=$null; try{ $v=Get-Volume -DiskImage $img -ErrorAction Stop }catch{}",
+                "$drv=''; if($v -ne $null){ $drv=[string]$v.DriveLetter }",
+                "if($drv -eq ''){ try{ Dismount-DiskImage -ImagePath $o -ErrorAction SilentlyContinue }catch{}; FAIL 'ERR nessuna lettera volume dal montaggio (ISO non Windows?)' }",
+                "Write-Output ('ISO montata in '+$drv+': — setup.exe /auto upgrade in corso (tipico 20-90 minuti)'); PING ('ISO montata in '+$drv+': — setup.exe /auto upgrade in corso (tipico 20-90 minuti)')",
+                "$setup=$drv+':\\setup.exe'",
+                "if(-not (Test-Path $setup)){ try{ Dismount-DiskImage -ImagePath $o -ErrorAction SilentlyContinue }catch{}; FAIL 'ERR setup.exe assente nell ISO (media incompleto o non Windows)' }",
+                "$btJob=Start-Job -ScriptBlock { param($pf) while($true){ Start-Sleep -Seconds 30; $bt=0; try{ $bt=[math]::Round(((Get-ChildItem (Join-Path $env:SystemDrive 'Windows.~BT') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum/1MB),1) }catch{}; & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('setup: '+$bt+' MB preparati in Windows.~BT')) 2>$null | Out-Null } } -ArgumentList $purl",
+                "$p=Start-Process $setup -ArgumentList '/auto upgrade /quiet /noreboot /eula accept /dynamicupdate disable' -Wait -PassThru",
+                "try{ Stop-Job $btJob -ErrorAction SilentlyContinue; Remove-Job $btJob -Force -ErrorAction SilentlyContinue }catch{}",
+                "try{ Dismount-DiskImage -ImagePath $o -ErrorAction SilentlyContinue }catch{}",
+                "$c=$p.ExitCode; $o2=''",
+                "if($c -eq 0){ $o2='OK — upgrade PREPARATO: RIAVVIO MANUALE per completare, poi «Scansiona macchine» per il nuovo verdetto' } else { $o2=('ERR setup.exe '+$c+' ('+('0x{0:x}' -f $c)+')') }",
+                "Write-Output ($iso+': '+$o2); PING ($iso+': '+$o2)",
+                "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'"
+            ].join('; ');
+            pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'fu');
+            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
+            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Upgrade offline completato', 14400000); }
+        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Upgrade offline fallito: ' + e); }
     };
 
     // ---- v1.6.0: OS-update inventory scanner (all online machines) ----
@@ -4753,6 +4874,11 @@ module.exports.pkgmanager = function (parent) {
                 groupsBy[gk].machKbs = (groupsBy[gk].machKbs || {});
                 groupsBy[gk].machKbs[mid] = kbsInstalled;
                 groupsBy[gk].displayVer = ((displayVer != null) ? displayVer[1] : '');
+                // v2.12.0: release PER MACCHINA (per l'upgrade di sistema:
+                // una macchina sotto l'ultima release della famiglia e'
+                // target dell'UPGRADE, anche se il gruppo e' misto).
+                groupsBy[gk].machVer = (groupsBy[gk].machVer || {});
+                groupsBy[gk].machVer[mid] = ((displayVer != null) ? displayVer[1] : '');
                 continue;
             }
             var codename = String(((mm != null) && (mm.osInfo != null) && (mm.osInfo.codename != null)) ? String(mm.osInfo.codename).trim().replace(/"/g, '') : '');
@@ -4849,6 +4975,7 @@ module.exports.pkgmanager = function (parent) {
             if (grp.os == 'linux') { grp.updates.sort(function (a, b) { return (a.package < b.package ? -1 : (a.package > b.package ? 1 : 0)); }); }
             obj.osMachUpdCompute(grp); // v2.9.2: estratto — vedi la funzione
             obj.watchPrune(grp); // v2.10.0: macchina Aggiornata -> fuori dal registro
+            obj.osFuCompute(grp); // v2.12.0: riga UPGRADE se il gruppo e' sotto l'ultima release
         }
         return { groups: groupsBy, groupKeys: gkeys, skipped: fskipped };
     };
@@ -4867,6 +4994,7 @@ module.exports.pkgmanager = function (parent) {
             var ups = (Array.isArray(grp.updates) ? grp.updates : []);
             for (var u3i = 0; u3i < ups.length; u3i++) {
                 var u3 = ups[u3i];
+                if ((u3 != null) && (u3.fu === true)) { continue; } // v2.12.0: le righe UPGRADE non contano come pacchetti mancanti
                 var tgs = ((u3 != null) && (u3.targets != null)) ? u3.targets : {};
                 for (var mt in tgs) {
                     if (grp.machUpd[mt] == null) { continue; }
@@ -4875,6 +5003,71 @@ module.exports.pkgmanager = function (parent) {
                 }
             }
         } catch (e) { obj.plog('machUpd compute fallito: ' + e); }
+    };
+
+    // v2.12.0: UPGRADE DI SISTEMA (il punto 3 di Mauro: «nei sistemi windows
+    // non viene mai effettuato l'upgrade al service pack successivo»).
+    // Il catalogo per-build elenca SOLO LCU/SSU della release CORRENTE: i
+    // feature update non compaiono mai, e l'enablement .msu del catalogo
+    // vale solo da basi 19041+ (2004+) — NON dalla 1909 (18363) come la
+    // Workstations di Mauro. L'unica via airgap completa e' l'UPGRADE
+    // IN-PLACE da ISO: l'ISO della release TARGET (es. Windows 10 22H2
+    // x64) va messa UNA volta nello store del server (store/ oppure
+    // store/os-updates-windows/); il piano mostra una riga UPGRADE per
+    // ogni gruppo Windows sotto l'ultima release nota della famiglia,
+    // e «Installa upgrade ISO» scarica l'ISO sulla macchina, la monta e
+    // lancia setup.exe /auto upgrade /quiet /noreboot /eula accept
+    // (app/dati/impostazioni restano; riavvio MANUALE). Le righe UPGRADE
+    // sono SEPARATE dai pacchetti: non contano come «mancanti», non si
+    // scaricano col piano, non si installano con wusa.
+    obj.osWinRel = { '10': ['1507', '1511', '1607', '1703', '1709', '1803', '1809', '1903', '1909', '2004', '20H2', '21H1', '21H2', '22H2'], '11': ['21H2', '22H2', '23H2', '24H2'] };
+    obj.osIsoFind = function (familyNum) {
+        try {
+            if ((familyNum == null) || (String(familyNum) == '')) { return null; }
+            var reIso = new RegExp('win(?:dows)?[\\s_.\\-]*' + String(familyNum) + '[^0-9]', 'i');
+            var dirs = [obj.storePath, parent.path.join(obj.storePath, 'os-updates-windows')];
+            for (var dI = 0; dI < dirs.length; dI++) {
+                var names2 = [];
+                try { names2 = parent.fs.readdirSync(dirs[dI]); } catch (e2r) { continue; }
+                for (var nI = 0; nI < names2.length; nI++) {
+                    if (!/\.iso$/i.test(names2[nI])) { continue; }
+                    if (!reIso.test(names2[nI])) { continue; }
+                    var isoPath = parent.path.join(dirs[dI], names2[nI]);
+                    try {
+                        var stI = parent.fs.statSync(isoPath);
+                        if (!stI.isFile() || (stI.size < 104857600)) { continue; } // un ISO Windows vero e' > 100 MB: i file microscopici non contano
+                        var shaI = null;
+                        var ckey = isoPath + ':' + stI.size + ':' + stI.mtimeMs;
+                        if ((obj.isoShaCache != null) && (obj.isoShaCache[ckey] != null)) { shaI = obj.isoShaCache[ckey]; }
+                        else { shaI = crypto.createHash('sha384').update(parent.fs.readFileSync(isoPath)).digest('hex'); if (obj.isoShaCache == null) { obj.isoShaCache = {}; } obj.isoShaCache[ckey] = shaI; }
+                        return { name: names2[nI], dir: ((dI == 0) ? '' : 'os-updates-windows'), size: stI.size, sha384: shaI }; // v2.12.0: dir RELATIVA allo store (client: p=<dir>/) — la radice e ''
+                    } catch (e3r) { }
+                }
+            }
+        } catch (eIr) { }
+        return null;
+    };
+    obj.osFuCompute = function (grp) {
+        try {
+            if ((grp == null) || (grp.os != 'windows')) { return; }
+            if (/server/i.test(String(grp.distro || ''))) { return; } // le Windows Server non rientrano
+            var famM = /Windows\s+(\d+)/.exec(String(grp.distro || ''));
+            if (famM == null) { return; }
+            var fam = famM[1];
+            var rels = obj.osWinRel[fam];
+            if ((rels == null) || (rels.length < 1)) { return; }
+            var target = rels[rels.length - 1];
+            var targets = {};
+            for (var midF in grp.machVer) {
+                var dvF = String(grp.machVer[midF] || '');
+                var iv = rels.indexOf(dvF);
+                if ((dvF != '') && (iv >= 0) && (iv < (rels.length - 1))) { targets[midF] = 1; }
+            }
+            if (Object.keys(targets).length == 0) { return; } // tutte le macchine gia' all'ultima release
+            var iso = obj.osIsoFind(fam);
+            obj.plog('fu: gruppo «' + grp.distro + '» sotto la release finale (' + target + ') — target: ' + Object.keys(targets).length + ' macchina/e; ISO: ' + ((iso != null) ? iso.name : 'ASSENTE (metti un ISO ' + fam + ' x64 in store/)'));
+            grp.updates.push({ fu: true, package: 'UPGRADE', version: target, title: ('Upgrade di sistema: ' + String(grp.distro || '') + ' → Windows ' + fam + ' ' + target + ' (in-place da ISO, riavvio manuale)'), file: ((iso != null) ? iso.name : null), isoDir: ((iso != null) ? iso.dir : 'os-updates-windows'), size: ((iso != null) ? iso.size : 0), sha384: ((iso != null) ? iso.sha384 : null), inStore: (iso != null), targets: targets, installed: null });
+        } catch (eF) { obj.plog('fu compute fallito: ' + eF); }
     };
 
     // v2.2.5: CATALOGO MICROSOFT per i gruppi windows. Ricerca per release
@@ -5892,7 +6085,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         var grp2 = plan.groups[gkeys[gi2]];
                         if (grp2 == null) { continue; }
                         if ((grp2.os != 'linux') && (!((grp2.os == 'windows') && (grp2.updates != null) && (grp2.updates.length > 0)))) { continue; }
-                        for (var ui2 = 0; ui2 < grp2.updates.length; ui2++) { var u2p = grp2.updates[ui2]; if ((u2p.inStore !== true) && ((fsel == null) || (fsel[grp2.storeDirName + '/' + u2p.file] != null))) { ftot++; } }
+                        for (var ui2 = 0; ui2 < grp2.updates.length; ui2++) { var u2p = grp2.updates[ui2]; if (u2p.fu === true) { continue; } if ((u2p.inStore !== true) && ((fsel == null) || (fsel[grp2.storeDirName + '/' + u2p.file] != null))) { ftot++; } }
                     }
                     var sendProg = function (file, state, bytes, reason, ftotal) {
                         try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsFetchProgress', total: ftot, done: dlok, current: file, state: state, bytes: (bytes || 0), reason: (reason || null), ftotal: (ftotal || null) }); } catch (e) { }
@@ -5905,6 +6098,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         try { parent.fs.mkdirSync(sdir, { recursive: true }); } catch (e) { }
                         for (var ui = 0; ui < grp.updates.length; ui++) {
                             var u = grp.updates[ui];
+                            if (u.fu === true) { continue; } // v2.12.0: le righe UPGRADE non si scaricano dal piano
                             if (u.inStore === true) { continue; } // gia' presente: niente re-download
                             if ((fsel != null) && (fsel[grp.storeDirName + '/' + u.file] == null)) { continue; } // v2.2.1: non selezionato
                             if (dl > 0 && (dl % 25) === 0) { obj.plog('osfetch ... ' + dl + ' download effettuati'); }
@@ -6041,6 +6235,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         var wnames = []; for (var wk in wgrp.machines) { wnames.push(wgrp.machines[wk]); }
                         for (var wu = 0; wu < wgrp.updates.length; wu++) {
                             var wup = wgrp.updates[wu];
+                            if (wup.fu === true) { continue; } // v2.12.0: le righe UPGRADE non entrano nel downloader
                             if (wup.inStore === true) { continue; } // gia' in store sul server: niente da scaricare
                             items.push({ kb: wup.package, file: wup.file, url: wup.url, size: (wup.size || 0), title: wup.title || '', targets: wnames });
                         }
