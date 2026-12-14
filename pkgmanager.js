@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.0'; };
-    obj.version = '2.28.0';
+    obj.pkgClientVersion = function () { return '2.28.1'; };
+    obj.version = '2.28.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -5460,8 +5460,8 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
         for (var gi = 0; gi < gkeys.length; gi++) {
             var grp = groupsBy[gkeys[gi]];
             if (grp.os == 'windows') { grp.storeDirName = 'os-updates-windows'; } // v2.14.0 (P5 Mauro): UN SOLO store per famiglia Windows — niente piu' cartelle per service pack: SP e build cambiano con gli aggiornamenti, la cartella e' del sistema operativo (i vecchi file vengono migrati da osWinStoreMigrate)
+            if (grp.os == 'linux') { grp.storeDirName = 'os-updates-' + String(grp.codename || 'linux'); } // v2.28.1: PRIMA dell'assegnazione, non dopo — un gruppo linux NUOVO (store inesistente, es. Ubuntu resolute al primo osfetch) restava con storeDirName undefined e l'osfetch moriva con TypeError path undefined
             if (grp.storeDirName == null) { continue; } // v2.2.10: solo gruppi con store (linux+windows); macOS resta best effort
-            if (grp.os == 'linux') { grp.storeDirName = 'os-updates-' + grp.codename; }
             var sdir = parent.path.join(obj.storePath, grp.storeDirName);
             grp.machNames = []; for (var mk in grp.machines) { grp.machNames.push(grp.machines[mk]); }
             // v2.15.0: registro non-applicabili per macchina -> la vista sa
@@ -6732,6 +6732,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     for (var gi = 0; gi < gkeys.length; gi++) {
                         var grp = plan.groups[gkeys[gi]];
                         if (grp.os != 'linux') { if ((grp.os == 'windows') && (grp.updates != null) && (grp.updates.length > 0)) { grp.storeDirName = grp.storeDirName || 'os-updates-windows'; } else { continue; } }
+                        if (grp.storeDirName == null) { fskipped.push({ machine: (grp.machNames != null && grp.machNames.length > 0) ? grp.machNames[0] : (grp.os || '?'), reason: 'store non configurato per questo gruppo' }); continue; } // v2.28.1: paracadute — niente TypeError path undefined
                         var sdir = parent.path.join(obj.storePath, grp.storeDirName);
                         try { parent.fs.mkdirSync(sdir, { recursive: true }); } catch (e) { }
                         for (var ui = 0; ui < grp.updates.length; ui++) {

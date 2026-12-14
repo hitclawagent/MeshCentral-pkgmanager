@@ -125,6 +125,8 @@ chk('toggle ON: window flag true', global.window.pkgmanagerOsVerbose === true);
 obj.pkgOsVerboseToggle({ checked: false });
 chk('toggle OFF: window flag false (default sicuro)', global.window.pkgmanagerOsVerbose === false);
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
+chk('S281: assegnazione store linux PRIMA del continue (bug resolute)', src.indexOf("if (grp.os == 'linux') { grp.storeDirName = 'os-updates-' + String(grp.codename || 'linux'); }") < src.indexOf("if (grp.storeDirName == null) { continue; } // v2.2.10"));
+chk('S281: paracadute storeDirName nel loop download osfetch', src.indexOf('store non configurato per questo gruppo') >= 0);
 chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOsVerboseBox') >= 0);
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
