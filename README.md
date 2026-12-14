@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.3** — requires MeshCentral **1.3.1**
+Current version: **2.28.4** — requires MeshCentral **1.3.1**
+
+> **2.28.4**: "bella vista" no longer uses the agent's USER-ONLY fork — the fork can HANG the whole agent even with a desktop user logged in (seen on Mauro's home machine, 2026-12-14: diagnosis in bella vista froze the agent while the silent mode worked). Now: the visible window is launched from a SYSTEM scheduled task (`schtasks /Create /IT /RU SYSTEM` — visible on the console, runcommand stays runAsUser 0, the fork is never touched) for the Windows .msu launcher AND the UPGRADE (setup.exe) flow; the diagnosis ladder always runs as SYSTEM (steps A-D) and a NEW PASSO E tests the user-only fork last with a 20s cap — silence = "fork bloccata su questa macchina", explicit verdict instead of a dead agent.
 
 > **2.28.3**: osfetch progress PERSISTS across page reloads (Mauro: «li sta scaricando in background senza dare nessun avanzamento nella scheda e senza avvisare») — the download progress lived only in session events: after a reload (e.g. the plugin update itself) the new page received NOTHING while the server kept downloading. Now the server keeps a `fetchState` (running/started/ftot/done/current/skipped), answers the new `osfetchstate` plugin action, and the client asks for it at startup and every 3s while it runs: the «Avanzamento download» card is alive again after any reload («⏳ Download in corso (stato server): N/M — file corrente»), with a chat notice the first time a running download is discovered.
 

@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.3'; };
-    obj.version = '2.28.3';
+    obj.pkgClientVersion = function () { return '2.28.4'; };
+    obj.version = '2.28.4';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3083,11 +3083,24 @@ module.exports.pkgmanager = function (parent) {
                         "$prD=& curl.exe -ksS --connect-timeout 6 --max-time 12 -o NUL -w '%{http_code}' ($mBase+'/pkgstore.ashx?t='+$mTok) 2>$null; $cD=$LASTEXITCODE; $okD=''; if($cD -ne 0){ $okD='curl exit '+$cD+' — la macchina NON raggiunge il server (rete/DNS): rimedio settings.plugins.pkgmanagerStoreUrl' }; if($cD -eq 0){ if($prD -eq '400'){ $okD='HTTP 400 (risposta attesa a richiesta senza file) — raggiungibile E token VALIDO: download e ping sono autorizzati' } elseif($prD -eq '403'){ $okD='HTTP 403 — il server RIFIUTA il token: ping e download muoiono QUI; ricarica la pagina (token fresco dal catalogo) e rilancia' } else { $okD='HTTP '+$prD+' — raggiungibile, codice inatteso (da indagare)' } }; Write-Output ('PASSO D: '+$okD)",
                         "Write-Output 'PASSO D: fine — scaletta completa: canale e rete SANI in questa modalità'"
                     ].join('; ')
+                },
+                {
+                    id: 'E', label: 'fork user-only dell agente (runAsUser 2, solo echo — tetto 20s)',
+                    cmds: [
+                        "Write-Output 'PASSO E: test fork user-only (runAsUser 2) — solo echo, NESSUN processo figlio'",
+                        "Write-Output ('SESSIONE: '+$env:SESSIONNAME+' — UTENTE: '+[Environment]::UserDomainName+'\\'+[Environment]::UserName)",
+                        "Write-Output 'PASSO E: fine — la fork user-only ha RISPOSTO: su questa macchina la via utente funziona'"
+                    ].join('; ')
                 }
             ];
             if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
-            window.pkgmanagerDiagRun = { mach: nmD, mode: modeD, step: 0, active: true, nodeids: picked.slice() };
-            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ' (' + modeD + '): scaletta in 3 passi — A canale, B processo figlio, C DISM. Ogni passo ha 45s; se uno tace ti dico ESATTAMENTE dove muore il canale.');
+            // v2.28.4: la scaletta gira SEMPRE come SYSTEM (runAsUser 0): la
+            // fork user-only (runAsUser 2) puo' APPENDERE l'agente anche col
+            // desktop loggato (visto a casa di Mauro, 2026-12-14). Il PASSO E
+            // la testa DOPO con tetto 20s: verdetto senza bloccare niente di
+            // utile. La bella vista NON usa piu' la fork (attivita' pianificata).
+            window.pkgmanagerDiagRun = { mach: nmD, mode: 'scaletta A-D come SYSTEM (sicura) + PASSO E per la fork user-only', step: 0, active: true, nodeids: picked.slice(), verbose: (window.pkgmanagerOsVerbose === true) };
+            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ': scaletta A→D come SYSTEM (canale, processo figlio, DISM, rete) + PASSO E che testa la fork user-only dell agente con tetto 20s. Se E tace = fork bloccata su questa macchina: la finestra di installazione la BYPASSA (attività pianificata) e l agente va riavviato per liberarlo.');
             pluginHandler.pkgmanager.pkgOsDiagStep();
         } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
     };
@@ -3105,18 +3118,20 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
             window.pkgmanagerD2[ridL] = { ladder: true, step: runL.step, answered: false };
             if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
-            window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: runL.mach, text: 'PASSO ' + stL.id + ' (' + stL.label + ') — IN ATTESA DI RISPOSTA (45s)…' });
+            var isE = (stL.id == 'E'); // v2.28.4: la fork si testa con tetto corto
+            window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: runL.mach, text: 'PASSO ' + stL.id + ' (' + stL.label + ') — IN ATTESA DI RISPOSTA (' + (isE ? '25' : '45') + 's)…' });
             pluginHandler.pkgmanager.pkgOsDiagRender();
             setTimeout(function () {
                 try {
                     var pTo = (window.pkgmanagerD2 != null) ? window.pkgmanagerD2[ridL] : null;
                     if ((pTo != null) && (pTo.answered !== true)) {
                         runL.active = false;
-                        pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO ' + stL.id + ' SENZA risposta in 45s -> il canale muore ESATTAMENTE qui. Ingredienti del passo: ' + stL.label + '. ' + ((runL.step === 0) ? 'L\'agente non risponde nemmeno a un echo puro: controllare versione/health dell\'agente MeshCentral su questa macchina.' : 'I passi precedenti sono arrivati: e\' l\'INGREDIENTE di questo passo a bloccare il ritorno del risultato.'));
+                        if (isE) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO E SENZA risposta in 25s → FORK USER-ONLY BLOCCATA su questa macchina (il sintomo visto a casa anche col desktop loggato). Non è fatale: la finestra di installazione usa l ATTIVITÀ PIANIFICATA (bypass della fork). L agente va comunque riavviato per liberarlo.'); }
+                        else { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO ' + stL.id + ' SENZA risposta in 45s -> il canale muore ESATTAMENTE qui. Ingredienti del passo: ' + stL.label + '. ' + ((runL.step === 0) ? 'L\'agente non risponde nemmeno a un echo puro: controllare versione/health dell\'agente MeshCentral su questa macchina.' : 'I passi precedenti sono arrivati: e\' l\'INGREDIENTE di questo passo a bloccare il ritorno del risultato.')); }
                     }
                 } catch (eToL) { }
-            }, 45000);
-            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: stL.cmds, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: ridL, timeout: 90 });
+            }, (isE ? 25000 : 45000));
+            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: stL.cmds, runAsUser: (isE ? 2 : 0), reply: true, responseid: ridL, timeout: (isE ? 20 : 90) });
         } catch (eSdL) { pluginHandler.pkgmanager.pkgMsg('Diagnosi (passo) fallita: ' + eSdL); }
     };
 
@@ -4106,11 +4121,26 @@ module.exports.pkgmanager = function (parent) {
                     "$b='" + pluginHandler.pkgmanager.pkgB64u(psWin) + "'",
                     "$f=Join-Path $env:TEMP ('pkgm-'+$rid+'.ps1')",
                     "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
-                    "Start-Process powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File',$f)",
-                    "Write-Output ('FINESTRA APERTA sulla CONSOLE: powershell esegue l installazione completa ('+$f+') — download con barra, wusa e verdetti visibili live. Ping al pannello attivi.')",
-                    "PING ('bella vista CLI: finestra powershell aperta con lo script completo')"
+                    // v2.28.4: NIENTE fork user-only (anche col desktop loggato puo'
+                    // appendere l'agente — visto a casa di Mauro): la finestra
+                    // parte da un ATTIVITA' PIANIFICATA SYSTEM /IT, visibile sulla
+                    // CONSOLE. Il runcommand resta runAsUser 0: la fork non viene
+                    // MAI toccata. wusa/setup girano come SYSTEM = come il flusso
+                    // silent, ma con la finestra sott'occhio.
+                    "$me=[Environment]::MachineName",
+                    "$purl='" + base + "&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
+                    "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
+                    "$tn='pkgm-" + String(responseid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 22) + String(Date.now() % 100000) + "'",
+                    "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -NoExit -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String)",
+                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Create ERRORE: '+$ro.Trim()) }",
+                    "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String)",
+                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Run ERRORE: '+$ro.Trim()) }",
+                    "Start-Sleep -Seconds 2",
+                    "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
+                    "Write-Output ('FINESTRA APERTA sulla CONSOLE via ATTIVITA PIANIFICATA (fork agente bypassata): powershell esegue l installazione completa ('+$f+') — download con barra, wusa e verdetti visibili live.')",
+                    "PING ('bella vista: finestra aperta via attivita pianificata (fork agente bypassata)')"
                 ].join('; ');
-                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 2, reply: true, responseid: responseid, timeout: 120 });
+                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 0, reply: true, responseid: responseid, timeout: 120 });
             } else {
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             }
@@ -4271,8 +4301,33 @@ module.exports.pkgmanager = function (parent) {
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'fu');
             // v2.16.0: bella vista = runAsUser 2 (UserOnly): wizard setup.exe
             // visibile; senza utente loggato l'agente rifiuta subito (run chiusa).
-            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: responseid, timeout: 14400 });
-            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: il wizard di setup.exe appare sulla CONSOLE della macchina (non in RDP) e va confermato lì; senza utente loggato la run viene rifiutata.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            // v2.28.4: fork user-only bypassata — in bella vista lo script INTERO
+            // (ISO, setup.exe, pings) gira nella finestra via attivita'
+            // pianificata; il runcommand resta SYSTEM e torna subito.
+            if (window.pkgmanagerOsVerbose === true) {
+                var tnF = 'pkgm-fu-' + String(responseid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 20) + String(Date.now() % 100000);
+                var launchF = [
+                    "$tn='" + tnF + "'",
+                    "$rid='" + responseid + "'",
+                    "$b='" + pluginHandler.pkgmanager.pkgB64u(ps) + "'",
+                    "$f=Join-Path $env:TEMP ('pkgm-fu.ps1')",
+                    "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
+                    "$me=[Environment]::MachineName",
+                    "$purl='" + base + "&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
+                    "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
+                    "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -NoExit -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String)",
+                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Create ERRORE: '+$ro.Trim()) }",
+                    "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String)",
+                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Run ERRORE: '+$ro.Trim()) }",
+                    "Start-Sleep -Seconds 2",
+                    "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
+                    "Write-Output ('WIZARD setup.exe nella finestra sulla CONSOLE via ATTIVITA PIANIFICATA (fork agente bypassata): ' + $f)"
+                ].join('; ');
+                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launchF, runAsUser: 0, reply: true, responseid: responseid, timeout: 120 });
+            } else {
+                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
+            }
+            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: il wizard di setup.exe appare sulla CONSOLE della macchina (non in RDP) e va confermato lì; senza utente alla console la finestra non parte.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Upgrade offline completato', 14400000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Upgrade offline fallito: ' + e); }
     };

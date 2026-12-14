@@ -45,7 +45,7 @@ obj.pkgMsg = function (m) { msgs.push(String(m)); };
 obj.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PASSO B: wusa VIVO dopo 2s\nPASSO B: fine' });
 obj.pkgMsg = oldMsg;
 chk('D: risposta B -> parte passo C con DISM in job (tetto 15s)', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0) && (sentCmds[2].cmds.indexOf('Start-Job') >= 0) && (sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0));
-chk('D: passo C eredita runAsUser della spunta (2 = utente)', sentCmds[2].runAsUser === 2);
+chk('D: passi A-D SEMPRE runAsUser 0 anche con spunta (fork mai toccata, v2.28.4)', sentCmds.every((m) => m.runAsUser === 0));
 chk('D: card popolata con PASSO A e PASSO B (nome macchina)', (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO A') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO B') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('VBS-101') >= 0));
 
 // ---- risposta C -> scaletta completa
@@ -57,12 +57,17 @@ chk('D: PASSO D con token e interpretazione 400/403', (sentCmds[3].cmds.indexOf(
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responseid, nodeid: 'm1', result: 'PASSO D: HTTP OK (codice 000)\nPASSO D: fine' });
 obj.pkgMsg = oldMsg;
-chk('D: risposta D -> SCALETTA COMPLETA (canale e rete SANI)', (sentCmds.length === 4) && msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+chk('D: risposta D -> parte PASSO E (test fork user-only)', (sentCmds.length === 5) && (sentCmds[4].responseid.indexOf('pkgm-diag-E-') === 0) && (sentCmds[4].cmds.indexOf('fork user-only') >= 0) && (sentCmds[4].cmds.indexOf('Start-Process') < 0));
+chk('D: PASSO E = runAsUser 2 con timeout agente 20s', (sentCmds[4].runAsUser === 2) && (sentCmds[4].timeout === 20));
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[4].responseid, nodeid: 'm1', result: 'PASSO E: fine — la fork user-only ha RISPOSTO\nSESSIONE: Console — UTENTE: LAB\\mauro' });
+obj.pkgMsg = oldMsg;
+chk('D: risposta E -> SCALETTA COMPLETA (fork viva)', (sentCmds.length === 5) && msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
 
 // ---- audit sistematico su TUTTI i passi
 const allPs = sentCmds.map((m) => m.cmds).join('\n');
 chk('D: PS 5.1-safe su TUTTI i passi (no !=null, no ternario )?\')', (allPs.indexOf('!=null') < 0) && (allPs.indexOf(")?'") < 0));
-chk('D: timeout agente 90s su ogni passo', sentCmds.every((m) => m.timeout === 90));
+chk('D: timeout agente 90s su A-D e 20s su E', sentCmds.slice(0, 4).every((m) => m.timeout === 90) && sentCmds[4].timeout === 20);
 
 // ---- secondo giro: la scaletta riparte pulita dal passo A
 sentCmds = []; msgs = [];
@@ -77,6 +82,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8')
 chk('S: bottone Diagnostica macchina nel render', src.indexOf('Diagnostica macchina') >= 0);
 chk('S: exports I5 (pkgOsDiagnose + pkgOsDiagStep)', (obj.exports.indexOf('pkgOsDiagnose') >= 0) && (obj.exports.indexOf('pkgOsDiagStep') >= 0));
 chk('S: silenzio 45s dichiarato nel codice', src.indexOf('SENZA risposta in 45s') >= 0);
+chk('S: silenzio 25s del PASSO E = verdetto fork bloccata', (src.indexOf('(isE ? 25000 : 45000)') >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0) && (src.indexOf("id: 'E', label: 'fork user-only") >= 0));
 chk('S: scheda in tema scuro (testo bianco, niente nero su nero)', (src.indexOf('id=\"pkgmanagerOsDiag\" style=\"font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#fff') >= 0) && (src.indexOf('color:#111') < 0) && (src.indexOf('border-bottom:1px dashed #666') >= 0));
 chk('S: versione coerente con config.json', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 
@@ -108,7 +114,9 @@ chk('BR: risposta B -> passo C via bridge', (sentCmds.length === 3) && (sentCmds
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok' });
 chk('BR: risposta C -> passo D via bridge (raggiungibilita)', (sentCmds.length === 4) && (sentCmds[3].responseid.indexOf('pkgm-diag-D-') === 0));
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responseid, nodeid: 'm1', result: 'PASSO D: HTTP OK' });
-chk('BR: risposta D -> SCALETTA COMPLETA via bridge', msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+chk('BR: risposta D -> PASSO E via bridge (test fork)', (sentCmds.length === 5) && (sentCmds[4].responseid.indexOf('pkgm-diag-E-') === 0) && (sentCmds[4].runAsUser === 2));
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[4].responseid, nodeid: 'm1', result: 'PASSO E: fine' });
+chk('BR: risposta E -> SCALETTA COMPLETA via bridge', msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
 chk('BR: nessun TypeError nel bridge', !msgs.some((m) => m.indexOf('not a function') >= 0));
 
 console.log(FAIL ? 'DIAG: FAIL' : 'DIAG: TUTTI OK');
