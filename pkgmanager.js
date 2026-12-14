@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.18.0'; };
-    obj.version = '2.18.0';
+    obj.pkgClientVersion = function () { return '2.18.1'; };
+    obj.version = '2.18.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2970,7 +2970,14 @@ module.exports.pkgmanager = function (parent) {
         try {
             // v2.9.0: META al server — kind/mode/machines persistiti su disco
             // per il RESUME dopo riavvio del server/plugin o refresh della pagina
-            try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogbegin', rid: rid, kind: kind, mode: (mode || null), machines: names }); } catch (eB0) { }
+            // v2.18.1 (Mauro: «non ho avviato l'aggiornamento di tutte le macchine
+            // ma di una sola, e comunque è partito il controllo su tutte»): qui
+            // PRIMA veniva mandato `names` (TUTTE le macchine del gruppo) -> il
+            // registro watch registrava fantasma anche per macchine mai
+            // selezionate. Ora SOLO le macchine della run (machines).
+            var onlyM = {};
+            try { for (var kM = 0; kM < machines.length; kM++) { var nidM = String(machines[kM]); onlyM[nidM] = String(((names != null) && (names[nidM] != null)) ? names[nidM] : nidM); } } catch (eMO) { }
+            try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogbegin', rid: rid, kind: kind, mode: (mode || null), machines: onlyM }); } catch (eB0) { }
             // v2.9.3: MULTI-RUN — ogni installazione ha la SUA voce nel
             // registro (window.pkgmanagerInstallRuns[rid]): una run nuova NON
             // sostituisce piu' la precedente (Mauro: «le prime che ho messo ad

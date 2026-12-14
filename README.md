@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.18.0** — requires MeshCentral **1.3.1**
+Current version: **2.18.1** — requires MeshCentral **1.3.1**
+
+> **2.18.1**: fix (Mauro: «non ho avviato l'aggiornamento di tutte le macchine ma di una sola, e comunque è partito il controllo su tutte») — the run-start registration (`instprogbegin`) was sending the WHOLE machine group (`names` = every machine of the selected OS group) instead of just the run's machines, so the watch registry gained ghost entries for machines that were never selected (one real run + 23 phantom rows). Now only the selected machines are registered; the `runcommands` itself was already correct (`nodeids: picked`). Phantom entries from before are cleared with the «chiudi tutte» button (2.18.0).
 
 > **2.18.0**: fix (Mauro: 24 machines stuck «in corso…» in the watch list with zero output, and «I strongly suspect the updates never start») — root cause: with the «Bella vista» checkbox on, the `.msu`/ISO flows run `runAsUser: 2` (UserOnly); on machines with no logged-in user the agent REFUSES the command and no script/ping ever runs. The refusal used to be closed only by the browser; now the server closes it itself: `routeAgentCommand` is wrapped so any agent refusal («can't execute», «Run commands failed») marks the machine's run done, writes a `RIFIUTATO DALL'AGENTE: …` line into the persisted run log, and removes the watch entry — even with the browser closed. Plus manual control: every watch row gets a «chiudi» link and the panel header a «chiudi tutte» (both admin-only, `watchclear`/`watchclearall`), and rows with no signal for 10+ minutes show a red «NESSUN SEGNALE dalla macchina» badge with the likely reason. Reminder: «Bella vista» needs a logged-in user on the machine (windows appear and must be confirmed there); on headless/lab machines keep the checkbox OFF (silent works as SYSTEM).
 

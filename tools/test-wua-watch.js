@@ -40,18 +40,21 @@ global.pluginHandler = { pkgmanager: obj };
 const msg0 = obj.pkgMsg;
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
 obj.pkgOsMachGroupAutoSwitch = function () { return null; }; // non auto-commutare: gruppo fisso
-let regBegin = [];
-obj.pkgInstallRunBegin = function (rid, kind, ids, machs, mode) { regBegin.push({ rid: rid, kind: kind, ids: ids.slice(), mode: mode }); }; // il render interno usa il DOM: qui interessa SOLO il pick
+// v2.18.1: pkgInstallRunBegin REALE (niente stub): asserisco il payload
+// instprogbegin — SOLO le macchine della run, MAI il gruppo intero.
+const ipb = () => sent.filter((m) => (m != null) && (m.pluginaction === 'instprogbegin'));
+const ipbKeys = () => ipb().map((m) => Object.keys(m.machines || {}).join(','));
 const rcs = () => sent.filter((m) => (m != null) && (m.action === 'runcommands'));
 
 obj.pkgOsWuaInstall();
 chk('W: UNA sola runcommands partita', rcs().length === 1);
 chk('W: nodeids SOLO m1 (m2 in registro SALTATA, m3 non selezionata)', (rcs().length === 1) && (rcs()[0].nodeids.length === 1) && (rcs()[0].nodeids[0] === 'm1'));
-chk('W: registro run riceve SOLO m1 (mode wua)', (regBegin.length === 1) && (regBegin[0].ids.length === 1) && (regBegin[0].ids[0] === 'm1') && (regBegin[0].mode === 'wua'));
+chk('W: registro run riceve SOLO m1 (mode wua)', (ipb().length === 1) && (ipb()[0].machines['m1'] === 'M1-libera') && (ipb()[0].machines['m2'] == null) && (ipb()[0].mode === 'wua'));
+chk('W: v2.18.1 instprogbegin NON manda il gruppo (bug fantasma di Mauro)', ipbKeys()[0] === 'm1');
 chk('W: messaggio finale nomina M2 come GIA\' IN CORSO', msgs.some((m) => ((m.indexOf('M2-in-corso') >= 0) && (m.indexOf('IN CORSO') >= 0))));
 
 // ---- tutte spuntate ma TUTTE in registro: nessuna run, rifiuto esplicito ----
-sent = []; msgs = []; regBegin = [];
+sent = []; msgs = [];
 global.window.pkgmanagerOsMachSel = { m1: true, m2: true, m3: true };
 global.window.pkgmanagerWatch = [
   { nid: 'm1', name: 'M1', rid: 'rA', kind: 'Windows', started: Date.now() },
@@ -60,15 +63,15 @@ global.window.pkgmanagerWatch = [
 ];
 obj.pkgOsWuaInstall();
 chk('W: tutte in corso -> NESSUNA runcommands', rcs().length === 0);
-chk('W: tutte in corso -> NESSUNA run registrata', regBegin.length === 0);
+chk('W: tutte in corso -> NESSUNA run registrata', ipb().length === 0);
 chk('W: rifiuto dice GIA\' IN CORSO + i tre nomi', msgs.some((m) => ((m.indexOf('IN CORSO') >= 0) && (m.indexOf('M1') >= 0) && (m.indexOf('M2') >= 0) && (m.indexOf('M3') >= 0))));
 
 // ---- registro vuoto: comportamento classico (m1+m2 partono) ----
-sent = []; msgs = []; regBegin = [];
+sent = []; msgs = [];
 global.window.pkgmanagerOsMachSel = { m1: true, m2: true };
 global.window.pkgmanagerWatch = [];
 obj.pkgOsWuaInstall();
-chk('W: registro vuoto -> m1 E m2 partono (nessuna regressione)', (rcs().length === 1) && (rcs()[0].nodeids.length === 2) && (regBegin.length === 1) && (regBegin[0].ids.length === 2));
+chk('W: registro vuoto -> m1 E m2 partono (nessuna regressione)', (rcs().length === 1) && (rcs()[0].nodeids.length === 2) && (ipb().length === 1) && (ipbKeys()[0] === 'm1,m2'));
 obj.pkgMsg = msg0;
 
 // ---- assert sorgente: il guard e' in TUTTI e QUATTRO i pick ----
