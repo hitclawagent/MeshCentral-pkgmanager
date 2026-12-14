@@ -20,6 +20,13 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.11.1 NO AUTO-RESCAN (Mauro: «puoi anche lasciare che prema io
+ *     il tasto per il rescan, basta che funzioni») — the one-shot
+ *     auto-rescan of v2.11.0 (itself one-shot and run-gated) is OUT: at
+ *     run completion the client only REMEMBERS to press «Scansiona
+ *     macchine» for the fresh verdict. The manual flow is complete (incremental plan on answers,
+ *     NA-registry coverage from v2.11.0).
+ *
  *     v2.11.0 NA-REGISTRY + AUTO-VERIFY (Mauro, punto 2: le macchine
  *     «fanno tutti i passaggi ma risultano sempre non aggiornate»).
  *     Two roots: (1) a KB wusa refuses — NON APPLICABILE 0x80240017 (the
@@ -808,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.11.0'; };
-    obj.version = '2.11.0';
+    obj.pkgClientVersion = function () { return '2.11.1'; };
+    obj.version = '2.11.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1088,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallAutoVerify', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2933,7 +2940,7 @@ module.exports.pkgmanager = function (parent) {
                                 rA.finished = true;
                                 try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogclear', rid: ridA }); } catch (eC) { }
                                 try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogstate' }); } catch (eC2) { } // v2.10.0: refresh registro (voci uscite)
-                                pluginHandler.pkgmanager.pkgInstallAutoVerify(ridA); // v2.11.0: verdetto VERIFICATO a fine run
+                                pluginHandler.pkgmanager.pkgInstallRunCompleted(ridA); // v2.11.1: avviso manuale (niente auto-rescan)
                                 continue;
                             }
                             anyOpen = true;
@@ -2968,31 +2975,20 @@ module.exports.pkgmanager = function (parent) {
         } catch (eS) { console.log('pkgmanager install state failed: ' + eS); }
     };
 
-    // v2.11.0: VERIFICA AUTOMATICA a fine run (il punto 2 di Mauro: le
-    // macchine «fanno tutti i passaggi ma risultano sempre non
-    // aggiornate»). Il verdetto Aggiornata/Non Aggiornata nasce dal PIANO,
-    // e il piano nasce dalla SCANSIONE: senza ri-scansione dopo
-    // l'installazione restava congelato a prima dei wusa. Al termine di
-    // una run (TUTTE le macchine della run completate) si ri-scansiona
-    // UNA volta sola — e SOLO se nessun'altra run e' ancora in volo,
-    // cosi' non si disturba nulla (non e' il vecchio autoRescan
-    // periodico che creava le righe fantasma, tolto in v2.10.0:
-    // questo e' one-shot per run completata). Il registro «macchine da
-    // tenere d'occhio» non si tocca: e' del server.
-    obj.pkgInstallAutoVerify = function (rid) {
+    // v2.11.1: PREFERENZA DI MAURO — niente ri-scansioni automatiche
+    // («la premo io il tasto, basta che funzioni»): a fine run (TUTTE le
+    // macchine completate) si ricorda SOLO di premere «Scansiona macchine»
+    // per il verdetto fresco. Il flusso manuale e' gia' completo: il poll
+    // della scansione ricalcola il piano man mano che le macchine
+    // rispondono (v2.6.2), il registro non-applicabili (v2.11.0) copre i KB
+    // che wusa rifiuta, e il piano che arriva ridisegna verdetto e righe.
+    // L'auto-rescan one-shot di v2.11.0 e' stato tolto.
+    obj.pkgInstallRunCompleted = function (rid) {
         try {
             var rV = ((rid != null) && (window.pkgmanagerInstallRuns != null)) ? window.pkgmanagerInstallRuns[rid] : null;
-            if ((rV != null) && (rV.verified === true)) { return; } // una volta sola
-            if (rV != null) { rV.verified = true; }
-            var runsV = ((window.pkgmanagerInstallRuns != null) ? window.pkgmanagerInstallRuns : {});
-            for (var ridV in runsV) {
-                var r2V = runsV[ridV];
-                if ((r2V != null) && (r2V !== rV) && (r2V.finished !== true)) { return; } // un'altra run e' in volo: sara' la sua fine a far partire la verifica
-            }
-            if ((window.pkgmanagerOsPlan == null) || (window.pkgmanagerOsScan == null)) { return; } // niente vista OS attiva: niente da verificare
-            pluginHandler.pkgmanager.pkgMsg('Run di installazione completata su tutte le macchine: verifica automatica — ri-scansione per aggiornare il verdetto (Aggiornata/Non Aggiornata).');
-            pluginHandler.pkgmanager.pkgOsScan();
-        } catch (e9) { console.log('pkgmanager autoverify failed: ' + e9); }
+            var n = ((rV != null) && (rV.machs != null)) ? Object.keys(rV.machs).length : 0;
+            pluginHandler.pkgmanager.pkgMsg('Run di installazione completata' + ((n > 0) ? (' su tutte le ' + n + ' macchina/e') : '') + ' — premi «Scansiona macchine» per aggiornare il verdetto (Aggiornata/Non Aggiornata) e le righe dei pacchetti.');
+        } catch (e9) { console.log('pkgmanager run-completed failed: ' + e9); }
     };
 
     // v2.7.0: risposte del poll instprog dal server (method pkgInstallProg).
