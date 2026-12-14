@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.23.3'; };
-    obj.version = '2.23.3';
+    obj.pkgClientVersion = function () { return '2.24.0'; };
+    obj.version = '2.24.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1157,23 +1157,23 @@ module.exports.pkgmanager = function (parent) {
                     if ((nidIR == null) && (window.pkgmanagerD2 != null) && (window.pkgmanagerD2[message.responseid] != null)) { var p0 = window.pkgmanagerD2[message.responseid]; for (var i0 in p0.nodes) { if (p0.results[p0.nodes[i0]] == null) { nidIR = p0.nodes[i0]; break; } } }
                     if ((nidIR != null) && (ir.machs[nidIR] != null)) {
                         var txt0 = String((message.result == null) ? '' : message.result);
+                        var wasDone0 = (ir.machs[nidIR].done === true);
                         ir.machs[nidIR].lines.push(txt0);
                         ir.machs[nidIR].lastAt = Date.now(); // v2.7.0: attivita' = viva
                         if (ir.machs[nidIR].lines.join('\n').indexOf('__pkgmInstallDone') >= 0) { ir.machs[nidIR].done = true; }
+                        // v2.24.0: quando la macchina FINISCE (marker nel chunk del
+                        // result — il canale D2), il client rilascia la voce nel
+                        // registro server-side con un ping fatto dal BROWSER: il
+                        // ping della macchina puo' non arrivare mai.
+                        if ((ir.machs[nidIR].done === true) && (wasDone0 !== true)) { try { pluginHandler.pkgmanager.pkgWatchDonePing(message.responseid, nidIR); } catch (eWP0) { } }
                         // v2.16.0: RIFIUTO dell'agente («Run commands can't execute,
                         // no user session is available.» con la bella vista, o
                         // «Run commands failed»): niente script, niente ping HTTP
-                        // — la run resterebbe aperta per sempre e la macchina
-                        // bloccata nel registro watch. Qui: run chiusa nel
-                        // pannello + ping done al server (watch rilasciato).
+                        // — la run resterebbe aperta per sempre. Qui: run chiusa
+                        // nel pannello + ping done al server (watch rilasciato).
                         if ((txt0.indexOf("can't execute") >= 0) || (txt0.indexOf('Run commands failed') >= 0)) {
                             ir.machs[nidIR].done = true;
-                            try {
-                                var runS = window.pkgmanagerOsScan;
-                                var nmC = ((runS != null) && (runS.machs != null) && (runS.machs[nidIR] != null)) ? String(runS.machs[nidIR].name || nidIR) : nidIR;
-                                var purlC = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken || '') + '&op=instprog&rid=' + encodeURIComponent(message.responseid) + '&m=' + encodeURIComponent(nmC) + '&l=' + encodeURIComponent('__pkgmInstallDone');
-                                try { fetch(purlC, { method: 'GET' }); } catch (ePC) { }
-                            } catch (ePD) { }
+                            try { pluginHandler.pkgmanager.pkgWatchDonePing(message.responseid, nidIR); } catch (ePD) { }
                         }
                         pluginHandler.pkgmanager.pkgInstallProgressRender();
                     }
@@ -1225,17 +1225,54 @@ module.exports.pkgmanager = function (parent) {
         } catch (e) { }
     };
 
+    // v2.24.0: ping «done» fatto dal BROWSER per rilasciare la voce nel
+    // registro server-side (watch.json). Il canale ping della macchina (curl
+    // dal client verso il server) puo' essere morto (rete/DNS/token): il
+    // verdetto arriva comunque col result della runcommand — e la chiusura
+    // del registro NON puo' dipendere dal canale morto.
+    obj.pkgWatchDonePing = function (rid, nid) {
+        try {
+            var nmW = null;
+            var rW = ((window.pkgmanagerInstallRuns != null) && (window.pkgmanagerInstallRuns[rid] != null) && (window.pkgmanagerInstallRuns[rid].machs != null) && (window.pkgmanagerInstallRuns[rid].machs[nid] != null) && (window.pkgmanagerInstallRuns[rid].machs[nid].name != null)) ? window.pkgmanagerInstallRuns[rid].machs[nid].name : null;
+            if (rW != null) { nmW = String(rW); }
+            else { var sW = window.pkgmanagerOsScan; if ((sW != null) && (sW.machs != null) && (sW.machs[nid] != null) && (sW.machs[nid].name != null)) { nmW = String(sW.machs[nid].name); } }
+            if (nmW == null) { nmW = String(nid); }
+            if (typeof location == 'undefined') { return; }
+            var purlW = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken || '') + '&op=instprog&rid=' + encodeURIComponent(rid) + '&m=' + encodeURIComponent(nmW) + '&l=' + encodeURIComponent('__pkgmInstallDone');
+            try { fetch(purlW, { method: 'GET' }); } catch (ePW) { }
+        } catch (eW2) { }
+    };
+
     // v2.0.2: attesa sintetica per gli install su UI ufficiale (senza dialogo
     // d2run del fork): riporta via pkgMsg quando tutte le macchine hanno
     // risposto o allo scadere del cap.
     obj.pkgD2PollSummary = function (rid, started, label, cap) {
         try {
+            // v2.24.0: «hanno restituito output» contava le macchine che avevano
+            // INIZIATO a rispondere (primo chunk in 40s) e lo stampava come
+            // «completata» mentre wusa lavorava ancora: bug segnalato da Mauro.
+            // Ora conta le macchine che hanno FINITO (marker __pkgmInstallDone
+            // nel registro della run) e i verdetti; a cap tempo lo dice onestamente.
+            var rI = (window.pkgmanagerInstallRuns != null) ? window.pkgmanagerInstallRuns[rid] : null;
             var p = ((window.pkgmanagerD2 != null) && (window.pkgmanagerD2[rid] != null)) ? window.pkgmanagerD2[rid] : null;
-            var got = 0, total = 0;
-            if (p != null) { for (var i in p.nodes) { total++; if (p.results[p.nodes[i]] != null) { got++; } } }
-            if ((got < total) && ((Date.now() - started) < (cap || 420000))) { setTimeout(function () { pluginHandler.pkgmanager.pkgD2PollSummary(rid, started, label, cap); }, 2000); return; }
+            var done = 0, total = 0, okC = 0, rbC = 0, errC = 0;
+            if ((rI != null) && (rI.machs != null)) {
+                for (var i1 in rI.machs) {
+                    total++;
+                    var m1 = rI.machs[i1];
+                    var tx1 = ((m1.lines != null) && (m1.lines.length > 0)) ? m1.lines.join('\n') : (((m1.live != null) && Array.isArray(m1.live)) ? m1.live.join('\n') : '');
+                    if (m1.done === true) { done++; }
+                    if (/RIAVVIO: RICHIESTO/.test(tx1)) { rbC++; }
+                    if (/: ERR/.test(tx1)) { errC++; }
+                    if (/: OK/.test(tx1)) { okC++; }
+                }
+            } else if (p != null) { for (var i2 in p.nodes) { total++; if (p.results[p.nodes[i2]] != null) { done++; } } }
+            var allDone = (total > 0) && (done >= total);
+            if ((!allDone) && ((Date.now() - started) < (cap || 420000))) { setTimeout(function () { pluginHandler.pkgmanager.pkgD2PollSummary(rid, started, label, cap); }, 5000); return; }
             try { delete window.pkgmanagerD2[rid]; } catch (e2) { }
-            pluginHandler.pkgmanager.pkgMsg(label + ': ' + got + '/' + total + ' macchine hanno restituito output' + ((got < total) ? ' (timeout o nessuna risposta dalle restanti).' : '.'));
+            var verdI = (total > 0) ? (' — ✓ OK: ' + okC + ' · ↻ RIAVVIO: ' + rbC + ' · ✗ ERR: ' + errC) : '';
+            if (allDone) { pluginHandler.pkgmanager.pkgMsg(label + ': ' + done + '/' + total + ' macchine hanno FINITO lo script' + verdI + ' — verdetto completo nel pannello «Macchine da tenere d\'occhio».'); }
+            else { pluginHandler.pkgmanager.pkgMsg(label.replace('completata', 'a cap tempo') + ': ' + done + '/' + total + ' finite, ' + (total - done) + ' ancora in corso (wusa sui cumulativi puo\' mettere 10-60 min; il pannello segue e il verdetto arriva a fine script)' + verdI); }
         } catch (e) { }
     };
 

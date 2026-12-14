@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.23.3** — requires MeshCentral **1.3.1**
+Current version: **2.24.0** — requires MeshCentral **1.3.1**
+
+> **2.24.0**: fix (Mauro: «in fondo dice completata 4/4, nel pannello in corso — non so altro») — the completion summary LIED: `pkgD2PollSummary` counted machines that had STARTED answering (first streamed chunk, within 40s) and printed «completata» while wusa was still installing. Now it counts machines that FINISHED (the `__pkgmInstallDone` marker in the run registry) plus verdict counts (✓ OK / ↻ RIAVVIO / ✗ ERR); while still running it polls every 5s and only speaks at all-done or cap («a cap tempo: X/Y finite, Z ancora in corso — wusa sui cumulativi può mettere 10-60 min»). Also: when a machine finishes via the D2 result channel, the browser itself sends the done-ping to release the server-side watch registry (new `pkgWatchDonePing`, also used by the refusal path) — the machine's own curl ping channel can be dead without blocking the verdict or the cleanup.
 
 > **2.23.3**: fix (preventive, before Mauro's real install test) — the airgap install's post-wusa DISM verification (`Dism /Get-Packages` to confirm the KB is Installed) was synchronous and unbounded: exactly the same wall that silenced the diagnostic. Now it runs in a job capped at 30s (`Start-Job` + `Wait-Job -Timeout 30`): on timeout it prints «verifica DISM oltre 30s — saltata (l esito wusa resta valido)» instead of stalling the run; the wusa exit code remains the primary verdict.
 

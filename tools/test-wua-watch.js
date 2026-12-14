@@ -80,4 +80,39 @@ chk('W: guard wMap in 4 punti (WUA+airgap+linux+ISO)', src.split('var wMap = plu
 chk('W: skip nel loop windows (x2)', (src.match(/if \(wMap\[nid\] != null\) \{ skippedWatch\.push\(grp\.machines\[nid\]\); continue; \}/g) || []).length === 2);
 chk('W: skip nel loop linux', /if \(wMap\[nid3\] != null\) \{ skippedWatch\.push\(grp\.machines\[nid3\]\); continue; \}/.test(src));
 chk('W: skip nel loop ISO (nm alias)', /if \(wMap\[nid\] != null\) \{ skippedWatch\.push\(nm\); continue; \}/.test(src));
+
+// ==== v2.24.0: il RESULT chiude il watch — verdetto che non dipende dai ping ====
+global.fetch = (u) => { fFetched.push(String(u)); };
+let fFetched = [];
+global.pluginHandler.pkgmanager = obj;
+global.window.pkgmanagerInstallRuns = {};
+global.window.pkgmanagerD2 = {};
+global.window.pkgmanagerOsScan = { machs: { m1: { name: 'M1-libera' } } };
+global.document = { getElementById: () => null };
+global.EscapeHtml = (x) => String(x == null ? '' : x);
+obj.pkgInstallRunBegin('inst-t1', 'Windows', ['m1'], { m1: 'M1-libera' }, null);
+chk('W24: run registrata (inst-t1, m1)', (global.window.pkgmanagerInstallRuns['inst-t1'] != null) && (global.window.pkgmanagerInstallRuns['inst-t1'].machs['m1'] != null));
+obj.pkgD2Receive({ responseid: 'inst-t1', nodeid: 'm1', result: 'KB123.msu: installazione in corso...' });
+chk('W24: primo chunk NON chiude (wusa ancora al lavoro)', global.window.pkgmanagerInstallRuns['inst-t1'].machs['m1'].done !== true);
+obj.pkgD2Receive({ responseid: 'inst-t1', nodeid: 'm1', result: 'KB123.msu: OK\nKB123: CONFERMATO Installed (DISM)\n__pkgmInstallDone' });
+chk('W24: chunk col marker CHIUDE la macchina (done)', global.window.pkgmanagerInstallRuns['inst-t1'].machs['m1'].done === true);
+chk('W24: done-ping dal browser verso il registro server (pkgstore instprog)', fFetched.some((u) => (u.indexOf('/pkgstore.ashx') >= 0) && (u.indexOf('op=instprog') >= 0) && (u.indexOf('__pkgmInstallDone') >= 0) && (u.indexOf('inst-t1') >= 0)));
+obj.pkgD2Receive({ responseid: 'inst-t1', nodeid: 'm1', result: "Run commands can't execute, no user session is available." });
+chk('W24: refusal -> ping di chiusura (2: marker + refusal; doppio watchDelByHost = no-op)', fFetched.length === 2);
+
+// poll summary: conta i FINITI con verdetti
+global.window.pkgmanagerD2['inst-t1'] = { nodes: ['m1'], results: { m1: 'x' } };
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+obj.pkgD2PollSummary('inst-t1', Date.now(), 'Installazione Windows completata', 2040000);
+chk('W24: poll con TUTTE finite -> messaggio immediato con verdetto OK', msgs.some((m) => (m.indexOf('1/1 macchine hanno FINITO') >= 0) && (m.indexOf('OK: 1') >= 0)));
+msgs = [];
+global.window.pkgmanagerInstallRuns['inst-t2'] = { rid: 'inst-t2', started: Date.now(), machs: { m1: { name: 'A', done: true, lines: ['a: OK'], live: [] }, m2: { name: 'B', done: false, lines: ['b: installazione in corso...'], live: [] } } };
+global.window.pkgmanagerD2['inst-t2'] = { nodes: ['m1', 'm2'], results: {} };
+obj.pkgD2PollSummary('inst-t2', Date.now(), 'Installazione Windows completata', 2040000);
+chk('W24: poll con 1 su 2 finite -> NESSUN messaggio (continua a sondare)', msgs.length === 0);
+obj.pkgMsg = msg0;
+const src24 = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
+chk('W24: exports pkgWatchDonePing', obj.exports.indexOf('pkgWatchDonePing') >= 0);
+chk('W24: niente piu\' «macchine hanno restituito output» come messaggio di completamento', src24.indexOf("macchine hanno restituito output'") < 0);
+
 process.exit(FAIL);
