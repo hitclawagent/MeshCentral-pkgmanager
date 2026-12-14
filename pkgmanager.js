@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.25.2'; };
-    obj.version = '2.25.2';
+    obj.pkgClientVersion = function () { return '2.26.0'; };
+    obj.version = '2.26.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1162,6 +1162,19 @@ module.exports.pkgmanager = function (parent) {
                         ir.machs[nidIR].lines.push(txt0);
                         ir.machs[nidIR].lastAt = Date.now(); // v2.7.0: attivita' = viva
                         if (ir.machs[nidIR].lines.join('\n').indexOf('__pkgmInstallDone') >= 0) { ir.machs[nidIR].done = true; }
+                        // v2.26.0: SCRIPT MORTO GIOVANE — l'agente bufferizza: il
+                        // result arriva solo a fine script; se NON contiene il
+                        // marker ma contiene un errore di parse PS («In riga:… car:»)
+                        // lo script non e' mai partito: urlarlo in chat, metterlo
+                        // nel pannello (riga visibile SCRIPT-ERR) e chiudere la run
+                        // — prima questo testo finiva in p.results e spariva.
+                        var deadScript0 = ((txt0.indexOf('__pkgmInstallDone') < 0) && ((txt0.indexOf('In riga:') >= 0) || (txt0.indexOf('termine non riconosciuto') >= 0) || (txt0.indexOf('not recognized as the name of a cmdlet') >= 0) || (txt0.indexOf('ParseException') >= 0)));
+                        if (deadScript0 && (wasDone0 !== true)) {
+                            ir.machs[nidIR].done = true;
+                            ir.machs[nidIR].live.push('SCRIPT-ERR: ' + txt0.replace(/\r?\n/g, ' | ').slice(0, 300));
+                            try { pluginHandler.pkgmanager.pkgWatchDonePing(message.responseid, nidIR); } catch (eDS0) { }
+                            try { pluginHandler.pkgmanager.pkgMsg('⚠ SCRIPT di installazione MAI PARTITO su ' + (ir.machs[nidIR].name || nidIR) + ' — errore PowerShell: ' + txt0.replace(/\r?\n/g, ' | ').slice(0, 400)); } catch (eDS1) { }
+                        }
                         // v2.24.0: quando la macchina FINISCE (marker nel chunk del
                         // result — il canale D2), il client rilascia la voce nel
                         // registro server-side con un ping fatto dal BROWSER: il
@@ -3364,7 +3377,7 @@ module.exports.pkgmanager = function (parent) {
                         }
                         if ((modeR == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
                         if ((modeR == 'wua') && (t == '__pkgmInstallDone')) { continue; }
-                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
+                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t) || (t.indexOf('SCRIPT-ERR:') === 0)) { // v2.26.0: gli errori di script morto sono SEMPRE visibili
                             var icon = '•';
                             if (modeR == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
                             if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }
@@ -3414,7 +3427,7 @@ module.exports.pkgmanager = function (parent) {
                         }
                         if ((modeR == 'wua') && (/__pkgmWua/.test(t) || /^(REBOOT|NESSUN AGGIORNAMENTO)/.test(t) || /^(.+): (in coda|SALTATO)/.test(t) || /^(.+: )?(OK|ERR)/.test(t))) { t = t.replace('__pkgmWuaSearch: ', '').replace('__pkgmWuaFound:', 'Aggiornamenti applicabili: ').replace('__pkgmWuaDownloaded:', 'Download completato (codice '); t = t.replace(/__pkgmWuaDownloaded:([0-9]+)/, function (m, c1) { return 'Download completato (codice ' + c1 + (c1 == '2' ? ' = OK' : (c1 == '4' ? ' = FALLITO' : '')) + ')'; }); }
                         if ((modeR == 'wua') && (t == '__pkgmInstallDone')) { continue; }
-                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t)) {
+                        if ((modeR == 'wua') || wasPhase || /\.(msu|deb):/i.test(t) || (t.indexOf('SCRIPT-ERR:') === 0)) { // v2.26.0: gli errori di script morto sono SEMPRE visibili
                             var icon = '•';
                             if (modeR == 'wua') { if (/SALTATO/.test(t)) { icon = '<span style="color:#888">−</span>'; } else if (/REBOOT: RICHIESTO/.test(t)) { icon = '<span style="color:#a60">↻ RIAVVIO</span>'; } else if (/: OK/.test(t)) { icon = '<span style="color:#080">✓</span>'; } else if (/: ERR/.test(t)) { icon = '<span style="color:#d00">✗</span>'; } else if (/in coda/.test(t)) { icon = '•'; } }
                             if (t.indexOf('download in corso') >= 0) { icon = '<span style="color:#a60">⏳</span>'; }

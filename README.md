@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.25.2** — requires MeshCentral **1.3.1**
+Current version: **2.26.0** — requires MeshCentral **1.3.1**
+
+> **2.26.0**: visibility fix (Mauro: «continua a non succedere niente» with all four channels proven healthy) — the agent BUFFERS the runcommands output: the result arrives only at script end, and if the script dies young (PowerShell parse error) its result text was stored in the d2 registry and shown NOWHERE (the watch filter dropped it, the summary only counts). Now a result WITHOUT the `__pkgmInstallDone` marker but with parse-error signatures («In riga:… car:», «termine non riconosciuto», ParseException, not recognized as cmdlet) is: screamed in chat («⚠ SCRIPT di installazione MAI PARTITO su <macchina> — errore PowerShell: …»), pushed into the watch as a always-visible `SCRIPT-ERR:` line (new filter condition, ✗ icon), marks the machine done and releases the server registry (done-ping). A parse error can no longer be invisible.
 
 > **2.25.2**: PASSO D refined (Mauro's run: «HTTP OK (codice 403)» was misleading) — the probe now carries the store token: HTTP **400** = reachable AND token valid (400 «Bad path» is the expected answer for a bare request) → downloads and pings are authorized; HTTP **403** = the server REFUSES the token (pings/downloads die right there → reload the page for a fresh token and relaunch); curl exit ≠ 0 = unreachable (network/DNS). The earlier tokenless 403 proved only HTTP-level reachability.
 

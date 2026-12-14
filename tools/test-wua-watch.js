@@ -115,6 +115,12 @@ const src24 = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8
 chk('W24: exports pkgWatchDonePing', obj.exports.indexOf('pkgWatchDonePing') >= 0);
 chk('W25: pkgMachBase usa l override storeUrl se presente', (function () { global.window.pkgmanagerStoreUrl = 'http://192.168.1.50:8090'; var r1 = obj.pkgMachBase(); global.window.pkgmanagerStoreUrl = null; var r2 = obj.pkgMachBase(); return (r1 === 'http://192.168.1.50:8090') && (r2 === 'http://test'); })());
 chk('W25: exports pkgMachBase', obj.exports.indexOf('pkgMachBase') >= 0);
+msgs = []; fFetched = [];
+obj.pkgD2Receive({ responseid: 'inst-t1', nodeid: 'm1', result: 'In riga:1 car:346 Token \'!=null\' imprevisto nell\'espressione' });
+chk('W26: parse error SENZA marker -> macchina chiusa (script mai partito)', global.window.pkgmanagerInstallRuns['inst-t1'].machs['m1'].done === true);
+chk('W26: SCRIPT-ERR urlato in chat', msgs.some((m) => (m.indexOf('MAI PARTITO') >= 0) && (m.indexOf('In riga:1') >= 0)));
+chk('W26: registry rilasciata (ping browser al marker)', fFetched.length >= 1);
+chk('W26: riga SCRIPT-ERR sempre visibile nel filtro pannello', (function () { var src26 = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8'); return (src26.indexOf("t.indexOf('SCRIPT-ERR:') === 0") >= 0) && (src26.indexOf("live.push('SCRIPT-ERR: '") >= 0); })());
 chk('W24: niente piu\' «macchine hanno restituito output» come messaggio di completamento', src24.indexOf("macchine hanno restituito output'") < 0);
 
 process.exit(FAIL);
