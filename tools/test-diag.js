@@ -27,6 +27,8 @@ chk('D: script con i controlli chiave (sessione, curl, wusa, DISM, GUI)', ['SESS
 chk('D: nessun watchAdd/instprogbegin (la diagnosi non tocca il registro)', sentCmds.every((m) => m.pluginaction !== 'instprogbegin'));
 chk('D: PS 5.1-safe (nessun ternario !=null nello script generato)', sentCmds[0].cmds.indexOf('!=null') < 0);
 chk('D: PS 5.1-safe (nessun ternario )?\' nello script generato)', sentCmds[0].cmds.indexOf(")?'" ) < 0);
+chk('D: DISM limitato a 25s (job, non blocca il canale)', sentCmds[0].cmds.indexOf('Wait-Job $dJ -Timeout 25') >= 0);
+chk('D: durata stampata in FINE DIAGNOSI', sentCmds[0].cmds.indexOf('FINE DIAGNOSI — durata ') >= 0);
 
 global.window.pkgmanagerOsVerbose = true; sentCmds = [];
 global.window.pkgmanagerDiagLog = []; // reset: conto le voci di QUESTA diagnosi

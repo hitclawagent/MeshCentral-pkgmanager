@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.21.2** — requires MeshCentral **1.3.1**
+Current version: **2.22.0** — requires MeshCentral **1.3.1**
+
+> **2.22.0**: fix (Mauro: «la diagnosi non va più, eppure poco fa funzionava») — root cause: the DIAGNOSTIC script itself was too SLOW. The DISM `/Get-Packages` count ran synchronously and unbounded: on busy VMs it exceeded the 120s runcommands window, the agent killed the script and returned NOTHING (with the earlier parse-error scripts the result came back instantly, which is why «prima funzionava»). DISM now runs in a background job capped at 25s (`Start-Job`/`Wait-Job -Timeout 25` → «DISM: TIMEOUT 25s» instead of hanging), the whole script is bounded ≤ ~30s, and it prints its own elapsed time (`FINE DIAGNOSI — durata Ns`). Also: the Diagnostica card text is now dark and readable (was 11px gray), and the waiting entry is highlighted.
 
 > **2.21.2**: fix (Mauro: «la diagnosi è stata avviata ma non vedo niente nella scheda») — silence about a missing ANSWER is now impossible: pressing «Diagnostica macchina» immediately puts «IN ATTESA DI RISPOSTA (fino a 60s)…» into the Diagnosi card, and if no answer arrives within 60s the chat says explicitly «NESSUNA risposta in 60s — l'agente non ha eseguito né risposto» (try the checkbox in the other state). A received answer marks the run answered and fills the card + chat as before.
 

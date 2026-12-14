@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.21.2'; };
-    obj.version = '2.21.2';
+    obj.pkgClientVersion = function () { return '2.22.0'; };
+    obj.version = '2.22.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2788,7 +2788,7 @@ module.exports.pkgmanager = function (parent) {
             // DIAGNOSTICA (bottone + output monospace delle diagnosi).
             x += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px">';
             x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
-            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM. Il risultato arriva qui e in chat"> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:11px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#333"></div></div>';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM. Il risultato arriva qui e in chat"> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#111;line-height:1.35"></div></div>';
             x += '</div>';
             x += '<div id="pkgmanagerMsg" style="margin-top:10px;color:#888"></div>';
             m.innerHTML = x;
@@ -2916,15 +2916,16 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
             window.pkgmanagerD2[diagRid] = { nodes: picked.slice(), results: {} };
             var ps = [
+                "$t0=Get-Date",
                 "Write-Output ('CANALE: runcommands arrivato — powershell gira')",
                 "Write-Output ('SESSIONE: '+$env:SESSIONNAME+' — UTENTE: '+[Environment]::UserDomainName+'\\'+[Environment]::UserName)",
                 "Write-Output ('POWERSHELL: '+$PSVersionTable.PSVersion.ToString())",
                 "$cu=(Get-Command curl.exe -ErrorAction SilentlyContinue); if($cu -eq $null){ Write-Output 'CURL.EXE: NON TROVATO' } else { Write-Output ('CURL.EXE: '+$cu.Source) }", // v2.20.1: PS 5.1 non supporta ternario ?: ne' !=null (errore di parsing bloccava l'intero script diagnostico)
                 "Write-Output ('WUSA PRESENTE: '+(Test-Path ($env:windir+'\\system32\\wusa.exe')))",
-                "try{ $d=(Dism /Online /English /Get-Packages /Format:Table | Out-String); $cD=($d -split \"`n\" | Where-Object { $_ -match 'Installed' }).Count; Write-Output ('DISM: OK — '+$cD+' pacchetti Installed') }catch{ Write-Output ('DISM: ERRORE '+$_.Exception.Message) }",
+                "try{ $dJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Select-String -SimpleMatch 'Installed' }; if(Wait-Job $dJ -Timeout 25){ $cD=@(Receive-Job $dJ).Count; Write-Output ('DISM: OK — '+$cD+' pacchetti Installed') } else { Stop-Job $dJ; Write-Output 'DISM: TIMEOUT 25s — conteggio saltato (macchina occupata, non blocca la diagnosi)' }; Remove-Job $dJ -Force -ErrorAction SilentlyContinue }catch{ Write-Output ('DISM: ERRORE '+$_.Exception.Message) }", // v2.22.0: DISM e' LENTO su VM cariche (sforava i 120s del canale: l'agente uccideva e zero risposta) — ora in job con tetto 25s
                 "$pD=Start-Process wusa.exe -ArgumentList '-?' -PassThru; Start-Sleep -Seconds 2; $guiMsg='PROCESSO VIVO (finestra di help aperta sulla CONSOLE)'; if(($pD -eq $null) -or ($pD.HasExited)){ $guiMsg='processo terminato subito' }; Write-Output ('TEST LANCIO GUI wusa: '+$guiMsg)", // v2.21.1: PS 5.1 non supporta il ternario (secondo ternario sfuggito all'audit: ora audit per pattern )?' )
                 "try{ Stop-Process -Id $pD.Id -Force -ErrorAction SilentlyContinue }catch{}",
-                "Write-Output 'FINE DIAGNOSI — se questo messaggio manca, lo script e' morto a meta'"
+                "Write-Output ('FINE DIAGNOSI — durata '+[int]((Get-Date)-$t0).TotalSeconds+'s (se manca: script morto a meta, alza il sospetto sul canale)'"
             ].filter(Boolean).join('; ');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: diagRid, timeout: 120 });
             // v2.21.2: ATTESA VISIBILE — se entro 60s l'agente non risponde (né
@@ -2951,10 +2952,11 @@ module.exports.pkgmanager = function (parent) {
             var elD = document.getElementById('pkgmanagerOsDiag');
             if (elD == null) { return; }
             var logD = (window.pkgmanagerDiagLog != null) ? window.pkgmanagerDiagLog : [];
-            if (logD.length == 0) { elD.innerHTML = '<div style="color:#888;font-family:inherit">Nessuna diagnosi. Spunta UNA macchina e premi «Diagnostica macchina».</div>'; return; }
+            if (logD.length == 0) { elD.innerHTML = '<div style="color:#444;font-family:inherit">Nessuna diagnosi. Spunta UNA macchina e premi «Diagnostica macchina».</div>'; return; }
             var xD = '';
             for (var di = 0; di < logD.length; di++) {
-                xD += '<div style="padding:4px 0;border-bottom:1px dashed #ddd;white-space:pre-wrap"><b>' + EscapeHtml(new Date(logD[di].t).toLocaleTimeString()) + '</b> <span style="color:#666">' + EscapeHtml(logD[di].node) + '</span>\n' + EscapeHtml(logD[di].text) + '</div>';
+                var wD = (String(logD[di].text).indexOf('IN ATTESA') >= 0) ? '<div style="padding:4px 6px;margin:2px 0;border-radius:4px;background:#fff3c4;color:#6b4e00;white-space:pre-wrap">' : '<div style="padding:4px 0;border-bottom:1px dashed #ddd;white-space:pre-wrap">'; // v2.22.0: attesa evidenziata, testo scuro leggibile
+                xD += wD + '<b>' + EscapeHtml(new Date(logD[di].t).toLocaleTimeString()) + '</b> <b style="color:#000">' + EscapeHtml(logD[di].node) + '</b>\n' + EscapeHtml(logD[di].text) + '</div>';
             }
             elD.innerHTML = xD;
         } catch (eDgR) { console.log('pkgmanager diag render failed: ' + eDgR); }
