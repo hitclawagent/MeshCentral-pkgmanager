@@ -29,6 +29,7 @@ chk('D: PS 5.1-safe (nessun ternario !=null nello script generato)', sentCmds[0]
 chk('D: PS 5.1-safe (nessun ternario )?\' nello script generato)', sentCmds[0].cmds.indexOf(")?'" ) < 0);
 
 global.window.pkgmanagerOsVerbose = true; sentCmds = [];
+global.window.pkgmanagerDiagLog = []; // reset: conto le voci di QUESTA diagnosi
 obj.pkgOsDiagnose();
 chk('D: con spunta -> runAsUser 2 (stesso percorso di Bella vista)', sentCmds[0].runAsUser === 2);
 
@@ -45,10 +46,10 @@ chk('D: scheda Diagnostica popolata (log last-10, monospace)', (function () {
     var ok = (elD.innerHTML.indexOf('SESSIONE: Console') >= 0) && (elD.innerHTML.indexOf('VBS-101') >= 0);
     return ok;
 })());
-chk('D: log memorizzato in window (unshift, max 10)', (global.window.pkgmanagerDiagLog != null) && (global.window.pkgmanagerDiagLog.length === 1));
+chk('D: log memorizzato in window (IN ATTESA + risposta = 2 voci)', (global.window.pkgmanagerDiagLog != null) && (global.window.pkgmanagerDiagLog.length === 2));
 obj.pkgD2RenderCheck = els['pkgmanagerOsDiag'].innerHTML;
 obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'SECONDA diagnosi' });
-chk('D: due diagnosi -> la piu recente in cima', (global.window.pkgmanagerDiagLog.length === 2) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('SECONDA diagnosi') < els['pkgmanagerOsDiag'].innerHTML.indexOf('CANALE: runcommands')));
+chk('D: due diagnosi (attesa+risposta = 3 voci) -> la risposta piu recente sopra la prima', (global.window.pkgmanagerDiagLog.length === 3) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('SECONDA diagnosi') < els['pkgmanagerOsDiag'].innerHTML.indexOf('CANALE: runcommands')));
 chk('D: result NON-diag NON va in chat (nessuno spam)', (function () { msgs = []; obj.pkgMsg = function (m) { msgs.push(String(m)); }; obj.pkgD2Receive({ responseid: 'rX', nodeid: 'm1', result: 'test' }); obj.pkgMsg = oldMsg; return msgs.length === 0; })());
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
