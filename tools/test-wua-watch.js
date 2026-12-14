@@ -113,6 +113,8 @@ chk('W24: poll con 1 su 2 finite -> NESSUN messaggio (continua a sondare)', msgs
 obj.pkgMsg = msg0;
 const src24 = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
 chk('W24: exports pkgWatchDonePing', obj.exports.indexOf('pkgWatchDonePing') >= 0);
+chk('W25: pkgMachBase usa l override storeUrl se presente', (function () { global.window.pkgmanagerStoreUrl = 'http://192.168.1.50:8090'; var r1 = obj.pkgMachBase(); global.window.pkgmanagerStoreUrl = null; var r2 = obj.pkgMachBase(); return (r1 === 'http://192.168.1.50:8090') && (r2 === 'http://test'); })());
+chk('W25: exports pkgMachBase', obj.exports.indexOf('pkgMachBase') >= 0);
 chk('W24: niente piu\' «macchine hanno restituito output» come messaggio di completamento', src24.indexOf("macchine hanno restituito output'") < 0);
 
 process.exit(FAIL);
