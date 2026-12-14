@@ -20,6 +20,18 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.10.3 SAME-URL DEDUP (Mauro: «anche se scarico i pacchetti di
+ *     aggiornamento dice sempre che mancano»): two catalog rows can offer
+ *     the SAME .msu under two expected names — KB5137288 (single «.NET 3.5
+ *     and 4.8» row) and KB5139773_f1 (file #1 of the multi «3.5, 4.8 and
+ *     4.8.1» row) share one byte-identical URL (as do KB5137285/_f2). The
+ *     plan used to carry BOTH rows: download under one name left the other
+ *     row «mancante» forever (Mauro's eternal-missing), with the same bits
+ *     downloaded twice. osCatalogWindows now dedupes per URL, merges the
+ *     per-machine targets, and keeps as file name the one ALREADY present
+ *     and whole in the store (f1/f2 stay valid). The packages view shows
+ *     the expected path+name on missing rows (tooltip) for self-check.
+ *
  *     v2.10.2 DROPDOWN WIRED (Mauro: «cambio la selezione del sistema
  *     operativo e non cambia nulla»): pkgOsPlanSelChange (the «Sistema
  *     operativo» onchange) previously re-rendered ONLY the dropdown itself —
@@ -782,8 +794,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.10.2'; };
-    obj.version = '2.10.2';
+    obj.pkgClientVersion = function () { return '2.10.3'; };
+    obj.version = '2.10.3';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3350,7 +3362,7 @@ module.exports.pkgmanager = function (parent) {
                     if (r.inStore) { storeCell = '<span style="color:#080">✓ in store</span>'; }
                     else if (r.storeState == 'truncated') { storeCell = '<span style="color:#d00" title="File presente ma INCOMPLETO: ' + (r.storeHave || 0) + ' byte su ' + (r.storeExpect || 0) + ' attesi — il download era stato interrotto. «Scarica selezionati» lo rifinish.">✗ troncato ' + Math.round((r.storeHave || 0) / 1048576) + '/' + Math.round((r.storeExpect || 0) / 1048576) + ' MB</span>'; }
                     else if (r.storeState == 'stale') { storeCell = '<span style="color:#a60" title="File microscopico senza size attesa dal catalogo">⚠ dubbio</span>'; }
-                    else { storeCell = Math.round(r.size / 1024) + ' KB'; }
+                    else { storeCell = '<span style="color:#d00" title="Non presente nello store del server. File atteso: ' + EscapeHtml(r.key) + ' («Scarica selezionati» lo scarica dal catalogo Microsoft, oppure mettilo tu in quel percorso con questo nome esatto).">✗ mancante ' + Math.round(r.size / 1048576) + ' MB</span>'; } // v2.10.3: nome file atteso visibile (auto-verifica)
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + storeCell + '</td></tr>';
                 }
                 x += '</table>';
@@ -4955,6 +4967,10 @@ module.exports.pkgmanager = function (parent) {
                 var da = Date.parse(a.date), db2 = Date.parse(b.date);
                 return ((isNaN(db2) ? -1 : db2) - (isNaN(da) ? -1 : da));
             });
+            // v2.10.3: DEDUP PER URL (vedi nel loop fdx) — una riga sola per
+            // stesso file, e come nome vince quello gia' presente nello store.
+            var seenUrl = {};
+            var sdirW = parent.path.join(obj.storePath, 'os-updates-windows' + (((dv != null) && (dv != '')) ? ('-' + dv.toLowerCase()) : ''));
             var shown = Math.min(cand.length, CATALOG_CAP);
             for (var ci = 0; ci < shown; ci++) {
                 var c = cand[ci];
@@ -4974,7 +4990,29 @@ module.exports.pkgmanager = function (parent) {
                     var file2 = ((msuFiles.length == 1) ? (c.kb + '.msu') : (c.kb + '_f' + (fdx + 1) + '_' + base2));
                     var targetsF = fTgt(c, realKb); // v2.8.0: targets PER FILE (chi ha il KB reale non lo vuole)
                     if (Object.keys(targetsF).length == 0) { continue; } // nessuna macchina vuole QUESTO file
-                    grp.updates.push({ package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) });
+                    // v2.10.3: DEDUP PER URL (il caso di Mauro: «anche se scarico
+                    // i pacchetti dice sempre che mancano»). Due righe del
+                    // catalogo possono offrire LO STESSO .msu con DUE nomi
+                    // attesi diversi: KB5137288 (singola «.NET 3.5 e 4.8») e
+                    // KB5139773_f1 (dalla multi «3.5, 4.8 e 4.8.1») sono lo
+                    // stesso file, URL identico al byte (come KB5137285 e _f2).
+                    // Prima il piano metteva ENTRAMBE le righe: scaricando il
+                    // file sotto UN nome, l'ALTRA riga restava «mancante» per
+                    // sempre (e il download dei bit avveniva due volte). Ora:
+                    // UNA riga sola per URL, target UNITI, e come nome file
+                    // vince quello GIÀ presente e integro nello store — i file
+                    // f1/f2 già scaricati restano validi.
+                    var stOk = function (fname) { try { var stq = parent.fs.statSync(parent.path.join(sdirW, fname)); return (stq.isFile() && (stq.size > 0) && ((realSize == null) || (realSize <= 0) || (stq.size >= realSize))); } catch (eq) { return false; } };
+                    var keyUrl = String(url2).toLowerCase();
+                    var kept = seenUrl[keyUrl];
+                    if (kept != null) {
+                        for (var tk in targetsF) { kept.targets[tk] = 1; }
+                        if (!stOk(kept.file) && stOk(file2)) { kept.file = file2; }
+                        continue;
+                    }
+                    var ent = { package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) };
+                    seenUrl[keyUrl] = ent;
+                    grp.updates.push(ent);
                 }
             }
             if (cand.length > shown) { fskipped.push({ machine: '(windows ' + dv + ')', reason: 'mostrati i ' + shown + ' aggiornamenti piu recenti su ' + cand.length + ' mancanti nel catalogo' }); }

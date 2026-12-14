@@ -2,8 +2,16 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.10.2** — requires MeshCentral **1.3.1**
+Current version: **2.10.3** — requires MeshCentral **1.3.1**
 
+> **2.10.3**: Same-URL dedup — the plan no longer lists the SAME .msu twice. Two catalog rows can offer one byte-identical file under two expected names (KB5137288 single «.NET 3.5 and 4.8» row and KB5139773_f1 of the multi «3.5, 4.8 and 4.8.1» row share one URL, as do KB5137285/_f2): the plan carried BOTH, so having the file under one name left the other row «mancante» forever. osCatalogWindows now dedupes per URL, merges per-machine targets, and keeps as expected file name the one already present and whole in the store (files already downloaded stay valid). Missing rows show the expected store path+name (tooltip).
+>
+> **2.10.2**: The «Sistema operativo» dropdown is wired: changing it re-renders the packages AND machines lists for the selected group, and the packages panel shows only that group's packages.
+>
+> **2.10.1**: Group-scoped view — «Macchine scansionate» shows only the machines of the selected OS group; «tutte/nessuna» ticks only those; the machines header counts the group.
+>
+> **2.10.0**: Persistent watch registry (install-runs/watch.json) — one entry per machine started, removed when the run ends or the machine turns Aggiornata; client keeps a simple cache; no ghost runs after a server restart; autoRescan removed.
+>
 > **2.7.1**: Group auto-switch on install — checked machines living in another OS group no longer yield "nessuna macchina selezionata": the plan selector jumps to the group owning them (most picks wins if they span groups, exclusions listed). Machine rows show a "[gruppo: …]" hint when there is more than one group.
 >
 > **2.7.0**: Real-time install progress — the agent buffers command output and delivers it only at the end, so installs looked frozen until the final dump. The install scripts now PING the server over HTTP at every step (op=instprog, same token as downloads): per-file download start, wusa start, per-KB decoded outcome, WUA search/download/install phases, dpkg phases, done marker. The client polls every 2s and the panel renders live per-machine lines with a per-file dedup plus an activity clock that turns into a red "no progress for Xm" freeze warning after 3 minutes of silence. Works for «Installa da store locale (airgap)», «Aggiorna online (Windows Update)» and the Linux dpkg path.
