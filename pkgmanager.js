@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.20.1'; };
-    obj.version = '2.20.1';
+    obj.pkgClientVersion = function () { return '2.21.0'; };
+    obj.version = '2.21.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1183,7 +1183,19 @@ module.exports.pkgmanager = function (parent) {
             // v2.20.0: result della DIAGNOSTICA mostrato direttamente in chat
             // (non solo nel pannello): il motivo dell'errore invisibile si vede.
             try {
-                if (String(message.responseid).indexOf('pkgm-diag-') === 0) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + String((message.result == null) ? '(nessun output)' : message.result).replace(/\r?\n/g, ' | ').slice(0, 600)); }
+                if (String(message.responseid).indexOf('pkgm-diag-') === 0) {
+                    pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + String((message.result == null) ? '(nessun output)' : message.result).replace(/\r?\n/g, ' | ').slice(0, 600));
+                    // v2.21.0: la diagnosi vive ANCHE nella scheda «Diagnostica»
+                    try {
+                        if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
+                        var nDg = String((message.nodeid != null) ? message.nodeid : '');
+                        var runDg = window.pkgmanagerOsScan;
+                        var nmDg = ((runDg != null) && (runDg.machs != null) && (runDg.machs[nDg] != null)) ? String(runDg.machs[nDg].name || nDg) : nDg; // v2.21.0: il NOME macchina, non l id grezzo
+                        window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: nmDg, text: String((message.result == null) ? '(nessun output)' : message.result) });
+                        if (window.pkgmanagerDiagLog.length > 10) { window.pkgmanagerDiagLog.length = 10; }
+                        pluginHandler.pkgmanager.pkgOsDiagRender();
+                    } catch (eDgL) { }
+                }
             } catch (eDgM) { }
             if (window.pkgmanagerD2 == null) { return; }
             var p = window.pkgmanagerD2[message.responseid];
@@ -2771,7 +2783,12 @@ module.exports.pkgmanager = function (parent) {
             x += '<div style="border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column;flex:1">' + secHead('Avanzamento download') + '<div id="pkgmanagerOsFetchProg" style="font-size:12px;flex:1;overflow:auto"></div></div>';
             x += '</div>';
             x += '</div>'; // v2.2.13: CHIUSURA della riga flex (mancava: Riassunto diventava un figlio della riga e finiva a sinistra)
-            x += '<div style="border:1px solid #ddd;border-radius:6px;margin-bottom:10px">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:280px;overflow:auto"></div></div>';
+            // v2.21.0 (Mauro): AVANZAMENTO ridotto e a destra la scheda
+            // DIAGNOSTICA (bottone + output monospace delle diagnosi).
+            x += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px">';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM. Il risultato arriva qui e in chat"> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:11px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#333"></div></div>';
+            x += '</div>';
             x += '<div id="pkgmanagerMsg" style="margin-top:10px;color:#888"></div>';
             m.innerHTML = x;
             pluginHandler.pkgmanager.pkgOsPlanRender();
@@ -2780,6 +2797,7 @@ module.exports.pkgmanager = function (parent) {
             pluginHandler.pkgmanager.pkgOsPkgsRender();
             pluginHandler.pkgmanager.pkgInstallProgressRender(); // v2.2.19: il riassunto e' il fallback della sezione
             pluginHandler.pkgmanager.pkgOsFetchProgRender();
+            pluginHandler.pkgmanager.pkgOsDiagRender(); // v2.21.0: la scheda Diagnostica si ripopola a ogni render
         } catch (e) { console.log('pkgmanager os render failed: ' + e); }
     };
 
@@ -2910,6 +2928,22 @@ module.exports.pkgmanager = function (parent) {
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: diagRid, timeout: 120 });
             pluginHandler.pkgmanager.pkgMsg('Diagnosi avviata su ' + (run.machs[picked[0]].name || picked[0]) + ' (' + ((window.pkgmanagerOsVerbose === true) ? 'runAsUser utente, come Bella vista' : 'come agente SYSTEM, come il flusso silent') + ') — il risultato arriva qui tra qualche secondo.');
         } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
+    };
+
+    // v2.21.0: RENDER della scheda «Diagnostica» — blocco per ogni diagnosi
+    // (piu' recente in alto), testo monospace con data/ora e macchina.
+    obj.pkgOsDiagRender = function () {
+        try {
+            var elD = document.getElementById('pkgmanagerOsDiag');
+            if (elD == null) { return; }
+            var logD = (window.pkgmanagerDiagLog != null) ? window.pkgmanagerDiagLog : [];
+            if (logD.length == 0) { elD.innerHTML = '<div style="color:#888;font-family:inherit">Nessuna diagnosi. Spunta UNA macchina e premi «Diagnostica macchina».</div>'; return; }
+            var xD = '';
+            for (var di = 0; di < logD.length; di++) {
+                xD += '<div style="padding:4px 0;border-bottom:1px dashed #ddd;white-space:pre-wrap"><b>' + EscapeHtml(new Date(logD[di].t).toLocaleTimeString()) + '</b> <span style="color:#666">' + EscapeHtml(logD[di].node) + '</span>\n' + EscapeHtml(logD[di].text) + '</div>';
+            }
+            elD.innerHTML = xD;
+        } catch (eDgR) { console.log('pkgmanager diag render failed: ' + eDgR); }
     };
 
     // v2.16.0: SPUNTA «bella vista» — alterna installazioni silenziose
