@@ -2,8 +2,10 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.10.3** — requires MeshCentral **1.3.1**
+Current version: **2.11.0** — requires MeshCentral **1.3.1**
 
+> **2.11.0**: Always-fresh verdict (Mauro: «le macchine fanno tutti i passaggi ma risultano sempre non aggiornate») — two fixes: (1) a KB wusa refuses — NON APPLICABILE 0x80240017 (the .NET 4.8.1 CU on machines without that runtime) or GIA' INSTALLATO 2359297 — never appears in Get-HotFix, so the plan row stayed «mancante» forever and the machine never turned «Aggiornata»: the instprog ping now records the covered KBs per machine (install-runs/na.json, persisted) and the plan skips them as targets; (2) the verdict is computed from the plan and the plan from the scan — nothing recomputed it after the install, so it stayed frozen: when a run completes on ALL its machines (and no other run is in flight), the client triggers ONE re-scan (one-shot per run — not the old ghost-generating autoRescan).
+>
 > **2.10.3**: Same-URL dedup — the plan no longer lists the SAME .msu twice. Two catalog rows can offer one byte-identical file under two expected names (KB5137288 single «.NET 3.5 and 4.8» row and KB5139773_f1 of the multi «3.5, 4.8 and 4.8.1» row share one URL, as do KB5137285/_f2): the plan carried BOTH, so having the file under one name left the other row «mancante» forever. osCatalogWindows now dedupes per URL, merges per-machine targets, and keeps as expected file name the one already present and whole in the store (files already downloaded stay valid). Missing rows show the expected store path+name (tooltip).
 >
 > **2.10.2**: The «Sistema operativo» dropdown is wired: changing it re-renders the packages AND machines lists for the selected group, and the packages panel shows only that group's packages.

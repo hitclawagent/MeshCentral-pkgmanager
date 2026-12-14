@@ -20,6 +20,20 @@
  *     ran, masking the real exit code. The if/elseif/else chain is now a
  *     single statement.
  *
+ *     v2.11.0 NA-REGISTRY + AUTO-VERIFY (Mauro, punto 2: le macchine
+ *     «fanno tutti i passaggi ma risultano sempre non aggiornate»).
+ *     Two roots: (1) a KB wusa refuses — NON APPLICABILE 0x80240017 (the
+ *     .NET 4.8.1 CU on machines without that runtime) or GIA' INSTALLATO
+ *     2359297 — never appears in Get-HotFix, so the plan row stayed
+ *     «mancante» forever and the machine never turned «Aggiornata».
+ *     The instprog ping now records the covered KBs per machine
+ *     (install-runs/na.json) and osCatalogWindows skips them as targets.
+ *     (2) The verdict is computed from the plan, and the plan from the
+ *     inventory scan — nothing recomputed it after the install, so it
+ *     stayed frozen. When a run completes on ALL its machines (and no
+ *     other run is still in flight), the client triggers ONE re-scan —
+ *     one-shot per run, unlike the removed ghost-generating autoRescan.
+ *
  *     v2.10.3 SAME-URL DEDUP (Mauro: «anche se scarico i pacchetti di
  *     aggiornamento dice sempre che mancano»): two catalog rows can offer
  *     the SAME .msu under two expected names — KB5137288 (single «.NET 3.5
@@ -794,8 +808,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.10.3'; };
-    obj.version = '2.10.3';
+    obj.pkgClientVersion = function () { return '2.11.0'; };
+    obj.version = '2.11.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1074,7 +1088,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallAutoVerify', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgOsWuaInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2919,6 +2933,7 @@ module.exports.pkgmanager = function (parent) {
                                 rA.finished = true;
                                 try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogclear', rid: ridA }); } catch (eC) { }
                                 try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'instprogstate' }); } catch (eC2) { } // v2.10.0: refresh registro (voci uscite)
+                                pluginHandler.pkgmanager.pkgInstallAutoVerify(ridA); // v2.11.0: verdetto VERIFICATO a fine run
                                 continue;
                             }
                             anyOpen = true;
@@ -2951,6 +2966,33 @@ module.exports.pkgmanager = function (parent) {
             }
             pluginHandler.pkgmanager.pkgInstallProgressRender();
         } catch (eS) { console.log('pkgmanager install state failed: ' + eS); }
+    };
+
+    // v2.11.0: VERIFICA AUTOMATICA a fine run (il punto 2 di Mauro: le
+    // macchine «fanno tutti i passaggi ma risultano sempre non
+    // aggiornate»). Il verdetto Aggiornata/Non Aggiornata nasce dal PIANO,
+    // e il piano nasce dalla SCANSIONE: senza ri-scansione dopo
+    // l'installazione restava congelato a prima dei wusa. Al termine di
+    // una run (TUTTE le macchine della run completate) si ri-scansiona
+    // UNA volta sola — e SOLO se nessun'altra run e' ancora in volo,
+    // cosi' non si disturba nulla (non e' il vecchio autoRescan
+    // periodico che creava le righe fantasma, tolto in v2.10.0:
+    // questo e' one-shot per run completata). Il registro «macchine da
+    // tenere d'occhio» non si tocca: e' del server.
+    obj.pkgInstallAutoVerify = function (rid) {
+        try {
+            var rV = ((rid != null) && (window.pkgmanagerInstallRuns != null)) ? window.pkgmanagerInstallRuns[rid] : null;
+            if ((rV != null) && (rV.verified === true)) { return; } // una volta sola
+            if (rV != null) { rV.verified = true; }
+            var runsV = ((window.pkgmanagerInstallRuns != null) ? window.pkgmanagerInstallRuns : {});
+            for (var ridV in runsV) {
+                var r2V = runsV[ridV];
+                if ((r2V != null) && (r2V !== rV) && (r2V.finished !== true)) { return; } // un'altra run e' in volo: sara' la sua fine a far partire la verifica
+            }
+            if ((window.pkgmanagerOsPlan == null) || (window.pkgmanagerOsScan == null)) { return; } // niente vista OS attiva: niente da verificare
+            pluginHandler.pkgmanager.pkgMsg('Run di installazione completata su tutte le macchine: verifica automatica — ri-scansione per aggiornare il verdetto (Aggiornata/Non Aggiornata).');
+            pluginHandler.pkgmanager.pkgOsScan();
+        } catch (e9) { console.log('pkgmanager autoverify failed: ' + e9); }
     };
 
     // v2.7.0: risposte del poll instprog dal server (method pkgInstallProg).
@@ -4218,6 +4260,48 @@ module.exports.pkgmanager = function (parent) {
             }
         } catch (eP) { }
     };
+    // v2.11.0 REGISTRO NON-APPLICABILI (il punto 2 di Mauro: le macchine
+    // «fanno tutti i passaggi ma risultano sempre non aggiornate»): un KB
+    // che wusa rifiuta come NON APPLICABILE (0x80240017 — es. la CU .NET
+    // 4.8.1 su una macchina senza quel runtime) o GIA' INSTALLATO
+    // (2359297) non compare MAI in Get-HotFix: la riga restava «mancante»
+    // per sempre e la macchina non diventava mai «Aggiornata». Il ping di
+    // avanzamento (op=instprog) registra qui i KB coperti per macchina; il
+    // piano li salta come target. Chiave: nome macchina (quello del ping,
+    // [Environment]::MachineName — match fuzzy come il registro watch).
+    // Persistito: install-runs/na.json.
+    obj.naPath = parent.path.join(parent.parent.datapath, 'plugins', 'pkgmanager', 'install-runs', 'na.json');
+    obj.na = {};
+    try { var naJ1 = JSON.parse(parent.fs.readFileSync(obj.naPath, 'utf8')); if ((naJ1 != null) && (typeof naJ1 == 'object')) { obj.na = naJ1; } } catch (eNa1) { }
+    obj.naSave = function () {
+        try {
+            parent.fs.mkdirSync(parent.path.dirname(obj.naPath), { recursive: true });
+            parent.fs.writeFileSync(obj.naPath, JSON.stringify(obj.na));
+        } catch (eNa2) { obj.plog('na save fallito: ' + eNa2); }
+    };
+    obj.naAdd = function (machName, kb) {
+        try {
+            if ((machName == null) || (String(machName) == '') || (kb == null) || (String(kb) == '')) { return; }
+            var mn = String(machName);
+            if (obj.na[mn] == null) { obj.na[mn] = {}; }
+            obj.na[mn][String(kb).toUpperCase()] = Date.now();
+            obj.naSave();
+            obj.plog('non-applicabili: ' + mn + ' copre ' + String(kb).toUpperCase());
+        } catch (eNa3) { }
+    };
+    obj.naFor = function (machName) {
+        try {
+            if ((obj.na == null) || (machName == null) || (String(machName) == '')) { return null; }
+            var nL = String(machName).toLowerCase();
+            for (var nk in obj.na) {
+                if (obj.na[nk] == null) { continue; }
+                var kL = String(nk).toLowerCase();
+                if ((kL == nL) || (nL.indexOf(kL) == 0) || (kL.indexOf(nL) == 0)) { return obj.na[nk]; }
+            }
+        } catch (eNa4) { }
+        return null;
+    };
+
     // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
     // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
     // nessuna traccia di dove erano le macchine. Ogni run ora viene scritta
@@ -4486,6 +4570,16 @@ module.exports.pkgmanager = function (parent) {
                     if (pm7 == null) { pm7 = pr7.machs[m7] = { seq: 0, lines: [] }; }
                     if (pm7.lines.length < 2000) { pm7.lines.push(l7); pm7.seq++; }
                     obj.appendRunLine(rid7, m7, l7); // v2.9.0: riga persistita su disco (resume)
+                    // v2.11.0: esito wusa per file -> registro NON-APPLICABILI
+                    // (NON APPLICABILE 0x80240017 / gia installato 2359297):
+                    // la macchina non e' piu' target di quei KB nel piano.
+                    if (/NON APPLICABILE/i.test(l7) || /gia installato/i.test(l7)) {
+                        var fm7 = /^([^:\r\n]+):/.exec(l7);
+                        if (fm7 != null) {
+                            var kbs7 = String(fm7[1]).match(/(?:KB|kb)\d+/g) || [];
+                            for (var kb7i = 0; kb7i < kbs7.length; kb7i++) { obj.naAdd(m7, kbs7[kb7i].toUpperCase()); }
+                        }
+                    }
                     if (l7.indexOf('__pkgmInstallDone') >= 0) { obj.watchDelByHost(m7, 'run terminata (' + rid7 + ')'); } // v2.10.0: la voce ESCE quando la macchina finisce
                 }
                 try { res.status(204).end(); } catch (eE7) { }
@@ -4936,6 +5030,11 @@ module.exports.pkgmanager = function (parent) {
                 var targetsT = {};
                 var kT = keyOf[rowC.guid];
                 for (var midT in grp.machines) {
+                    // v2.11.0: KB coperto dal registro non-applicabili (wusa ha
+                    // detto NON APPLICABILE / gia installato su QUESTA macchina):
+                    // la riga non e' «mancante» per lei, non e' un target.
+                    var naS7 = obj.naFor(grp.machines[midT]);
+                    if ((naS7 != null) && ((naS7[rowC.kb] != null) || ((realKb != null) && (naS7[realKb] != null)))) { continue; }
                     var kbST = ((grp.machKbs != null) && (grp.machKbs[midT] != null)) ? grp.machKbs[midT] : null;
                     if (kbST == null) { targetsT[midT] = 1; continue; } // inventario senza KB (scansione vecchia): non verificabile -> target
                     if (kbST[rowC.kb] === 1) { continue; } // gia' installato (KB del catalogo)
