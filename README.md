@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.14.1** — requires MeshCentral **1.3.1**
+Current version: **2.15.0** — requires MeshCentral **1.3.1**
+
+> **2.15.0**: new — per-machine «Segna aggiornata» button in the OS-updates machine list (Mauro's bug: a fully-updated Windows 10 EOL machine kept showing «Non Aggiornata: 3 pacchetti», because the Microsoft catalog keeps listing post-EOL updates — the December 2026 LCU and .NET CUs offered to ESU machines only — which WUA will never offer to the machine again). Marking writes the machine's missing KBs into the persistent non-applicable registry (`install-runs/na.json`), the same registry WUA rejections already populate: the plan skips them for that machine, it turns «Aggiornata», and the watch entry clears on rescan. Reversible («Togli marca»): e.g. once an ESU licence is installed, unmark and the catalog rows come back. No automatic rescan (Mauro presses it), the confirmation message says so. Server handler `osmark` requires full site admin; plan now carries `machNa` per group so the UI knows who is marked.
 
 > **2.14.1**: fix (Mauro: «il tasto di installazione online fa partire ancora lo script con tutte le macchine da tenere d'occhio») — the machine pick of ALL install buttons («Aggiorna online (Windows Update)», «Installa da store locale (airgap)», Linux `.deb` install, «Installa upgrade offline (ISO)») now EXCLUDES machines already under an install run (the «Macchine da tenere d'occhio» watch registry): no second run on top of an active one. Skipped machines are listed by name in every message («GIÀ IN CORSO (registro «da tenere d'occhio»), saltate: …») and in the «nessuna macchina» refusal. Nothing else changes: selection checkboxes stay explicit (default none).
 

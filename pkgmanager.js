@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.14.1'; };
-    obj.version = '2.14.1';
+    obj.pkgClientVersion = function () { return '2.15.0'; };
+    obj.version = '2.15.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -3198,14 +3198,14 @@ module.exports.pkgmanager = function (parent) {
                 // di inventario non sono piu' mostrate (stanno in «Pacchetti
                 // rilevati»): Aggiornata (verde) / Non Aggiornata (rosso) +
                 // conteggi pacchetti disponibili (in store) / mancanti.
-                var mu = null; var gLbl = null; var nGroups = 0; // v2.7.1: hint gruppo nella riga
+                var mu = null; var gLbl = null; var nGroups = 0; var mNa = null; // v2.15.0: mNa = marca non-applicabili
                 try {
                     var planM = window.pkgmanagerOsPlan;
                     if ((planM != null) && (planM.groups != null)) {
                         nGroups = Object.keys(planM.groups).length;
                         for (var gkM in planM.groups) {
                             var gM = planM.groups[gkM];
-                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } gLbl = ((gM.distro || '') + ((gM.os == 'linux') ? (' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')) : '')); break; }
+                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } if ((gM.machNa != null) && (gM.machNa[nid] != null)) { mNa = gM.machNa[nid]; } gLbl = ((gM.distro || '') + ((gM.os == 'linux') ? (' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')) : '')); break; }
                         }
                     }
                 } catch (eM) { }
@@ -3217,6 +3217,12 @@ module.exports.pkgmanager = function (parent) {
                     if (mu.avail > 0) { tail += '<div style="color:#080;font-size:11px">' + mu.avail + ' pacchett' + ((mu.avail == 1) ? 'o disponibile' : 'i disponibili') + '</div>'; }
                     var miss2 = mu.missing - mu.avail;
                     if (miss2 > 0) { tail += '<div style="color:#d00;font-size:11px">' + miss2 + ' pacchett' + ((miss2 == 1) ? 'o mancante' : 'i mancanti') + '</div>'; }
+                    // v2.15.0: MARCA «aggiornata» — la macchina a fine vita non
+                    // ricevera' piu' gli aggiornamenti elencati dal catalogo:
+                    // la marca li registra come non-applicabili PER LEI e la
+                    // riga smette di essere «mancante» (toglibile).
+                    if (mu.missing > 0) { tail += '<div style="margin-top:2px;font-size:11px"><a href=# data-mid="' + EscapeHtml(nid) + '" title="La macchina non riceve piu\' aggiornamenti via Windows Update (fine vita): la marco come aggiornata — questi pacchetti non le saranno piu\' richiesti. Annullabile col tasto «Togli marca»." onclick="pluginHandler.pkgmanager.pkgOsMachMark(this);return false">Segna aggiornata</a></div>'; }
+                    if (mNa != null) { tail += '<div style="margin-top:2px;font-size:11px;color:#888">marcata (fine vita) — <a href=# data-mid="' + EscapeHtml(nid) + '" title="Toglie la marca: al prossimo rescan gli aggiornamenti del catalogo tornano mancanti." onclick="pluginHandler.pkgmanager.pkgOsMachUnmark(this);return false">Togli marca</a></div>'; }
                 }
                 // v2.2.14: checkbox di SELEZIONE per l'installazione — default
                 // NON spuntata: si aggiornano solo le macchine scelte a mano
@@ -3246,6 +3252,45 @@ module.exports.pkgmanager = function (parent) {
             try { pluginHandler.pkgmanager.pkgOsSummaryRender(); } catch (e5) { } // v2.2.6
             pluginHandler.pkgmanager.pkgOsMachCountRefresh(); // v2.2.14
         } catch (e) { }
+    };
+
+    // v2.15.0: MARCA «aggiornata» per singola macchina (tasto nella riga
+    // macchina). Raccoglie dal piano le righe target della macchina (KB del
+    // catalogo + KB reale del file) e manda osmark eol; il server le scrive
+    // nel registro non-applicabili. «Unmark» toglie la marca. Nessun
+    // rescan automatico: l'avvio resta all'umano (regola Mauro).
+    obj.pkgOsMachMark = function (el) {
+        try {
+            var nid = el.getAttribute('data-mid');
+            var run = window.pkgmanagerOsScan;
+            var plan = window.pkgmanagerOsPlan;
+            if ((nid == null) || (run == null) || (run.machs == null) || (run.machs[nid] == null) || (plan == null) || (plan.groups == null)) { pluginHandler.pkgmanager.pkgMsg('Piano assente: fai prima «Scansiona macchine».'); return; }
+            var name = String(run.machs[nid].name || nid);
+            var kbs = []; var kbSeen = {};
+            for (var gk in plan.groups) {
+                var g = plan.groups[gk];
+                if ((g == null) || (g.machines == null) || (g.machines[nid] == null) || (g.updates == null)) { continue; }
+                for (var ui in g.updates) {
+                    var u = g.updates[ui];
+                    if ((u == null) || (u.fu === true) || (u.targets == null) || (u.targets[nid] == null)) { continue; }
+                    if (u.package != null) { var pk1 = String(u.package).toUpperCase(); if (kbSeen[pk1] == null) { kbSeen[pk1] = 1; kbs.push(pk1); } }
+                    if (u.realKb != null) { var pk2 = String(u.realKb).toUpperCase(); if (kbSeen[pk2] == null) { kbSeen[pk2] = 1; kbs.push(pk2); } }
+                }
+            }
+            if (kbs.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessun pacchetto mancante per questa macchina: niente da marcare.'); return; }
+            var kbobj = {}; kbobj[nid] = kbs;
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osmark', mark: 'eol', machines: [{ id: nid, name: name }], kblist: kbobj });
+            pluginHandler.pkgmanager.pkgMsg('Marco «aggiornata» ' + name + ' (' + kbs.length + ' pacchetti nel registro «non-applicabili»)…');
+        } catch (eMkC) { console.log('pkgmanager osmark failed: ' + eMkC); }
+    };
+    obj.pkgOsMachUnmark = function (el) {
+        try {
+            var nid = el.getAttribute('data-mid');
+            var run = window.pkgmanagerOsScan;
+            if ((nid == null) || (run == null) || (run.machs == null) || (run.machs[nid] == null)) { return; }
+            var name = String(run.machs[nid].name || nid);
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osmark', mark: 'clear', machines: [{ id: nid, name: name }] });
+        } catch (eMkU) { console.log('pkgmanager osunmark failed: ' + eMkU); }
     };
 
     // v2.7.1: gruppo delle macchine SPUNTATE — l'installazione lavora sul
@@ -4454,6 +4499,23 @@ module.exports.pkgmanager = function (parent) {
         return null;
     };
 
+    // v2.15.0: TORNA INDIETRO — toglie la marca di una macchina dal registro
+    // non-applicabili (match fuzzy identico a naFor). Serve al tasto
+    // «Togli marca»: la macchina torna alla verita' del catalogo (se riceve
+    // ESU gli aggiornamenti tornano ad apparire come mancanti).
+    obj.naDel = function (machName) {
+        try {
+            if ((obj.na == null) || (machName == null) || (String(machName) == '')) { return false; }
+            var nL = String(machName).toLowerCase();
+            for (var nk in obj.na) {
+                if (obj.na[nk] == null) { continue; }
+                var kL = String(nk).toLowerCase();
+                if ((kL == nL) || (nL.indexOf(kL) == 0) || (kL.indexOf(nL) == 0)) { delete obj.na[nk]; obj.naSave(); obj.plog('non-applicabili: marca tolta a ' + nk); return true; }
+            }
+        } catch (eNa5) { }
+        return false;
+    };
+
     // v2.9.0: RESUME DELLE INSTALLAZIONI — il registro progresso viveva solo
     // in RAM: riavvio del server/plugin (update, crash) = pannello perso e
     // nessuna traccia di dove erano le macchine. Ogni run ora viene scritta
@@ -5024,6 +5086,10 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             if (grp.os == 'linux') { grp.storeDirName = 'os-updates-' + grp.codename; }
             var sdir = parent.path.join(obj.storePath, grp.storeDirName);
             grp.machNames = []; for (var mk in grp.machines) { grp.machNames.push(grp.machines[mk]); }
+            // v2.15.0: registro non-applicabili per macchina -> la vista sa
+            // chi e' «marcato aggiornata» (badge) e offre «Togli marca».
+            grp.machNa = {};
+            for (var mkN in grp.machines) { var naN = obj.naFor(grp.machines[mkN]); if (naN != null) { grp.machNa[mkN] = Object.keys(naN).length; } }
             for (var ui = 0; ui < grp.updates.length; ui++) {
                 var u2 = grp.updates[ui];
                 var full2 = parent.path.join(sdir, u2.file);
@@ -6152,6 +6218,33 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     try { obj.replyCatalog(session, null, 'Calcolo piano aggiornamenti fallito: ' + err); } catch (e3) { }
                 }
             })();
+            return;
+        }
+
+        // v2.15.0: «osmark» — MARCA «aggiornata» per singola macchina (bug
+        // EOL di Mauro: la macchina e' aggiornata fino a fine vita ma il
+        // catalogo elenca gli aggiornamenti post-EOL che WU non le offre
+        // piu' -> «Non Aggiornata: N pacchetti» per sempre). Scrive i KB
+        // mancanti della macchina nel registro non-applicabili
+        // (install-runs/na.json): il piano li salta come target. «clear»
+        // toglie la marca. Nessun rescan automatico (lo preme Mauro).
+        if (command.pluginaction == 'osmark') {
+            if (!isAdmin) { obj.plog('denied osmark for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            var mkm = command.machines;
+            if ((mkm == null) || (Array.isArray(mkm) !== true) || (mkm.length === 0)) { obj.replyCatalog(session, null, 'Nessuna macchina da marcare.'); return; }
+            var mAdd = 0; var mClear = 0;
+            for (var omi = 0; omi < mkm.length; omi++) {
+                var omn = String((mkm[omi] != null) ? (mkm[omi].name || '') : '');
+                if (omn == '') { continue; }
+                if (command.mark == 'clear') { if (obj.naDel(omn) === true) { mClear++; } continue; }
+                var oml = ((command.kblist != null) && (mkm[omi].id != null) && Array.isArray(command.kblist[mkm[omi].id])) ? command.kblist[mkm[omi].id] : [];
+                for (var omk = 0; omk < oml.length; omk++) { obj.naAdd(omn, oml[omk]); mAdd++; }
+            }
+            var mkmsg = ((command.mark == 'clear')
+                ? ('Marca «aggiornata» tolta da ' + mClear + ' macchina/e — premi «Scansiona macchine» per ricalcolare il piano.')
+                : (mAdd + ' pacchetti nel registro «non-applicabili» per quelle macchine: non saranno piu\' richiesti — premi «Scansiona macchine» per aggiornare la vista.'));
+            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsMark', ok: true, added: mAdd, cleared: mClear, msg: mkmsg }); } catch (eMk) { }
+            obj.plog('osmark: added=' + mAdd + ' cleared=' + mClear);
             return;
         }
 
