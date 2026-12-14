@@ -52,7 +52,11 @@ chk('D: card popolata con PASSO A e PASSO B (nome macchina)', (els['pkgmanagerOs
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
 obj.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok — 42 pacchetti Installed\nPASSO C: fine' });
 obj.pkgMsg = oldMsg;
-chk('D: risposta C -> SCALETTA COMPLETA, nessuna runcommand extra', (sentCmds.length === 3) && msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+chk('D: risposta C -> parte passo D (raggiungibilita HTTP dalla macchina)', (sentCmds.length === 4) && (sentCmds[3].responseid.indexOf('pkgm-diag-D-') === 0) && (sentCmds[3].cmds.indexOf('pkgstore.ashx') >= 0) && (sentCmds[3].cmds.indexOf('--connect-timeout 6') >= 0));
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responseid, nodeid: 'm1', result: 'PASSO D: HTTP OK (codice 000)\nPASSO D: fine' });
+obj.pkgMsg = oldMsg;
+chk('D: risposta D -> SCALETTA COMPLETA (canale e rete SANI)', (sentCmds.length === 4) && msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
 
 // ---- audit sistematico su TUTTI i passi
 const allPs = sentCmds.map((m) => m.cmds).join('\n');
@@ -101,7 +105,9 @@ chk('BR: risposta A -> passo B via bridge', (sentCmds.length === 2) && (sentCmds
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PASSO B: wusa VIVO' });
 chk('BR: risposta B -> passo C via bridge', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0));
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO C: DISM ok' });
-chk('BR: risposta C -> SCALETTA COMPLETA via bridge', msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
+chk('BR: risposta C -> passo D via bridge (raggiungibilita)', (sentCmds.length === 4) && (sentCmds[3].responseid.indexOf('pkgm-diag-D-') === 0));
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responseid, nodeid: 'm1', result: 'PASSO D: HTTP OK' });
+chk('BR: risposta D -> SCALETTA COMPLETA via bridge', msgs.some((m) => m.indexOf('SCALETTA COMPLETA') === 0));
 chk('BR: nessun TypeError nel bridge', !msgs.some((m) => m.indexOf('not a function') >= 0));
 
 console.log(FAIL ? 'DIAG: FAIL' : 'DIAG: TUTTI OK');

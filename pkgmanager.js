@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.25.0'; };
-    obj.version = '2.25.0';
+    obj.pkgClientVersion = function () { return '2.25.1'; };
+    obj.version = '2.25.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3017,7 +3017,16 @@ module.exports.pkgmanager = function (parent) {
                     cmds: [
                         "Write-Output 'PASSO C: avvio DISM in job (tetto 15s)'",
                         "$dJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Select-String -SimpleMatch 'Installed' }; if(Wait-Job $dJ -Timeout 15){ $cD=@(Receive-Job $dJ).Count; Write-Output ('PASSO C: DISM ok — '+$cD+' pacchetti Installed') } else { Stop-Job $dJ; Write-Output 'PASSO C: DISM oltre 15s — conteggio saltato' }; Remove-Job $dJ -Force -ErrorAction SilentlyContinue",
-                        "Write-Output 'PASSO C: fine — scaletta completa: canale SANO in questa modalità'"
+                        "Write-Output 'PASSO C: fine — DISM verificato'"
+                    ].join('; ')
+                },
+                {
+                    id: 'D', label: 'raggiungibilita HTTP del server DALLA MACCHINA (pkgstore.ashx)',
+                    cmds: [
+                        "Write-Output 'PASSO D: provo a raggiungere il server via HTTP (download .msu e ping passano da qui)'",
+                        "$mBase='" + pluginHandler.pkgmanager.pkgMachBase() + "'",
+                        "$prD=& curl.exe -ksS --connect-timeout 6 --max-time 12 -o NUL -w '%{http_code}' ($mBase+'/pkgstore.ashx') 2>$null; $cD=$LASTEXITCODE; $okD='HTTP OK (codice '+$prD+') — la macchina RAGGIUNGE il server: download e ping devono funzionare'; if($cD -ne 0){ $okD='curl exit '+$cD+' — la macchina NON raggiunge il server (rete/DNS): questo spiega installazioni mute e ping morti; rimedio: settings.plugins.pkgmanagerStoreUrl con un URL raggiungibile dalle macchine' }; Write-Output ('PASSO D: '+$okD)",
+                        "Write-Output 'PASSO D: fine — scaletta completa: canale e rete SANI in questa modalità'"
                     ].join('; ')
                 }
             ];
