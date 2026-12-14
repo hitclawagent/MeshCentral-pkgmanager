@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.2'; };
-    obj.version = '2.28.2';
+    obj.pkgClientVersion = function () { return '2.28.3'; };
+    obj.version = '2.28.3';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1096,7 +1096,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1565,7 +1565,7 @@ module.exports.pkgmanager = function (parent) {
             var bo = document.getElementById('LeftMenuOsUpdates');
             if (bo != null) bo.style.opacity = '1';
             pluginHandler.pkgmanager.pkgOsPluginRender();
-            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); pluginHandler.pkgmanager.pkgInstallStateRequest(); } } catch (e2) { } // v2.9.0: resume installazioni attive
+            try { if (typeof userinfo != 'undefined' && userinfo != null && userinfo.siteadmin === 0xFFFFFFFF) { pluginHandler.pkgmanager.pkgBinStatusRequest(); pluginHandler.pkgmanager.pkgLogTailRequest(); pluginHandler.pkgmanager.pkgInstallStateRequest(); pluginHandler.pkgmanager.pkgOsFetchStateRequest(); } } catch (e2) { } // v2.9.0: resume installazioni attive + v2.28.3: stato download persistente
         } catch (e) { console.log('pkgmanager osplugin open failed: ' + e); }
     };
 
@@ -2889,6 +2889,34 @@ module.exports.pkgmanager = function (parent) {
 
     // v2.2.7: AVANZAMENTO DOWNLOAD — riceve i progressi per-file di osfetch
     // (start/ok/fail/end) e li mostra nella sezione dedicata.
+    // v2.28.3: stato PERSISTENTE del download (sopravvive al reload della
+    // pagina: il server lo tiene e la pagina lo interroga ogni 3s mentre gira).
+    obj.pkgOsFetchState = function (server, message) {
+        try {
+            var st = (message != null) ? message.state : null;
+            if (st == null) { return; }
+            var first = ((window.pkgmanagerOsFetchProg == null) || (window.pkgmanagerOsFetchProg.serverStamp !== st.started));
+            if (first) {
+                window.pkgmanagerOsFetchProg = { running: st.running, done: st.done, total: st.ftot, rows: [], serverStamp: st.started, current: st.current };
+                if ((st.running === true) && (window.pkgmanagerFetchAnnounced !== st.started)) {
+                    window.pkgmanagerFetchAnnounced = st.started;
+                    pluginHandler.pkgmanager.pkgMsg('⏳ Download dello store IN CORSO (avviato alle ' + new Date(st.started).toLocaleTimeString() + '): ' + st.done + '/' + st.ftot + ((st.current != null) ? (' — file corrente: ' + st.current) : '') + ' — la scheda Avanzamento download segue il lavoro.');
+                }
+            } else {
+                var fp2 = window.pkgmanagerOsFetchProg;
+                fp2.running = st.running; fp2.done = st.done; fp2.total = st.ftot; fp2.current = st.current;
+            }
+            pluginHandler.pkgmanager.pkgOsFetchProgRender();
+            if (st.running === true) {
+                if (window.pkgmanagerFetchPoll == null) {
+                    window.pkgmanagerFetchPoll = setInterval(function () { try { pluginHandler.pkgmanager.pkgOsFetchStateRequest(); } catch (eFP0) { } }, 3000);
+                }
+            } else if (window.pkgmanagerFetchPoll != null) { try { clearInterval(window.pkgmanagerFetchPoll); } catch (eFP1) { } window.pkgmanagerFetchPoll = null; }
+        } catch (eFS) { }
+    };
+    obj.pkgOsFetchStateRequest = function () {
+        try { meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osfetchstate' }); } catch (eFS1) { }
+    };
     obj.pkgOsFetchProgress = function (server, message) {
         try {
             if (message == null) { return; }
@@ -2924,6 +2952,11 @@ module.exports.pkgmanager = function (parent) {
             var el = document.getElementById('pkgmanagerOsFetchProg');
             if (el == null) return;
             var fp = window.pkgmanagerOsFetchProg;
+            if ((fp != null) && (fp.running === true) && (fp.rows.length == 0)) { // v2.28.3: dopo un reload le righe per-file non ci sono, ma il download gira: scheda viva con lo stato server
+                var pctS = ((fp.total != null) && (fp.total > 0)) ? Math.round((fp.done / fp.total) * 100) : 0;
+                el.innerHTML = '<div style="margin-bottom:4px;color:#a60">⏳ Download in corso (stato server): <b>' + fp.done + '/' + fp.total + '</b> (' + pctS + '%)' + ((fp.current != null) ? ' — ' + EscapeHtml(fp.current) : '') + '</div><div style="color:#888">Il dettaglio per-file appare ai prossimi eventi della run.</div>';
+                return;
+            }
             if ((fp == null) || (fp.rows.length == 0)) { el.innerHTML = '<div style="color:#888">Nessun download in corso: seleziona i pacchetti in «Pacchetti rilevati» e premi «Scarica selezionati».</div>'; return; }
             var pct = ((fp.total != null) && (fp.total > 0)) ? Math.round((fp.done / fp.total) * 100) : 0;
             var x = ((fp.running ? '<div style="margin-bottom:4px">Download in corso: <b>' + fp.done + '/' + fp.total + '</b> (' + pct + '%)</div>' : '<div style="margin-bottom:4px;color:#080">Download completato: ' + fp.done + '/' + fp.total + '</div>') + '<div style="height:10px;background:#ddd;border-radius:5px;margin-bottom:6px"><div style="height:10px;background:#080;border-radius:5px;width:' + pct + '%"></div></div>');
@@ -6698,6 +6731,10 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // store (store/os-updates-<codename>/), poi ripete il piano aggiornato.
         // NON crea piu' bundle nel catalogo: la vista Aggiornamenti OS lavora
         // direttamente sul piano (elenco pacchetti + stato server).
+        if (command.pluginaction == 'osfetchstate') { // v2.28.3: stato del download interrogabile (sopravvive al reload della pagina)
+            try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsFetchState', state: obj.fetchState }); } catch (e) { }
+            return;
+        }
         if (command.pluginaction == 'osfetch') {
             if (!isAdmin) { obj.plog('denied osfetch for user ' + command.userid + ' (not full site admin)'); deny(); return; }
             // v2.7.2: LOCK di re-entry — due osfetch concorrenti (doppio click o
@@ -6706,6 +6743,11 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
             // file resta mezzo scaricato. Un download per volta sul server.
             if (obj.fetchBusy === true) { obj.plog('osfetch rifiutato: un download e gia in corso'); obj.replyCatalog(session, null, 'Un download e gia in corso su questo server: attendi la fine ( Avanzamento download ) e riprova.'); return; }
             obj.fetchBusy = true;
+            // v2.28.3: STATO PERSISTENTE del download — dopo un reload della
+            // pagina gli eventi di sessione non arrivano piu' al client: la
+            // pagina nuova chiede questo stato (osfetchstate) e la scheda
+            // Avanzamento download torna viva.
+            obj.fetchState = { running: true, started: Date.now(), ftot: 0, done: 0, current: null, skipped: 0 };
             var fmachs = command.machines;
             if ((fmachs == null) || (Array.isArray(fmachs) !== true) || (fmachs.length === 0)) { obj.fetchBusy = false; obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine» dalla vista Aggiornamenti OS.'); return; }
             var fskipped = [];
@@ -6725,7 +6767,9 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         if ((grp2.os != 'linux') && (!((grp2.os == 'windows') && (grp2.updates != null) && (grp2.updates.length > 0)))) { continue; }
                         for (var ui2 = 0; ui2 < grp2.updates.length; ui2++) { var u2p = grp2.updates[ui2]; if (u2p.fu === true) { continue; } if ((u2p.inStore !== true) && ((fsel == null) || (fsel[grp2.storeDirName + '/' + u2p.file] != null))) { ftot++; } }
                     }
+                    if ((obj.fetchState != null) && (obj.fetchState.running === true)) { obj.fetchState.ftot = ftot; } // v2.28.3
                     var sendProg = function (file, state, bytes, reason, ftotal) {
+                        try { if ((obj.fetchState != null) && (obj.fetchState.running === true)) { obj.fetchState.current = file; if (state == 'ok') { obj.fetchState.done = dlok; } if (state == 'fail') { obj.fetchState.skipped++; } } } catch (eFS0) { } // v2.28.3
                         try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsFetchProgress', total: ftot, done: dlok, current: file, state: state, bytes: (bytes || 0), reason: (reason || null), ftotal: (ftotal || null) }); } catch (e) { }
                     };
                     sendProg(null, 'start', 0, null); // running=true sul client
@@ -6821,6 +6865,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     try { obj.replyCatalog(session, null, 'Download aggiornamenti fallito: ' + err + ' — se il server e airgap usa «Esporta downloader…» nella vista Aggiornamenti OS.'); } catch (e3) { }
                 } finally {
                     obj.fetchBusy = false; // v2.7.2: lock rilasciato SEMPRE
+                    if (obj.fetchState != null) { obj.fetchState.running = false; obj.fetchState.finishedAt = Date.now(); } // v2.28.3
                 }
             })();
             return;

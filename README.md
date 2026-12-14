@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.2** — requires MeshCentral **1.3.1**
+Current version: **2.28.3** — requires MeshCentral **1.3.1**
+
+> **2.28.3**: osfetch progress PERSISTS across page reloads (Mauro: «li sta scaricando in background senza dare nessun avanzamento nella scheda e senza avvisare») — the download progress lived only in session events: after a reload (e.g. the plugin update itself) the new page received NOTHING while the server kept downloading. Now the server keeps a `fetchState` (running/started/ftot/done/current/skipped), answers the new `osfetchstate` plugin action, and the client asks for it at startup and every 3s while it runs: the «Avanzamento download» card is alive again after any reload («⏳ Download in corso (stato server): N/M — file corrente»), with a chat notice the first time a running download is discovered.
 
 > **2.28.2**: osfetch summary enriched (Mauro: «ha scaricato solo 5 su 11, gli altri non li scarica») — the summary message now carries the skip list INLINE in chat (`DETAGLIO: file (motivo) · file (motivo)…`, first 8 + count of the rest), so «scaricato solo N» can never be a dead end again: the reason for every non-downloaded file is right there. Note: UPGRADE (feature-update) rows are excluded by design from the .msu download — they live in their own UPGRADE box with the setup.exe runner.
 
