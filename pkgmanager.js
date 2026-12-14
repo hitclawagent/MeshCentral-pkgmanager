@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.1'; };
-    obj.version = '2.28.1';
+    obj.pkgClientVersion = function () { return '2.28.2'; };
+    obj.version = '2.28.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -6804,7 +6804,17 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     for (var giR = 0; giR < gkeys.length; giR++) { var grpR = plan.groups[gkeys[giR]]; if (grpR != null) { obj.osMachUpdCompute(grpR); obj.watchPrune(grpR); } } // v2.10.0: prune anche a fine download
                     sendProg(null, 'end', 0, null);
                     obj.plog('osfetch -> ' + dlok + ' scaricati, ' + fskipped.length + ' saltati');
-                    var opMsg = ((ftot == 0) ? 'Tutti i pacchetti selezionati sono già nello store: nessun download necessario.' : ('Scaricati ' + dlok + ' nuovi file nello store; ' + fskipped.length + ' saltati (dettaglio qui sotto).' + ((fsel != null) ? ' Selezione: ' + Object.keys(fsel).length + ' pacchetti.' : '')));
+                    // v2.28.2: i saltati in CHAT, non solo «qui sotto» nel pannello
+                    var skipDetail = '';
+                    if (fskipped.length > 0) {
+                        var partsS = [];
+                        for (var skI = 0; skI < Math.min(fskipped.length, 8); skI++) {
+                            var sK2 = fskipped[skI];
+                            partsS.push(((sK2.file != null) ? sK2.file : (sK2.machine || '?')) + ' (' + String(sK2.reason || '?').slice(0, 90) + ')');
+                        }
+                        skipDetail = ' DETTAGLIO: ' + partsS.join(' · ') + ((fskipped.length > 8) ? (' (+' + (fskipped.length - 8) + ' altri: dettaglio nel pannello)') : '');
+                    }
+                    var opMsg = ((ftot == 0) ? 'Tutti i pacchetti selezionati sono già nello store: nessun download necessario.' : ('Scaricati ' + dlok + ' nuovi file nello store; ' + fskipped.length + ' saltati.' + skipDetail + ((fsel != null) ? ' Selezione: ' + Object.keys(fsel).length + ' pacchetti.' : '')));
                     try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsPlan', plan: plan, opAck: opMsg }); } catch (e) { }
                 } catch (err) {
                     obj.plog('osfetch error: ' + err);

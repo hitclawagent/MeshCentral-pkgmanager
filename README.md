@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.1** — requires MeshCentral **1.3.1**
+Current version: **2.28.2** — requires MeshCentral **1.3.1**
+
+> **2.28.2**: osfetch summary enriched (Mauro: «ha scaricato solo 5 su 11, gli altri non li scarica») — the summary message now carries the skip list INLINE in chat (`DETAGLIO: file (motivo) · file (motivo)…`, first 8 + count of the rest), so «scaricato solo N» can never be a dead end again: the reason for every non-downloaded file is right there. Note: UPGRADE (feature-update) rows are excluded by design from the .msu download — they live in their own UPGRADE box with the setup.exe runner.
 
 > **2.28.1**: server-side fix (Mauro's log from home: `osfetch error: TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined`) — in `osPlanCompute` the store-name assignment ran AFTER the `continue` for missing `storeDirName`: a brand-new LINUX group (store dir not created yet — his home machine on a new codename, first osfetch) kept `storeDirName` undefined and the whole osfetch died with the TypeError before even reaching the Windows groups. Fixed the order (linux assignment first, with a `codename || 'linux'` fallback) and added a guard in the download loop (skip + explicit fskipped reason instead of a TypeError).
 
