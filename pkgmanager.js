@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.15.0'; };
-    obj.version = '2.15.0';
+    obj.pkgClientVersion = function () { return '2.16.0'; };
+    obj.version = '2.16.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1160,6 +1160,21 @@ module.exports.pkgmanager = function (parent) {
                         ir.machs[nidIR].lines.push(txt0);
                         ir.machs[nidIR].lastAt = Date.now(); // v2.7.0: attivita' = viva
                         if (ir.machs[nidIR].lines.join('\n').indexOf('__pkgmInstallDone') >= 0) { ir.machs[nidIR].done = true; }
+                        // v2.16.0: RIFIUTO dell'agente («Run commands can't execute,
+                        // no user session is available.» con la bella vista, o
+                        // «Run commands failed»): niente script, niente ping HTTP
+                        // — la run resterebbe aperta per sempre e la macchina
+                        // bloccata nel registro watch. Qui: run chiusa nel
+                        // pannello + ping done al server (watch rilasciato).
+                        if ((txt0.indexOf("can't execute") >= 0) || (txt0.indexOf('Run commands failed') >= 0)) {
+                            ir.machs[nidIR].done = true;
+                            try {
+                                var runS = window.pkgmanagerOsScan;
+                                var nmC = ((runS != null) && (runS.machs != null) && (runS.machs[nidIR] != null)) ? String(runS.machs[nidIR].name || nidIR) : nidIR;
+                                var purlC = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken || '') + '&op=instprog&rid=' + encodeURIComponent(message.responseid) + '&m=' + encodeURIComponent(nmC) + '&l=' + encodeURIComponent('__pkgmInstallDone');
+                                try { fetch(purlC, { method: 'GET' }); } catch (ePC) { }
+                            } catch (ePD) { }
+                        }
                         pluginHandler.pkgmanager.pkgInstallProgressRender();
                     }
                 }
@@ -2724,6 +2739,10 @@ module.exports.pkgmanager = function (parent) {
             var osfAdm = ((typeof userinfo != 'undefined') && (userinfo != null) && (userinfo.siteadmin === 0xFFFFFFFF));
             var x = '<div style="margin-bottom:8px;font-size:16px"><b>Aggiornamenti del sistema operativo</b> <span style="color:#888;font-weight:normal;font-size:12px">(inventario per macchina — scaricamento su questo server, installazione airgap in LAN)</span></div>' + pluginHandler.pkgmanager.pkgBinBanner();
             x += '<div id="pkgmanagerPlanSelWrap" style="margin-bottom:8px"></div>';
+            // v2.16.0: SPUNTA «bella vista» — le installazioni partono in modo
+            // VISIBILE sulla macchina (wusa/setup.exe senza /quiet, runAsUser
+            // UserOnly) invece che silenziose; richiede utente loggato.
+            x += '<div style="margin-bottom:6px"><label style="cursor:pointer;font-size:13px"><input type=checkbox id="pkgmanagerOsVerboseBox"' + ((window.pkgmanagerOsVerbose === true) ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsVerboseToggle(this)"> <b>Bella vista</b> (non silenzioso)</label> <span style="color:#888;font-size:12px">— se spuntata: le finestre di installazione appaiono SULLA MACCHINA (wusa, setup.exe) e vanno confermate lì; richiede un utente loggato, altrimenti l\'installazione viene rifiutata subito (niente run appese). Linux e Windows Update online non hanno finestre: l\'output completo arriva qui nel pannello.</span></div>';
             x += '<div style="margin-bottom:6px"><input type=button value="Scansiona macchine" onclick="pluginHandler.pkgmanager.pkgOsScan()"> ' + '<input type=button value="Aggiorna online (Windows Update)" onclick="pluginHandler.pkgmanager.pkgOsWuaInstall()" title="AGGIORNAMENTO COMPLETO via Windows Update Agent sulla macchina: e\' Windows stesso a cercare/scaricare/installare tutto cio\' che dichiara applicabile (LCU, SSU, .NET, Defender). Richiede macchine online. Riavvio manuale"> <input type=button value="Installa da store locale (airgap)" onclick="pluginHandler.pkgmanager.pkgOsPlanInstall()" title="Installa i .msu gia\' nello store del server (catalogo Microsoft) sulle macchine selezionate — la via per macchine senza internet"> ' + (osfAdm ? '<input type=button value="Ricalcola piano" onclick="pluginHandler.pkgmanager.pkgOsPlanRequest()" title="Ricalcola il piano senza riscansionare le macchine"> ' : '') + (osfAdm ? '<input type=button value="Esporta downloader…" title="Genera il downloader COMPILATO per la piattaforma scelta con l inventario della scansione incorporato: eseguilo su una macchina con internet, copia os-updates/ nello store (My Files) e importa il manifest — LA via per i server airgap (py = script Python)" onclick="pluginHandler.pkgmanager.pkgOsExportDownloader()"> ' : '') + '<input type=button value="Esporta report (.json)" onclick="pluginHandler.pkgmanager.pkgOsScanExport()"> <span id="pkgmanagerPlanMsg" style="color:#888"></span></div>';
             // v2.2.1: DUE RIQUADRI — sinistra macchine scansionate, destra pacchetti
             // rilevati (unici per release, deduplicati tra macchine) con selezione
@@ -2835,6 +2854,19 @@ module.exports.pkgmanager = function (parent) {
         for (var i = 0; i < w.length; i++) { if ((w[i] != null) && (w[i].nid != null)) { m[w[i].nid] = 1; } }
         return m;
     };
+    // v2.16.0: SPUNTA «bella vista» — alterna installazioni silenziose
+    // (default: tutto /quiet, come agente SYSTEM) e visibili (finestre sulla
+    // macchina, runAsUser UserOnly). Lo stato vive in window (non persiste
+    // tra refresh: default sicuro = silenzioso a ogni apertura pagina).
+    obj.pkgOsVerboseToggle = function (el) {
+        try {
+            window.pkgmanagerOsVerbose = ((el != null) && (el.checked === true));
+            pluginHandler.pkgmanager.pkgMsg(window.pkgmanagerOsVerbose
+                ? 'Bella vista ATTIVA: le finestre di installazione appariranno sulla macchina e andranno confermate lì (richiede utente loggato; senza, la run viene rifiutata subito). Linux e Windows Update online: output completo qui nel pannello.'
+                : 'Modalità silenziosa: nessuna finestra sulla macchina, tutto automatico.');
+        } catch (eVT) { console.log('pkgmanager verbose toggle failed: ' + eVT); }
+    };
+
     obj.pkgOsWuaInstall = function () {
         try {
             var plan = window.pkgmanagerOsPlan;
@@ -2868,6 +2900,9 @@ module.exports.pkgmanager = function (parent) {
             var hasD2Dialog = (typeof d2runBegin == 'function');
             var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
             var wuaBase = location.origin + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken);
+            // v2.16.0: bella vista per WUA = dettaglio per update (size MB):
+            // le API COM non hanno finestre, quindi qui la vista è output.
+            var wCoda = ((window.pkgmanagerOsVerbose === true) ? "$u.Title+' ('+[math]::Round($u.MaxDownloadSize/1MB,1)+' MB): in coda'" : "$u.Title+': in coda'");
             var ps = [
                 "$ErrorActionPreference='Continue'",
                 "$wbase='" + wuaBase + "'",
@@ -2890,7 +2925,7 @@ module.exports.pkgmanager = function (parent) {
                 "$sr=$searcher.Search('IsInstalled=0 and Type=''Software'' and IsHidden=0')",
                 "Write-Output ('__pkgmWuaFound:'+ $sr.Updates.Count); PING ('__pkgmWuaFound:'+ $sr.Updates.Count)",
                 "$coll=New-Object -ComObject Microsoft.Update.UpdateColl",
-                "foreach($u in $sr.Updates){ if($u.InstallationBehavior.CanRequestUserInput){Write-Output ($u.Title+': SALTATO (richiede input utente)'); PING ($u.Title+': SALTATO (richiede input utente)'); continue}; if(-not $u.EulaAccepted){$u.AcceptEula()|Out-Null}; [void]$coll.Add($u); Write-Output ($u.Title+': in coda'); PING ($u.Title+': in coda') }",
+                "foreach($u in $sr.Updates){ if($u.InstallationBehavior.CanRequestUserInput){Write-Output ($u.Title+': SALTATO (richiede input utente)'); PING ($u.Title+': SALTATO (richiede input utente)'); continue}; if(-not $u.EulaAccepted){$u.AcceptEula()|Out-Null}; [void]$coll.Add($u); Write-Output (" + wCoda + "); PING (" + wCoda + ") }",
                 "if($coll.Count -eq 0){try{ Stop-Job $wuJob -ErrorAction SilentlyContinue; Remove-Job $wuJob -Force -ErrorAction SilentlyContinue }catch{}; Write-Output 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; PING 'NESSUN AGGIORNAMENTO APPLICABILE — macchina aggiornata'; Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit}",
                 "$dl=$session.CreateUpdateDownloader();$dl.Updates=$coll; PING '__pkgmPhase: download in corso (puo richiedere minuti)...' ; $dr=$dl.Download()",
                 "Write-Output ('__pkgmWuaDownloaded:'+ $dr.ResultCode); PING ('__pkgmWuaDownloaded:'+ $dr.ResultCode)",
@@ -2906,7 +2941,7 @@ module.exports.pkgmanager = function (parent) {
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'wua');
             meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
-            pluginHandler.pkgmanager.pkgMsg('Aggiornamento ONLINE (Windows Update) avviato su ' + picked.length + ' macchina/e — ricerca/download/installazione decisi da Windows stesso; riavvio manuale.' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : ''));
+            pluginHandler.pkgmanager.pkgMsg('Aggiornamento ONLINE (Windows Update) avviato su ' + picked.length + ' macchina/e — ricerca/download/installazione decisi da Windows stesso; riavvio manuale.' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: dettagli completi di ogni KB qui nel pannello (Windows Update non ha finestre).' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : ''));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Aggiornamento online completato', 14400000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Aggiornamento online fallito: ' + e); }
     };
@@ -3728,7 +3763,7 @@ module.exports.pkgmanager = function (parent) {
                 "  $h=(Get-FileHash $o -Algorithm SHA384).Hash.ToLower()",
                 "  if($h -ne $f.s){Write-Output ($f.n+': ERR sha384 non corrisponde'); PING ($f.n+': ERR sha384 non corrisponde'); continue}",
                 "  Write-Output ($f.n+': installazione in corso...'); PING ($f.n+': installazione in corso...')",
-                "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" /quiet /norestart') -Wait -PassThru",
+                "  $p=Start-Process wusa.exe -ArgumentList ('\"'+$o+'\" " + ((window.pkgmanagerOsVerbose === true) ? "/norestart" : "/quiet /norestart") + "') -Wait -PassThru", // v2.16.0: bella vista = wusa SENZA /quiet (dialog visibile sulla macchina, va confermato lì)
                 "  $c=$p.ExitCode; $o2=''",
                 "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU')}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+')')}",
                 "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",
@@ -3738,8 +3773,11 @@ module.exports.pkgmanager = function (parent) {
                 "try{ Stop-Job $cbsJob -ErrorAction SilentlyContinue; Remove-Job $cbsJob -Force -ErrorAction SilentlyContinue }catch{}"
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines);
-            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
-            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            // v2.16.0: bella vista = runAsUser 2 (UserOnly): senza utente loggato
+            // l'agente RIFIUTA subito (risposta visibile nel pannello, run chiusa
+            // dal client) invece di lasciare wusa appeso in sessione 0.
+            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: responseid, timeout: 1800 });
+            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla macchina e va confermata lì; senza utente loggato la run viene rifiutata.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione Windows completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install Windows fallita: ' + e); }
             return; }
@@ -3762,7 +3800,7 @@ module.exports.pkgmanager = function (parent) {
             }
             var debs = have.map(function (u2) { return '/tmp/' + u2.file; });
             parts.push('p "__pkgmPhase: dpkg -i in corso (' + debs.length + ' deb)" && sudo -n dpkg -i ' + debs.join(' ') + ' ; p "__pkgmPhase: dpkg terminato"');
-            var cmd = pingFn + 'p "__pkgmPhase: avvio installazione (' + have.length + ' deb)" ; ' + parts.join(' && ') + ' ; echo __pkgmInstallDone ; p "__pkgmInstallDone"'; // v2.7.0: ping + marker (marker sempre emesso anche se dpkg fallisce)
+            var cmd = ((window.pkgmanagerOsVerbose === true) ? 'set -x; ' : '') + pingFn + 'p "__pkgmPhase: avvio installazione (' + have.length + ' deb)" ; ' + parts.join(' && ') + ' ; echo __pkgmInstallDone ; p "__pkgmInstallDone"'; // v2.7.0: ping + marker (marker sempre emesso anche se dpkg fallisce); v2.16.0: bella vista = set -x (output completo di ogni comando)
             // v2.0.9: solo le macchine SCELTE (checkbox per gruppo) e online;
             // offline vengono segnalate ma escluse (il server rifiuterebbe).
             var picked = [], skippedOff = [], notSel = [];
@@ -3785,8 +3823,10 @@ module.exports.pkgmanager = function (parent) {
                 return;
             }
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid2, 'Linux', online, grp.machines);
+            // v2.16.0: linux resta come agente (sudo -n non da utente loggato);
+            // la bella vista qui è l'output completo (set -x), già nel pannello.
             meshserver.send({ action: 'runcommands', nodeids: online, type: 3, cmds: cmd, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
-            pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Installazione aggiornamenti (' + grp.distro + ' ' + grp.ver + ') avviata su ' + online.length + ' macchina/e — ' + have.length + ' pacchetti' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: output completo di ogni comando qui nel pannello (Linux non ha finestre).' : '') + ((missCnt > 0) ? (' (' + missCnt + ' NON nello store: scaricali prima)') : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione aggiornamenti completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install fallito: ' + e); }
     };
@@ -3882,7 +3922,7 @@ module.exports.pkgmanager = function (parent) {
                 "$setup=$drv+':\\setup.exe'",
                 "if(-not (Test-Path $setup)){ try{ Dismount-DiskImage -ImagePath $o -ErrorAction SilentlyContinue }catch{}; FAIL 'ERR setup.exe assente nell ISO (media incompleto o non Windows)' }",
                 "$btJob=Start-Job -ScriptBlock { param($pf) while($true){ Start-Sleep -Seconds 30; $bt=0; try{ $bt=[math]::Round(((Get-ChildItem (Join-Path $env:SystemDrive 'Windows.~BT') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum/1MB),1) }catch{}; & curl.exe -ksS --max-time 5 ($pf+[uri]::EscapeDataString('setup: '+$bt+' MB preparati in Windows.~BT')) 2>$null | Out-Null } } -ArgumentList $purl",
-                "$p=Start-Process $setup -ArgumentList '/auto upgrade /quiet /noreboot /eula accept /dynamicupdate disable' -Wait -PassThru",
+                "$p=Start-Process $setup -ArgumentList '" + ((window.pkgmanagerOsVerbose === true) ? "/auto upgrade /noreboot /eula accept /dynamicupdate disable" : "/auto upgrade /quiet /noreboot /eula accept /dynamicupdate disable") + "' -Wait -PassThru", // v2.16.0: bella vista = wizard setup.exe visibile sulla macchina (senza /quiet)
                 "try{ Stop-Job $btJob -ErrorAction SilentlyContinue; Remove-Job $btJob -Force -ErrorAction SilentlyContinue }catch{}",
                 "try{ Dismount-DiskImage -ImagePath $o -ErrorAction SilentlyContinue }catch{}",
                 "$c=$p.ExitCode; $o2=''",
@@ -3891,8 +3931,10 @@ module.exports.pkgmanager = function (parent) {
                 "Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'"
             ].join('; ');
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'fu');
-            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
-            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            // v2.16.0: bella vista = runAsUser 2 (UserOnly): wizard setup.exe
+            // visibile; senza utente loggato l'agente rifiuta subito (run chiusa).
+            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: responseid, timeout: 14400 });
+            pluginHandler.pkgmanager.pkgMsg('Upgrade OFFLINE avviato su ' + picked.length + ' macchina/e (' + fu.file + ' → ' + fu.version + ', setup.exe /auto upgrade — app/dati restano). Ogni macchina scarica la ISO: per non saturare la LAN meglio UNA alla volta. Riavvio MANUALE al termine, poi «Scansiona macchine».' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: il wizard di setup.exe appare sulla macchina e va confermato lì; senza utente loggato la run viene rifiutata.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Upgrade offline completato', 14400000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Upgrade offline fallito: ' + e); }
     };

@@ -1,0 +1,105 @@
+// v2.16.0 — SPUNTA «bella vista» (Mauro): installazioni silent oppure in
+// bella vista. Test funzionale dei QUATTRO flussi dal vero (entry-point
+// client con mock window/plan/meshserver/d2runBegin, stub pkgInstallRunBegin
+// perché il render usa il DOM):
+//   WUA  : silent = coda senza MB ; vista = coda con size MB ; runAsUser 0 sempre
+//   .msu : silent = wusa con /quiet + runAsUser 0 ; vista = SENZA /quiet + runAsUser 2
+//   linux: silent = senza set -x ; vista = con set -x ; runAsUser 0 sempre
+//   ISO  : silent = setup con /quiet + runAsUser 0 ; vista = SENZA /quiet + runAsUser 2
+//   rifiuto agente («can't execute») -> run done + ping done al server (watch libero)
+const fs = require('fs'), path = require('path'), osm = require('os');
+const tmp = fs.mkdtempSync(path.join(osm.tmpdir(), 'pkgm-verbose-'));
+const parent = { fs, path, parent: { datapath: tmp, config: { settings: { plugins: {} } } }, db: { getPlugins: (cb) => cb(null, []) } };
+const obj = require(path.join(__dirname, '..', 'pkgmanager.js')).pkgmanager(parent);
+obj.ensureBinaries = function () { };
+let FAIL = 0;
+const chk = (n, c) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + n); if (!c) FAIL = 1; };
+
+const els = {};
+global.document = { getElementById: function (id) { if (els[id] == null) { els[id] = { innerHTML: '', innerText: '' }; } return els[id]; } };
+global.EscapeHtml = function (x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+global.pluginHandler = { pkgmanager: obj };
+let sentCmds = [], sentPing = [];
+global.meshserver = { send: (m) => sentCmds.push(m) };
+global.nodes = { m1: { _id: 'm1', conn: 1 } };
+global.location = { origin: 'http://test' };
+global.d2runBegin = (ids) => 'rT';
+global.fetch = function (u) { sentPing.push(String(u)); return Promise.resolve({ catch: function () { } }); };
+let regBegin = [];
+obj.pkgInstallRunBegin = function (rid, kind, ids, machs, mode) { regBegin.push({ rid: rid, mode: mode }); };
+obj.pkgOsMachGroupAutoSwitch = function () { return null; };
+
+const gWin = function () {
+    return { os: 'windows', distro: 'Microsoft Windows 10 Pro', ver: '22H2 (19045)', displayVer: '22H2', storeDirName: 'os-updates-windows', machines: { m1: 'PC1' }, machNa: {}, machUpd: { m1: { missing: 1, avail: 1 } }, updates: [
+        { package: 'KB5143583', realKb: null, file: 'KB5143583.msu', url: 'http://c/x.msu', size: 100, sha384: 'a'.repeat(96), inStore: true, targets: { m1: 1 } }
+    ] };
+};
+const gLin = function () {
+    return { os: 'linux', distro: 'Debian GNU/Linux', ver: '12', displayVer: '12', codename: 'bookworm', storeDirName: 'os-updates-bookworm', machines: { m1: 'DEB1' }, updates: [
+        { package: 'curl', version: '1:1', file: 'curl_1_amd64.deb', url: 'http://s/curl.deb', size: 100, sha384: 'b'.repeat(96), inStore: true, targets: { m1: 1 } }
+    ] };
+};
+const gFu = function () {
+    var g = gWin();
+    g.updates.push({ fu: true, package: 'UPGRADE', version: '23H2', title: 'Upgrade', file: 'win10.iso', isoDir: 'os-updates-windows', size: 5000000000, sha384: 'c'.repeat(96), inStore: true, targets: { m1: 1 } });
+    return g;
+};
+const setWindow = function (g, os, verbose) {
+    global.window = { pkgmanagerOsPlan: { groups: { 'g1': g }, groupKeys: ['g1'], skipped: [] }, pkgmanagerOsPlanSel: 'g1', pkgmanagerOsMachSel: { m1: true }, pkgmanagerToken: 'TOK', pkgmanagerInstallRuns: {}, pkgmanagerOsScan: { machs: { m1: { name: 'PC1', os: os, info: [], got: true, items: [] } } }, pkgmanagerPluginVersion: obj.pkgClientVersion() };
+    if (verbose != null) { global.window.pkgmanagerOsVerbose = verbose; }
+};
+const rc = () => sentCmds.filter((m) => (m != null) && (m.action === 'runcommands'));
+const clear = () => { sentCmds = []; sentPing = []; regBegin = []; };
+
+// ===== WUA =====
+setWindow(gWin(), 'windows', false); clear(); obj.pkgOsWuaInstall();
+chk('WUA silent: runAsUser 0', rc().length === 1 && rc()[0].runAsUser === 0);
+chk('WUA silent: coda SENZA MB', rc()[0].cmds.indexOf('MaxDownloadSize') < 0);
+setWindow(gWin(), 'windows', true); clear(); obj.pkgOsWuaInstall();
+chk('WUA vista: coda CON size MB', rc().length === 1 && rc()[0].cmds.indexOf('MaxDownloadSize') >= 0);
+chk('WUA vista: runAsUser resta 0 (COM senza finestre)', rc()[0].runAsUser === 0);
+
+// ===== .msu airgap =====
+setWindow(gWin(), 'windows', false); clear(); obj.pkgOsPlanInstall();
+chk('.msu silent: wusa con /quiet', rc().length === 1 && rc()[0].cmds.indexOf('/quiet /norestart') >= 0);
+chk('.msu silent: runAsUser 0', rc()[0].runAsUser === 0);
+setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();
+chk('.msu vista: wusa SENZA /quiet (dialog visibile)', rc().length === 1 && rc()[0].cmds.indexOf('/quiet') < 0 && rc()[0].cmds.indexOf('/norestart') >= 0);
+chk('.msu vista: runAsUser 2 (UserOnly)', rc()[0].runAsUser === 2);
+
+// ===== linux =====
+setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();
+chk('linux silent: senza set -x, runAsUser 0', rc().length === 1 && rc()[0].cmds.indexOf('set -x;') < 0 && rc()[0].runAsUser === 0);
+setWindow(gLin(), 'linux', true); clear(); obj.pkgOsPlanInstall();
+chk('linux vista: con set -x (output completo)', rc().length === 1 && rc()[0].cmds.indexOf('set -x;') === 0);
+chk('linux vista: runAsUser resta 0 (sudo -n da agente)', rc()[0].runAsUser === 0);
+
+// ===== ISO =====
+setWindow(gFu(), 'windows', false); clear(); obj.pkgOsFuInstall();
+chk('ISO silent: setup con /quiet, runAsUser 0', rc().length === 1 && rc()[0].cmds.indexOf("/auto upgrade /quiet /noreboot") >= 0 && rc()[0].runAsUser === 0);
+setWindow(gFu(), 'windows', true); clear(); obj.pkgOsFuInstall();
+chk('ISO vista: setup SENZA /quiet (wizard visibile)', rc().length === 1 && rc()[0].cmds.indexOf('/quiet') < 0 && rc()[0].cmds.indexOf('/auto upgrade /noreboot') >= 0);
+chk('ISO vista: runAsUser 2 (UserOnly)', rc()[0].runAsUser === 2);
+
+// ===== rifiuto agente -> run chiusa + ping done (watch libero) =====
+setWindow(gWin(), 'windows', true); clear();
+obj.pkgInstallRunBegin('rT', 'Windows', ['m1'], { m1: 'PC1' }, 'wua');
+const ir = global.window.pkgmanagerInstallRuns['rT'] = { rid: 'rT', machs: {}, meta: null };
+ir.machs['m1'] = { seq: 0, lines: [], done: false };
+obj.pkgD2Receive({ responseid: 'rT', nodeid: 'm1', result: "Run commands can't execute, no user session is available." });
+chk('rifiuto agente: run chiusa nel pannello', ir.machs['m1'].done === true);
+chk('rifiuto agente: ping done al server (watch rilasciato)', sentPing.some((u) => u.indexOf('op=instprog&rid=rT') >= 0 && u.indexOf('m=PC1') >= 0 && u.indexOf('l=__pkgmInstallDone') >= 0));
+
+// ===== toggle + sorgente =====
+obj.pkgOsVerboseToggle({ checked: true });
+chk('toggle ON: window flag true', global.window.pkgmanagerOsVerbose === true);
+obj.pkgOsVerboseToggle({ checked: false });
+chk('toggle OFF: window flag false (default sicuro)', global.window.pkgmanagerOsVerbose === false);
+const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
+chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOsVerboseBox') >= 0);
+chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
+chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
+chk('S: runAsUser UserOnly nei 2 flussi GUI', (src.split('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)').length === 3));
+chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
+console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');
+process.exit(FAIL);
