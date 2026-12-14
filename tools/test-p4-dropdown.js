@@ -52,6 +52,7 @@ chk('P4: specifica per macchina (versione) resta nella riga', mh.indexOf('22H2 (
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
 chk('P4: formula label con gate per famiglia (solo linux con ver)', /var label = g\.distro \+ \(\(g\.os != 'linux'\) \? '' :/.test(src));
 chk('P4: gLbl stessa regola del menu', /gLbl = \(\(gM\.distro \|\| ''\) \+ \(\(gM\.os == 'linux'\)/.test(src));
-chk('P4: versione 2.13.0', src.indexOf("return '2.13.0'") >= 0);
+const VER = String((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')) || {}).version || '');
+chk('P4: versione del config presente nel sorgente', (VER !== '') && (src.indexOf("return '" + VER + "'") >= 0));
 console.log(FAIL ? 'P4: FAIL' : 'P4: TUTTI OK');
 process.exit(FAIL);

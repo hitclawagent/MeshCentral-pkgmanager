@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.13.0'; };
-    obj.version = '2.13.0';
+    obj.pkgClientVersion = function () { return '2.14.0'; };
+    obj.version = '2.14.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4831,7 +4831,51 @@ module.exports.pkgmanager = function (parent) {
     // (sistemi identici a livelli diversi convergono al piu' recente), e
     // verifica di ogni .deb nello store (inStore + sha384). Windows/macOS:
     // gruppo segnalato ma senza update deducibili (best effort).
-    obj.osPlanCompute = async function (fmachs, fget, fskipped) {
+    // v2.14.0 (P5 Mauro: «attualmente ho 3 cartelle di os-updates-windows una
+// per ogni service pack, facciamone una unica, per sistema operativo»):
+// migrazione AUTOMATICA e IDEMPOTENTE dello store Windows. I .msu delle
+// vecchie cartelle os-updates-windows-<SP> vengono SPOSTATI nell'unica
+// os-updates-windows/ (che e' anche la dir dell'ISO di upgrade); stesso
+// nome gia' presente = vince il piu' grande (il gate size direbbe
+// «troncato» al piu' piccolo); le vecchie cartelle vuote vengono
+// rimosse. Non tocca os-updates-<codename> (linux), l'ISO, i file sciolti
+// nella radice dello store, ne' le altre cartelle. Chiamata da
+// osPlanCompute: piano E osfetch migrano prima di calcolare.
+obj.osWinStoreMigrate = function () {
+    var moved = 0;
+    try {
+        if (!parent.fs.existsSync(obj.storePath)) { return 0; }
+        var uni = parent.path.join(obj.storePath, 'os-updates-windows');
+        var names = parent.fs.readdirSync(obj.storePath);
+        for (var i = 0; i < names.length; i++) {
+            if (!/^os-updates-windows-.+$/i.test(names[i])) { continue; }
+            var dirL = parent.path.join(obj.storePath, names[i]);
+            try {
+                if (!parent.fs.statSync(dirL).isDirectory()) { continue; }
+                if (!parent.fs.existsSync(uni)) { parent.fs.mkdirSync(uni, { recursive: true }); }
+                var files = parent.fs.readdirSync(dirL);
+                for (var j = 0; j < files.length; j++) {
+                    var from = parent.path.join(dirL, files[j]);
+                    var to = parent.path.join(uni, files[j]);
+                    try {
+                        if (parent.fs.existsSync(to)) {
+                            var sTo = parent.fs.statSync(to).size, sFrom = parent.fs.statSync(from).size;
+                            if (sTo >= sFrom) { parent.fs.unlinkSync(from); moved++; continue; } // stesso nome: resta il piu' grande/integro
+                            parent.fs.unlinkSync(to); // il presente e' piu' piccolo: vince il nuovo
+                        }
+                        parent.fs.renameSync(from, to); moved++;
+                    } catch (eF2) { }
+                }
+                try { if (parent.fs.readdirSync(dirL).length == 0) { parent.fs.rmdirSync(dirL); } } catch (eRm) { }
+            } catch (eD) { }
+        }
+        if (moved > 0) { obj.plog('store unificato: ' + moved + ' file spostati in os-updates-windows/ (vecchie cartelle per service pack svuotate/rimosse)'); }
+    } catch (e) { obj.plog('store migrate fallito: ' + e); }
+    return moved;
+};
+
+obj.osPlanCompute = async function (fmachs, fget, fskipped) {
+        obj.osWinStoreMigrate(); // v2.14.0: lo store Windows UNICO prima di calcolare (vecchie cartelle SP -> os-updates-windows/)
         var zlib2 = zlib;
         var fhasDpkg = false; try { if (childProcess != null) { childProcess.execFileSync('dpkg', ['--version'], { stdio: 'ignore' }); fhasDpkg = true; } } catch (e) { }
         var fverGe = function (a, b) { if (a === b) { return true; } if (fhasDpkg) { try { childProcess.execFileSync('dpkg', ['--compare-versions', String(a), 'ge', String(b)], { stdio: 'ignore' }); return true; } catch (e) { return false; } } return (verDebCmp(a, b) >= 0); };
@@ -4951,7 +4995,7 @@ module.exports.pkgmanager = function (parent) {
         var gkeys = Object.keys(groupsBy).sort();
         for (var gi = 0; gi < gkeys.length; gi++) {
             var grp = groupsBy[gkeys[gi]];
-            if (grp.os == 'windows') { grp.storeDirName = 'os-updates-windows' + ((grp.displayVer != null) && (grp.displayVer != '') ? ('-' + grp.displayVer.toLowerCase()) : ''); }
+            if (grp.os == 'windows') { grp.storeDirName = 'os-updates-windows'; } // v2.14.0 (P5 Mauro): UN SOLO store per famiglia Windows — niente piu' cartelle per service pack: SP e build cambiano con gli aggiornamenti, la cartella e' del sistema operativo (i vecchi file vengono migrati da osWinStoreMigrate)
             if (grp.storeDirName == null) { continue; } // v2.2.10: solo gruppi con store (linux+windows); macOS resta best effort
             if (grp.os == 'linux') { grp.storeDirName = 'os-updates-' + grp.codename; }
             var sdir = parent.path.join(obj.storePath, grp.storeDirName);
@@ -5269,7 +5313,7 @@ module.exports.pkgmanager = function (parent) {
             // v2.10.3: DEDUP PER URL (vedi nel loop fdx) — una riga sola per
             // stesso file, e come nome vince quello gia' presente nello store.
             var seenUrl = {};
-            var sdirW = parent.path.join(obj.storePath, 'os-updates-windows' + (((dv != null) && (dv != '')) ? ('-' + dv.toLowerCase()) : ''));
+            var sdirW = parent.path.join(obj.storePath, 'os-updates-windows'); // v2.14.0: store UNICO per famiglia windows (il name-pick v2.10.3 guarda qui; le righe di release diverse convivono nella stessa cartella)
             var shown = Math.min(cand.length, CATALOG_CAP);
             for (var ci = 0; ci < shown; ci++) {
                 var c = cand[ci];
@@ -5302,6 +5346,26 @@ module.exports.pkgmanager = function (parent) {
                     // vince quello GIÀ presente e integro nello store — i file
                     // f1/f2 già scaricati restano validi.
                     var stOk = function (fname) { try { var stq = parent.fs.statSync(parent.path.join(sdirW, fname)); return (stq.isFile() && (stq.size > 0) && ((realSize == null) || (realSize <= 0) || (stq.size >= realSize))); } catch (eq) { return false; } };
+                    // v2.14.0 (P5): il nome atteso vale per realKb, NON per
+                    // indice del dialog — DownloadDialog elenca i .msu della
+                    // riga multi (.NET 3.5+4.8+4.8.1) in ordine NON stabile:
+                    // quando il 4.8 arriva per secondo, il nome _f2_ atteso non
+                    // esiste e il file gia' presente nello store tornava
+                    // «mancante» (loop di download). Se il nome atteso manca ma
+                    // nello store UNICO esiste un .msu con lo stesso realKb e
+                    // integro (size >= reale), vince quello: i f1/f2 di Mauro
+                    // restano validi in qualunque ordine li elenchi il catalogo.
+                    if ((realKb != null) && !stOk(file2)) {
+                        try {
+                            var entS = parent.fs.readdirSync(sdirW);
+                            for (var sSi = 0; sSi < entS.length; sSi++) {
+                                var sNm = String(entS[sSi]);
+                                if (!/\.msu$/i.test(sNm)) { continue; }
+                                if (sNm.toLowerCase().indexOf(String(realKb).toLowerCase()) < 0) { continue; }
+                                if (stOk(sNm)) { file2 = entS[sSi]; break; }
+                            }
+                        } catch (eS) { }
+                    }
                     var keyUrl = String(url2).toLowerCase();
                     var kept = seenUrl[keyUrl];
                     if (kept != null) {
@@ -6104,7 +6168,7 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     sendProg(null, 'start', 0, null); // running=true sul client
                     for (var gi = 0; gi < gkeys.length; gi++) {
                         var grp = plan.groups[gkeys[gi]];
-                        if (grp.os != 'linux') { if ((grp.os == 'windows') && (grp.updates != null) && (grp.updates.length > 0)) { grp.storeDirName = grp.storeDirName || ('os-updates-windows' + ((grp.displayVer != null) && (grp.displayVer != '') ? ('-' + grp.displayVer.toLowerCase()) : '')); } else { continue; } }
+                        if (grp.os != 'linux') { if ((grp.os == 'windows') && (grp.updates != null) && (grp.updates.length > 0)) { grp.storeDirName = grp.storeDirName || 'os-updates-windows'; } else { continue; } }
                         var sdir = parent.path.join(obj.storePath, grp.storeDirName);
                         try { parent.fs.mkdirSync(sdir, { recursive: true }); } catch (e) { }
                         for (var ui = 0; ui < grp.updates.length; ui++) {
