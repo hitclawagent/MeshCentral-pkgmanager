@@ -69,6 +69,7 @@ chk('.msu silent: PROBE di raggiungibilita a inizio script', rc()[0].cmds.indexO
 chk('.msu silent: PROBE fallita -> messaggio PROBLEMA DI RETE + skip', rc()[0].cmds.indexOf('PROBLEMA DI RETE') >= 0);
 chk('.msu silent: download curl con tetto 600s', rc()[0].cmds.indexOf('--connect-timeout 8 --max-time 600') >= 0);
 chk('.msu silent: BITS in job con tetto 120s', rc()[0].cmds.indexOf('Wait-Job $bJ -Timeout 120') >= 0);
+chk('.msu silent: download curl SILENZIATO (2>$null) senza spunta', rc()[0].cmds.indexOf('-o $o $u 2>$null; if($LASTEXITCODE -eq 0)') >= 0);
 chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
 chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
 setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();

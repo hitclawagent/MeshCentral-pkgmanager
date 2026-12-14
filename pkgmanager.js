@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.26.0'; };
-    obj.version = '2.26.0';
+    obj.pkgClientVersion = function () { return '2.27.0'; };
+    obj.version = '2.27.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1096,7 +1096,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -1237,6 +1237,14 @@ module.exports.pkgmanager = function (parent) {
             p.results[nid] = ((p.results[nid] == null) ? '' : (String(p.results[nid]) + '\n')) + txt;
 
         } catch (e) { }
+    };
+
+    // v2.27.0: base64 UTF-8 (browser + node) per il launcher della finestra
+    // PowerShell visibile (bella vista CLI).
+    obj.pkgB64u = function (str) {
+        try { return btoa(unescape(encodeURIComponent(String(str)))); } catch (eB0) { }
+        try { return Buffer.from(String(str), 'utf8').toString('base64'); } catch (eB1) { }
+        return '';
     };
 
     // v2.25.0: URL base raggiungibile dalle MACCHINE (pings + download .msu).
@@ -4021,7 +4029,7 @@ module.exports.pkgmanager = function (parent) {
                 " try{",
                 "  PING ($f.n+': download in corso')",
                 "  $u=$base+[uri]::EscapeDataString($f.n); $dl=$false; $errD=''",
-"  & curl.exe -ksS -f --connect-timeout 8 --max-time 600 -o $o $u 2>$null; if($LASTEXITCODE -eq 0){$dl=$true}else{$errD=('curl1('+$LASTEXITCODE+')')}", // v2.25.0: tetto 10 min per attempt (prima curl poteva restare appeso per sempre su rete che droppa)
+"  & curl.exe -ksS -f --connect-timeout 8 --max-time 600 -o $o $u" + ((window.pkgmanagerOsVerbose === true) ? '' : ' 2>$null') + "; if($LASTEXITCODE -eq 0){$dl=$true}else{$errD=('curl1('+$LASTEXITCODE+')')}", // v2.25.0 tetto 10 min/attempt; v2.27.0 in bella vista il progresso di curl resta VISIBILE nella finestra
                 "  if(-not $dl){ Remove-Item $o -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; & curl.exe -ksS -f --connect-timeout 8 --max-time 600 -o $o $u 2>$null; if($LASTEXITCODE -eq 0){$dl=$true}else{$errD=($errD+'+curl2('+$LASTEXITCODE+')')} }",
                 "  if(-not $dl){ Remove-Item $o -ErrorAction SilentlyContinue; Import-Module BitsTransfer -ErrorAction SilentlyContinue; $bJ=Start-Job -ScriptBlock { param($u2,$o2) Import-Module BitsTransfer -ErrorAction SilentlyContinue; Start-BitsTransfer -Source $u2 -Destination $o2 }; if(Wait-Job $bJ -Timeout 120){ $dl=(Test-Path $o) } else { Stop-Job $bJ; $errD=($errD+'+bits-timeout') }; Remove-Job $bJ -Force -ErrorAction SilentlyContinue }", // v2.25.0: BITS (che puo' restare appeso minuti) ora in job con tetto 120s
 "  if(-not $dl){ Remove-Item $o -ErrorAction SilentlyContinue; Import-Module BitsTransfer -ErrorAction SilentlyContinue; Start-BitsTransfer -Source $u -Destination $o -ErrorAction Stop; $dl=(Test-Path $o) }",
@@ -4044,7 +4052,26 @@ module.exports.pkgmanager = function (parent) {
             // v2.16.0: bella vista = runAsUser 2 (UserOnly): senza utente loggato
             // l'agente RIFIUTA subito (risposta visibile nel pannello, run chiusa
             // dal client) invece di lasciare wusa appeso in sessione 0.
-            meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0), reply: true, responseid: responseid, timeout: 1800 });
+            // v2.27.0: BELLA VISTA CLI (idea di Mauro) — invece di eseguire lo
+            // script DENTRO l'agente (che bufferizza l'output e nasconde tutto),
+            // si scrive lo script completo su %TEMP% e si apre una finestra
+            // PowerShell VISIBILE sulla console che lo esegue: download con la
+            // barra di curl, wusa, verdetti — TUTTO sott'occhio, live. La
+            // finestra resta aperta (-NoExit) e continua a pingare il pannello.
+            if (window.pkgmanagerOsVerbose === true) {
+                var psWin = "$host.UI.RawUI.WindowTitle='PKG Manager — installazione (chiudi a fine lavoro)';\n" + ps;
+                var launcher = [
+                    "$b='" + pluginHandler.pkgmanager.pkgB64u(psWin) + "'",
+                    "$f=Join-Path $env:TEMP ('pkgm-'+$rid+'.ps1')",
+                    "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
+                    "Start-Process powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File',$f)",
+                    "Write-Output ('FINESTRA APERTA sulla CONSOLE: powershell esegue l installazione completa ('+$f+') — download con barra, wusa e verdetti visibili live. Ping al pannello attivi.')",
+                    "PING ('bella vista CLI: finestra powershell aperta con lo script completo')"
+                ].join('; ');
+                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 2, reply: true, responseid: responseid, timeout: 120 });
+            } else {
+                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
+            }
             pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla CONSOLE della macchina (non in RDP) e va confermata lì; senza utente loggato la run viene rifiutata. Il log wusa e la verifica DISM arrivano qui.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione Windows completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install Windows fallita: ' + e); }

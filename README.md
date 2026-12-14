@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.26.0** — requires MeshCentral **1.3.1**
+Current version: **2.27.0** — requires MeshCentral **1.3.1**
+
+> **2.27.0**: BELLA VISTA CLI (Mauro's own design: «esegui come utente una cli di powershell… così abbiamo tutto sott'occhio») — in Bella vista the install no longer runs INSIDE the agent (which buffers the output and hides everything). The runcommand writes the complete install script to `%TEMP%\pkgm-<rid>.ps1` (base64-embedded, UTF-8) and opens a VISIBLE PowerShell window on the console (`-NoExit -File`): the window executes the WHOLE flow — the .msu download with curl's progress bar VISIBLE (the `2>$null` silencer is dropped in Bella vista), wusa, verdicts, DISM check — live, line by line, with pings still feeding the panel. The window stays open (-NoExit) and is titled «PKG Manager — installazione»; close it manually when done. Silent mode (no checkbox) is unchanged (agent-run, bounded).
 
 > **2.26.0**: visibility fix (Mauro: «continua a non succedere niente» with all four channels proven healthy) — the agent BUFFERS the runcommands output: the result arrives only at script end, and if the script dies young (PowerShell parse error) its result text was stored in the d2 registry and shown NOWHERE (the watch filter dropped it, the summary only counts). Now a result WITHOUT the `__pkgmInstallDone` marker but with parse-error signatures («In riga:… car:», «termine non riconosciuto», ParseException, not recognized as cmdlet) is: screamed in chat («⚠ SCRIPT di installazione MAI PARTITO su <macchina> — errore PowerShell: …»), pushed into the watch as a always-visible `SCRIPT-ERR:` line (new filter condition, ✗ icon), marks the machine done and releases the server registry (done-ping). A parse error can no longer be invisible.
 
