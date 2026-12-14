@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.17.0'; };
-    obj.version = '2.17.0';
+    obj.pkgClientVersion = function () { return '2.18.0'; };
+    obj.version = '2.18.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1095,7 +1095,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2854,6 +2854,23 @@ module.exports.pkgmanager = function (parent) {
         for (var i = 0; i < w.length; i++) { if ((w[i] != null) && (w[i].nid != null)) { m[w[i].nid] = 1; } }
         return m;
     };
+    // v2.18.0: CHIUSURA MANUALE delle voci watch — «chiudi» libera la singola
+    // macchina, «chiudi tutte» libera tutte: utile per le run rifiutate o
+    // morti senza completamento (niente voci bloccanti per sempre).
+    obj.pkgWatchClose = function (el) {
+        try {
+            var nid = el.getAttribute('data-nid');
+            if ((nid == null) || (nid == '')) { return; }
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'watchclear', nid: nid });
+        } catch (eWC) { console.log('pkgmanager watchclose failed: ' + eWC); }
+    };
+    obj.pkgWatchCloseAll = function () {
+        try {
+            if (!confirm('Chiudere e liberare TUTTE le macchine da tenere d\'occhio? Nessuna run resterà in corso.')) { return; }
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'watchclearall' });
+        } catch (eWCA) { console.log('pkgmanager watchcloseall failed: ' + eWCA); }
+    };
+
     // v2.16.0: SPUNTA «bella vista» — alterna installazioni silenziose
     // (default: tutto /quiet, come agente SYSTEM) e visibili (finestre sulla
     // macchina, runAsUser UserOnly). Lo stato vive in window (non persiste
@@ -3093,12 +3110,19 @@ module.exports.pkgmanager = function (parent) {
                 var modeR = ((w.mode != null) ? String(w.mode) : null);
                 var mm = null;
                 if (runs[String(w.rid || '')] != null) { mm = ((runs[String(w.rid || '')].machs != null) ? runs[String(w.rid || '')].machs[w.nid] : null); }
-                var src = ((mm != null) && (mm.lines != null) && (mm.lines.length > 0)) ? mm.lines : ((mm != null) ? mm.live : []);
+                var src = ((mm != null) && (mm.lines != null) && (mm.lines.length > 0)) ? mm.lines : (((mm != null) && Array.isArray(mm.live)) ? mm.live : []); // v2.18.0: mm.live puo' mancare (run riprese dal disco) — prima il render crashava in silenzio
                 var chunk = src.join('\n');
                 var doneW = ((mm != null) && (mm.done === true));
                 nShow++;
                 var idleS = Math.round((Date.now() - (w.started || Date.now())) / 1000);
                 var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span> <span style="color:#888;font-size:11px">da ' + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>'));
+                // v2.18.0: NESSUN SEGNALE + CHIUSURA MANUALE — le run partite ma
+                // senza NESSUN ping da 10+ minuti (rifiutate dall'agente, macchina
+                // spenta) non devono restare «in corso» per sempre: il badge lo
+                // dice e il tasto «chiudi» libera la macchina SUBITO.
+                var noSignal = ((!doneW) && (chunk == '') && (idleS > 600));
+                if (noSignal) { stato += ' <span style="color:#d00;font-size:11px;font-weight:bold">NESSUN SEGNALE dalla macchina da ' + Math.floor(idleS / 60) + 'm — la runcommand è stata rifiutata (bella vista: nessun utente loggato?) o la macchina non risponde.</span>'; }
+                if (!doneW) { stato += ' <a href=# data-nid="' + EscapeHtml(w.nid) + '" title="Libera SUBITO questa macchina dal registro: la run viene marcata chiusa" onclick="pluginHandler.pkgmanager.pkgWatchClose(this);return false" style="font-size:11px">chiudi</a>'; }
                 x2 += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(w.name || w.nid) + '</b> <span style="color:#888;font-size:11px">· avviata alle ' + new Date(w.started || Date.now()).toLocaleTimeString() + ' (' + EscapeHtml(w.kind || '?') + ')</span> — ' + stato;
                 if (chunk != '') {
                     var kbLines = [];
@@ -3189,7 +3213,7 @@ module.exports.pkgmanager = function (parent) {
             }
             el.innerHTML = ((nShow == 0)
                 ? '<div style="color:#888">Registro vuoto: nessuna macchina sotto aggiornamento. Le installazioni avviate compaiono qui con data/ora e spariscono quando terminano o quando la macchina risulta aggiornata.</div>'
-                : ('<div style="margin-bottom:4px;font-weight:bold">Macchine da tenere d\'occhio (' + nShow + ')</div>' + x2));
+                : ('<div style="margin-bottom:4px;font-weight:bold">Macchine da tenere d\'occhio (' + nShow + ') — <a href=# onclick="pluginHandler.pkgmanager.pkgWatchCloseAll();return false" title="Chiude e libera TUTTE le voci del registro: nessuna run resta in corso" style="font-size:11px">chiudi tutte</a></div>' + x2));
         } catch (e) { console.log('pkgmanager install progress render failed: ' + e); }
     };
 
@@ -4773,6 +4797,37 @@ module.exports.pkgmanager = function (parent) {
     obj.hook_setupHttpHandlers = function (webserver, server) {
         try {
             obj.webRef = webserver;
+            // v2.18.0: rifiuti dell'agente chiusi lato SERVER — il result
+            // «Run commands can't execute / Run commands failed» torna al
+            // browser via routeAgentCommand, ma se il browser e' chiuso la run
+            // resta aperta per sempre e la macchina resta bloccata nel registro
+            // watch (le 24 voci «in corso» di Mauro). Qui la risposta chiude la
+            // run indipendentemente dal browser: riga RIFIUTATO nel log + voce
+            // watch liberata.
+            try {
+                var origRAC = webserver.routeAgentCommand;
+                if (typeof origRAC == 'function') {
+                    webserver.routeAgentCommand = function (command, domainid, nodeid, meshid) {
+                        try {
+                            if ((command != null) && (command.type == 'runcommands') && (command.result != null) && (command.responseid != null)) {
+                                var resR = String(command.result);
+                                if ((resR.indexOf("can't execute") >= 0) || (resR.indexOf('Run commands failed') >= 0)) {
+                                    var ridR = String(command.responseid).slice(0, 64);
+                                    var prR = obj.installProg[ridR];
+                                    if ((prR != null) && (prR.machs != null) && (prR.machs[String(nodeid)] != null) && (prR.machs[String(nodeid)].done !== true)) {
+                                        prR.machs[String(nodeid)].done = true;
+                                        var nmR = ((prR.meta != null) && (prR.meta.machines != null)) ? String(prR.meta.machines[String(nodeid)] || nodeid) : nodeid;
+                                        try { obj.appendRunLine(ridR, nmR, 'RIFIUTATO DALL\'AGENTE: ' + resR); } catch (eRL) { }
+                                        obj.watchDel(String(nodeid), 'rifiutata dall\'agente: ' + resR);
+                                    }
+                                }
+                            }
+                        } catch (eRAC) { }
+                        origRAC(command, domainid, nodeid, meshid);
+                    };
+                    obj.plog('routeAgentCommand wrappata: i rifiuti dell\'agente chiudono la run lato server');
+                }
+            } catch (eW3) { }
             for (var i in server.config.domains) {
                 var d = server.config.domains[i];
                 if ((d.dns != null) || (d.share != null)) { continue; }
@@ -6170,6 +6225,32 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                 try { var prC8 = obj.installProg[ridC8]; if ((prC8 != null) && (prC8.meta != null)) { prC8.meta.done = true; obj.saveRunMeta(ridC8); } } catch (eM8) { }
                 try { delete obj.installProg[ridC8]; } catch (eC8) { }
             }
+            return;
+        }
+        // v2.18.0: CHIUSURA MANUALE delle voci watch (tasto «chiudi»): la voce
+        // esce SUBITO e la run della macchina viene marcata done. «watchclearall»
+        // chiude tutte (conferma lato client).
+        if (command.pluginaction == 'watchclear') {
+            if (!isAdmin) { deny(); return; }
+            var nidW = String(command.nid || '');
+            if (nidW != '') {
+                var wW = obj.watch[nidW];
+                var nmW = (wW != null) ? String(wW.name || nidW) : nidW;
+                var ridW = (wW != null) ? String(wW.rid || '') : '';
+                obj.watchDel(nidW, 'chiusa a mano');
+                try {
+                    var prW = obj.installProg[ridW];
+                    if ((prW != null) && (prW.machs != null) && (prW.machs[nidW] != null)) { prW.machs[nidW].done = true; }
+                } catch (eC9) { }
+                try { obj.appendRunLine(ridW, nmW, 'chiusa a mano dall operatore'); } catch (eC10) { }
+            }
+            return;
+        }
+        if (command.pluginaction == 'watchclearall') {
+            if (!isAdmin) { deny(); return; }
+            var nWA = 0;
+            for (var wcA in obj.watch) { obj.watchDel(wcA, 'chiusa a mano (tutte)'); nWA++; }
+            obj.plog('watchclearall: ' + nWA + ' voci chiuse a mano');
             return;
         }
         // v2.2.0: CODA DEI LOG DEL PLUGIN
