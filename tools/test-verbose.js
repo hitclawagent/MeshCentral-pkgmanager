@@ -64,6 +64,7 @@ setWindow(gWin(), 'windows', false); clear(); obj.pkgOsPlanInstall();
 chk('.msu silent: wusa con /quiet', rc().length === 1 && rc()[0].cmds.indexOf('/quiet /norestart') >= 0);
 chk('.msu silent: runAsUser 0', rc()[0].runAsUser === 0);
 chk('.msu silent: verifica DISM dello stato installato (Get-Packages)', rc()[0].cmds.indexOf('Get-Packages') >= 0);
+chk('.msu silent: verifica DISM in job con tetto 30s (non blocca la run)', rc()[0].cmds.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
 chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
 chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
 setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();

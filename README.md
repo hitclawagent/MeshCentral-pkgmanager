@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.23.2** — requires MeshCentral **1.3.1**
+Current version: **2.23.3** — requires MeshCentral **1.3.1**
+
+> **2.23.3**: fix (preventive, before Mauro's real install test) — the airgap install's post-wusa DISM verification (`Dism /Get-Packages` to confirm the KB is Installed) was synchronous and unbounded: exactly the same wall that silenced the diagnostic. Now it runs in a job capped at 30s (`Start-Job` + `Wait-Job -Timeout 30`): on timeout it prints «verifica DISM oltre 30s — saltata (l esito wusa resta valido)» instead of stalling the run; the wusa exit code remains the primary verdict.
 
 > **2.23.2**: style (Mauro: «hai messo la scritta nera su sfondo nero») — the Diagnostica card assumed a light theme; Mauro's is dark. Card text is now WHITE on the dark background (timestamps, machine name, body #fff), separators `#666`, empty state `#ccc`, header hint `#aaa`; the waiting entry stays on its yellow chip (dark text on light chip = readable on both themes).
 
