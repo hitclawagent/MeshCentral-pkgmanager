@@ -73,11 +73,15 @@ chk('.msu silent: download curl SILENZIATO (2>$null) senza spunta', rc()[0].cmds
 chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
 chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
 setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();
-chk('.msu vista: wusa SENZA /quiet (dialog visibile)', rc().length === 1 && rc()[0].cmds.indexOf('/quiet') < 0 && rc()[0].cmds.indexOf('/norestart') >= 0);
-chk('.msu vista: runAsUser 2 (UserOnly)', rc()[0].runAsUser === 2);
-chk('.msu vista: log wusa dedicato (/log:)', rc()[0].cmds.indexOf('/log:') >= 0);
-chk('.msu vista: ping di sessione/utente all avvio', rc()[0].cmds.indexOf('SESSIONNAME') >= 0);
-chk('.msu vista: tail del log wusa nel pannello', rc()[0].cmds.indexOf('Tail 12') >= 0);
+chk('.msu vista: runAsUser 2 (UserOnly) e cmds = LAUNCHER finestra visibile', (rc()[0].runAsUser === 2) && (rc()[0].cmds.indexOf('Start-Process powershell.exe') >= 0) && (rc()[0].cmds.indexOf('-NoExit') >= 0) && (rc()[0].cmds.indexOf('FromBase64String') >= 0));
+const psWinDec = (function () { var mB = /\$b='([A-Za-z0-9+/=]+)'/.exec(rc()[0].cmds); try { return Buffer.from(mB[1], 'base64').toString('utf8'); } catch (eB64) { return ''; } })();
+chk('.msu vista: script decodificato contiene il titolo della finestra', psWinDec.indexOf('PKG Manager') >= 0);
+chk('.msu vista: script decodificato wusa SENZA /quiet (dialog visibile)', (psWinDec.indexOf('/quiet') < 0) && (psWinDec.indexOf('/norestart') >= 0));
+chk('.msu vista: script decodificato log wusa dedicato (/log:)', psWinDec.indexOf('/log:') >= 0);
+chk('.msu vista: script decodificato ping di sessione/utente all avvio', psWinDec.indexOf('SESSIONNAME') >= 0);
+chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 12') >= 0);
+chk('.msu vista: script decodificato DISM verifica con tetto 30s', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
+chk('.msu vista: script decodificato marker finale', psWinDec.indexOf('__pkgmInstallDone') >= 0);
 
 // ===== linux =====
 setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();
@@ -111,7 +115,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8')
 chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOsVerboseBox') >= 0);
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
-chk('S: runAsUser UserOnly nei 2 flussi GUI + diagnosi', (src.split('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)').length === 4));
+chk('S: runAsUser UserOnly nei flussi GUI + diagnosi', (src.split('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)').length === 3) && (src.indexOf('cmds: launcher, runAsUser: 2') >= 0) && (src.indexOf('cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');
 process.exit(FAIL);
