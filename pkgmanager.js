@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.23.1'; };
-    obj.version = '2.23.1';
+    obj.pkgClientVersion = function () { return '2.23.2'; };
+    obj.version = '2.23.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -2803,7 +2803,7 @@ module.exports.pkgmanager = function (parent) {
             // DIAGNOSTICA (bottone + output monospace delle diagnosi).
             x += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px">';
             x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
-            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="SCALETTA in 3 passi (solo la prima macchina spuntata): A canale+controlli istantanei, B processo figlio wusa, C DISM in job. Ogni passo 45s: se uno tace, si dichiara ESATTAMENTE dove muore il canale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM."> <span style="color:#888;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#111;line-height:1.35"></div></div>';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="SCALETTA in 3 passi (solo la prima macchina spuntata): A canale+controlli istantanei, B processo figlio wusa, C DISM in job. Ogni passo 45s: se uno tace, si dichiara ESATTAMENTE dove muore il canale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM."> <span style="color:#aaa;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#fff;line-height:1.35"></div></div>';
             x += '</div>';
             x += '<div id="pkgmanagerMsg" style="margin-top:10px;color:#888"></div>';
             m.innerHTML = x;
@@ -3014,11 +3014,11 @@ module.exports.pkgmanager = function (parent) {
             var elD = document.getElementById('pkgmanagerOsDiag');
             if (elD == null) { return; }
             var logD = (window.pkgmanagerDiagLog != null) ? window.pkgmanagerDiagLog : [];
-            if (logD.length == 0) { elD.innerHTML = '<div style="color:#444;font-family:inherit">Nessuna diagnosi. Spunta UNA macchina e premi «Diagnostica macchina».</div>'; return; }
+            if (logD.length == 0) { elD.innerHTML = '<div style="color:#ccc;font-family:inherit">Nessuna diagnosi. Spunta UNA macchina e premi «Diagnostica macchina».</div>'; return; }
             var xD = '';
             for (var di = 0; di < logD.length; di++) {
-                var wD = (String(logD[di].text).indexOf('IN ATTESA') >= 0) ? '<div style="padding:4px 6px;margin:2px 0;border-radius:4px;background:#fff3c4;color:#6b4e00;white-space:pre-wrap">' : '<div style="padding:4px 0;border-bottom:1px dashed #ddd;white-space:pre-wrap">'; // v2.22.0: attesa evidenziata, testo scuro leggibile
-                xD += wD + '<b>' + EscapeHtml(new Date(logD[di].t).toLocaleTimeString()) + '</b> <b style="color:#000">' + EscapeHtml(logD[di].node) + '</b>\n' + EscapeHtml(logD[di].text) + '</div>';
+                var wD = (String(logD[di].text).indexOf('IN ATTESA') >= 0) ? '<div style="padding:4px 6px;margin:2px 0;border-radius:4px;background:#fff3c4;color:#5b4300;white-space:pre-wrap">' : '<div style="padding:4px 0;border-bottom:1px dashed #666;white-space:pre-wrap">'; // v2.23.2: tema SCURO — testo BIANCO su fondo scuro (richiesta Mauro); attesa su chip giallo
+                xD += wD + '<b style="color:#fff">' + EscapeHtml(new Date(logD[di].t).toLocaleTimeString()) + '</b> <b style="color:#fff">' + EscapeHtml(logD[di].node) + '</b>\n' + EscapeHtml(logD[di].text) + '</div>';
             }
             elD.innerHTML = xD;
         } catch (eDgR) { console.log('pkgmanager diag render failed: ' + eDgR); }

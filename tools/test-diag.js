@@ -72,6 +72,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8')
 chk('S: bottone Diagnostica macchina nel render', src.indexOf('Diagnostica macchina') >= 0);
 chk('S: exports I5 (pkgOsDiagnose + pkgOsDiagStep)', (obj.exports.indexOf('pkgOsDiagnose') >= 0) && (obj.exports.indexOf('pkgOsDiagStep') >= 0));
 chk('S: silenzio 45s dichiarato nel codice', src.indexOf('SENZA risposta in 45s') >= 0);
+chk('S: scheda in tema scuro (testo bianco, niente nero su nero)', (src.indexOf('id=\"pkgmanagerOsDiag\" style=\"font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#fff') >= 0) && (src.indexOf('color:#111') < 0) && (src.indexOf('border-bottom:1px dashed #666') >= 0));
 chk('S: versione coerente con config.json', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 
 // ==== BRIDGE SIMULATION (la lezione 2.23.1) ====

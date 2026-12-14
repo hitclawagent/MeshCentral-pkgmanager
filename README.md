@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.23.1** — requires MeshCentral **1.3.1**
+Current version: **2.23.2** — requires MeshCentral **1.3.1**
+
+> **2.23.2**: style (Mauro: «hai messo la scritta nera su sfondo nero») — the Diagnostica card assumed a light theme; Mauro's is dark. Card text is now WHITE on the dark background (timestamps, machine name, body #fff), separators `#666`, empty state `#ccc`, header hint `#aaa`; the waiting entry stays on its yellow chip (dark text on light chip = readable on both themes).
 
 > **2.23.1**: fix (Mauro: «Diagnosi fallita: TypeError: obj.pkgOsDiagStep is not a function») — the 2.23.0 ladder called internal functions as `obj.pkgOsDiagStep()` / stored state on `obj.pkgOsDiagSteps`. That works in the raw file but NOT in the browser: MeshCentral's `refreshJS` rebuilds the client handler from the exports list by copying each function's SOURCE (`fn.toString()`) into a generated `pluginHandlerBuilder` where `obj` is the generated top-level object, NOT `obj.pkgmanager` — closures die, wrong-level references break. Fix per the file's own convention: ladder state moved to `window.pkgmanagerDiagSteps` (client global, like `pkgmanagerD2`/`pkgmanagerDiagLog`), internal calls via `pluginHandler.pkgmanager.*`. The test suite now includes a BRIDGE SIMULATION (rebuilds the handler exactly like `prepExports` does and runs the whole A→B→C ladder through it) so this class of bug is caught before release.
 
