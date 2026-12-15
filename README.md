@@ -2,15 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.33.0** — requires MeshCentral **1.3.1**
+Current version: **2.34.0** — requires MeshCentral **1.3.1**
 
-> **2.33.0**: ESU CEILING REMOVED on Mauro's request (`lascia tutte le modifiche TRANNE il tetto ESU`): everything else stays (free candidate KB5066791, ESU rows in the plan, KB5072653 prerequisite, `__esu` scan, WUA offline scan), but the licence gate is gone — ESU rows are normal targets for every machine that lacks them and count as missing. Removed: `esuBlocked`/`esuTier`, «al tetto gratuito», ⚠ ESU badge, TETTO ESU panel, select-all skip, the licence checks in `fTgt` and in the WUA verdict targets.
-
-> **2.31.0**: WUA OFFLINE SCAN (`wsusscn2.cab`) — the real Windows Update applicability verdict on the device, no network: server ensures `wsusscn2.cab` in the store (downloads the Microsoft-signed cab, ~705 MB), serves it over pkgstore; client button «Scansione WUA offline» runs `Microsoft.Update.ServiceManager.AddScanPackageService` + `ServerSelection = 3` (ssOthers) + `Search("IsInstalled=0")` on the Windows machines and collects the missing KBs (`__wumiss:KB|title`). `osCatalogWindows` then uses the verdict as the target list (`grp.machWu`) and adds the KBs missing from the heuristic plan via per-KB catalog queries. Heuristic stays as fallback for machines without a verdict.
-
-> **2.30.0**: ESU PREREQUISITE CHAIN — the Windows plan now knows the ESU chain: Windows 10 22H2 at KB5066791+ → **KB5072653** (ESU Licensing Preparation Package, needed before any ESU update) → ESU entitlement → ESU CUs. The catalog does a dedicated `KB5072653` query for Win10 22H2, the row is not ESU-gated, and it becomes a target only for machines already at KB5066791+ (before that it is not applicable and would land in the NA registry). Labelled «prerequisito ESU» in the packages list.
-
-> **2.29.1**: ESU rows are back in the plan, **selectable** with a «⚠ ESU» badge (Mauro: «se posso installarli, perche' non farmeli installare?»). They no longer count as «missing» for machines without an ESU licence (machine state stays «Aggiornata al tetto»), «Seleziona tutte le mancanti» skips them, and the Windows install now runs only on packages that are a target of the chosen machines OR explicitly ticked by hand (an ESU file left in the store no longer fires on its own).
+> **2.34.0**: ROLLBACK — code restored to **2.29.0** exactly (ESU license ceiling included). The 2.29.1–2.33.0 additions are out: selectable ESU rows, KB5072653 prerequisite chain, WUA offline scan (wsusscn2.cab). Only the version number advances so installed plugins update back to this state.
 
 > **2.29.0**: ESU LICENSE CEILING — the Windows catalog no longer keeps only the newest row per product line (`bestByKey`): Windows 10 22H2 rows dated after 14/10/2025 are ESU-era (their CU carries the ESU AI installer, which checks licensing over the network and, airgapped, fails at commit with 0x800f0922 → rollback). The candidate is now the newest *applicable* update (last free CU **KB5066791**, 19045.6456) like Windows Update does; blocked rows are listed in a «OLTRE IL TETTO — richiedono licenza ESU» box (informative, not selectable). The Windows scan reports `__esu:` from SoftwareLicensingProduct: on licensed machines the ESU rows stay candidates as before.
 

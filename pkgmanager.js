@@ -1,14 +1,13 @@
 /**
  * MeshCentral Package Manager plugin ("pkgmanager") — v2.0.3.
  *
- *     v2.33.0 TETTO ESU RIMOSSO (Mauro: «toglimi sto cazzo di tetto esu...
- *     lascia tutte le modifiche TRANNE il tetto ESU»): resta tutto il
- *     resto (candidato = ultimo CU gratuito KB5066791, righe ESU nel
- *     piano, prerequisito KB5072653, scan __esu, WUA offline), ma il
- *     gate licenza non c'e' piu': le righe ESU sono target normali di
- *     ogni macchina che ne ha bisogno e contano tra i mancanti. Via
- *     esuBlocked/esuTier, «al tetto gratuito», badge ESU, riquadro
- *     TETTO ESU e skip in «Seleziona tutte le mancanti».
+ *     v2.34.0 RIPARTENZA DA v2.29.0 (Mauro: «ripartiamo dalla versione
+ *     2.29.0 che sembrava andare bene... ci sono state troppe modifiche»):
+ *     il codice torna ESATTAMENTE a v2.29.0 (tetto ESU incluso); fuori le
+ *     aggiunte 2.29.1-2.33.0 (righe ESU selezionabili, prerequisito
+ *     KB5072653, scansione WUA offline con wsusscn2.cab). Avanza solo il
+ *     numero di versione per consentire l'aggiornamento del plugin.
+ *     Ogni modifica nuova riparte da qui, una per volta.
  *
  *     v2.29.0 TETTO PER LICENZA ESU (Mauro: «guardare solo l'ultimo non va
  *     bene... emulare il comportamento del vero Windows Update»): il
@@ -22,34 +21,6 @@
  *     (informative, non selezionabili). Lo scan Windows riporta __esu: da
  *     SoftwareLicensingProduct (licenza ESU attiva): per le macchine
  *     licenziate le righe ESU restano candidate come prima.
- *
- *     v2.31.0 SCANSIONE WUA OFFLINE (wsusscn2.cab) — il metodo corretto per
- *     Windows: il Windows Update Agent valuta l'applicabilita' SUL
- *     dispositivo usando il cab Microsoft firmato (AddScanPackageService,
- *     ServerSelection=3/ssOthers, ServiceID, Search("IsInstalled=0")), senza
- *     rete. Il server assicura wsusscn2.cab nello store (lo scarica dal
- *     link ufficiale MS, ~705 MB), lo serve via pkgstore; il client
- *     «Scansione WUA offline» esegue lo script sulle macchine Windows e
- *     raccoglie i KB mancanti (__wumiss:KB|title). osCatalogWindows usa il
- *     verdetto per i target (machWu) e aggiunge al piano i KB WUA non gia'
- *     presenti (query catalogo per KB). Fallback: la solita euristica.
- *
- *     v2.30.0 PREREQUISITO ESU (Mauro: «se il problema e' la dipendenza da un
- *     pacchetto precedente, perche' non rilevarlo e aggiungerlo?»): il piano
- *     conosce ora la CATENA ESU: Windows 10 22H2 con KB5066791 (o successivo)
- *     -> KB5072653 (ESU Licensing Preparation Package, OOB 17/11/2025) ->
- *     licenza ESU -> CU ESU. Il catalogo Windows per Win10 22H2 fa anche la
- *     query KB5072653; la riga non e' ESU-gated e diventa target SOLO delle
- *     macchine gia' a KB5066791+ (prima non e' applicabile). Piani: riga
- *     «prerequisito ESU» accanto al pacchetto.
- *
- *     v2.29.1 Mauro: «se possiedo gli aggiornamenti e posso installarli, perche'
- *     non farmeli installare?» — le righe ESU restano nel piano con badge
- *     «⚠ ESU» e selezionabili a mano (non sono piu' in un riquadro a parte
- *     non selezionabile). Non contano tra i «mancanti» delle macchine senza
- *     licenza (stato Aggiornata al tetto); l'installazione parte solo per i
- *     target delle macchine scelte + le righe SPUNTATE a mano (cosi' un file
- *     ESU in store non parte da solo).
  *
  *     v2.2.24 DELTA FILTER + AUTO RESCAN: catalog rows titled "Delta" are
  *     excluded (they cannot install standalone -> wusa exit 2
@@ -865,8 +836,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.33.0'; };
-    obj.version = '2.33.0';
+    obj.pkgClientVersion = function () { return '2.34.0'; };
+    obj.version = '2.34.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1146,7 +1117,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2900,7 +2871,7 @@ module.exports.pkgmanager = function (parent) {
             // VISIBILE sulla macchina (wusa/setup.exe senza /quiet, runAsUser
             // UserOnly) invece che silenziose; richiede utente loggato.
             x += '<div style="margin-bottom:6px"><label style="cursor:pointer;font-size:13px"><input type=checkbox id="pkgmanagerOsVerboseBox"' + ((window.pkgmanagerOsVerbose === true) ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsVerboseToggle(this)"> <b>Bella vista</b> (non silenzioso)</label> <span style="color:#888;font-size:12px">— se spuntata: le finestre di installazione appaiono sulla <b>CONSOLE fisica</b> della macchina (chi guarda via RDP non le vede) e vanno confermate lì; richiede un utente loggato, altrimenti l\'installazione viene rifiutata subito. Linux e Windows Update online non hanno finestre: l\'output completo arriva qui nel pannello.</span></div>';
-            x += '<div style="margin-bottom:6px"><input type=button value="Scansiona macchine" onclick="pluginHandler.pkgmanager.pkgOsScan()"> ' + '<input type=button value="Scansione WUA offline" onclick="pluginHandler.pkgmanager.pkgOsWuScan()" title="Scansione di applicabilita\' del Windows Update Agent con wsusscn2.cab (cab Microsoft ~705 MB distribuito dallo store): il dispositivo dice DA SOLO quali aggiornamenti gli mancano, come Windows Update ma senza rete. Poi il piano si ricalcola coi suoi KB."> ' + '<input type=button value="Aggiorna online (Windows Update)" onclick="pluginHandler.pkgmanager.pkgOsWuaInstall()" title="AGGIORNAMENTO COMPLETO via Windows Update Agent sulla macchina: e\' Windows stesso a cercare/scaricare/installare tutto cio\' che dichiara applicabile (LCU, SSU, .NET, Defender). Richiede macchine online. Riavvio manuale"> <input type=button value="Installa da store locale (airgap)" onclick="pluginHandler.pkgmanager.pkgOsPlanInstall()" title="Installa i .msu gia\' nello store del server (catalogo Microsoft) sulle macchine selezionate — la via per macchine senza internet"> <input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente (come le finestre); senza, come agente SYSTEM. Il risultato arriva in chat"> ' + (osfAdm ? '<input type=button value="Ricalcola piano" onclick="pluginHandler.pkgmanager.pkgOsPlanRequest()" title="Ricalcola il piano senza riscansionare le macchine"> ' : '') + (osfAdm ? '<input type=button value="Esporta downloader…" title="Genera il downloader COMPILATO per la piattaforma scelta con l inventario della scansione incorporato: eseguilo su una macchina con internet, copia os-updates/ nello store (My Files) e importa il manifest — LA via per i server airgap (py = script Python)" onclick="pluginHandler.pkgmanager.pkgOsExportDownloader()"> ' : '') + '<input type=button value="Esporta report (.json)" onclick="pluginHandler.pkgmanager.pkgOsScanExport()"> <span id="pkgmanagerPlanMsg" style="color:#888"></span></div>';
+            x += '<div style="margin-bottom:6px"><input type=button value="Scansiona macchine" onclick="pluginHandler.pkgmanager.pkgOsScan()"> ' + '<input type=button value="Aggiorna online (Windows Update)" onclick="pluginHandler.pkgmanager.pkgOsWuaInstall()" title="AGGIORNAMENTO COMPLETO via Windows Update Agent sulla macchina: e\' Windows stesso a cercare/scaricare/installare tutto cio\' che dichiara applicabile (LCU, SSU, .NET, Defender). Richiede macchine online. Riavvio manuale"> <input type=button value="Installa da store locale (airgap)" onclick="pluginHandler.pkgmanager.pkgOsPlanInstall()" title="Installa i .msu gia\' nello store del server (catalogo Microsoft) sulle macchine selezionate — la via per macchine senza internet"> <input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente (come le finestre); senza, come agente SYSTEM. Il risultato arriva in chat"> ' + (osfAdm ? '<input type=button value="Ricalcola piano" onclick="pluginHandler.pkgmanager.pkgOsPlanRequest()" title="Ricalcola il piano senza riscansionare le macchine"> ' : '') + (osfAdm ? '<input type=button value="Esporta downloader…" title="Genera il downloader COMPILATO per la piattaforma scelta con l inventario della scansione incorporato: eseguilo su una macchina con internet, copia os-updates/ nello store (My Files) e importa il manifest — LA via per i server airgap (py = script Python)" onclick="pluginHandler.pkgmanager.pkgOsExportDownloader()"> ' : '') + '<input type=button value="Esporta report (.json)" onclick="pluginHandler.pkgmanager.pkgOsScanExport()"> <span id="pkgmanagerPlanMsg" style="color:#888"></span></div>';
             // v2.2.1: DUE RIQUADRI — sinistra macchine scansionate, destra pacchetti
             // rilevati (unici per release, deduplicati tra macchine) con selezione
             // e scarico di SOLO i selezionati.
@@ -3623,14 +3594,14 @@ module.exports.pkgmanager = function (parent) {
                 // di inventario non sono piu' mostrate (stanno in «Pacchetti
                 // rilevati»): Aggiornata (verde) / Non Aggiornata (rosso) +
                 // conteggi pacchetti disponibili (in store) / mancanti.
-                var mu = null; var gLbl = null; var nGroups = 0; var mNa = null; // v2.15.0: mNa = marca non-applicabili
+                var mu = null; var gLbl = null; var nGroups = 0; var mNa = null; var esuCap = false; // v2.15.0: mNa = marca non-applicabili; v2.29.0: esuCap = gruppo con tetto ESU
                 try {
                     var planM = window.pkgmanagerOsPlan;
                     if ((planM != null) && (planM.groups != null)) {
                         nGroups = Object.keys(planM.groups).length;
                         for (var gkM in planM.groups) {
                             var gM = planM.groups[gkM];
-                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } if ((gM.machNa != null) && (gM.machNa[nid] != null)) { mNa = gM.machNa[nid]; } gLbl = ((gM.distro || '') + ((gM.os == 'linux') ? (' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')) : '')); break; }
+                            if ((gM != null) && (gM.machines != null) && (gM.machines[nid] != null)) { if ((gM.machUpd != null) && (gM.machUpd[nid] != null)) { mu = gM.machUpd[nid]; } if ((gM.machNa != null) && (gM.machNa[nid] != null)) { mNa = gM.machNa[nid]; } if ((gM.esuBlocked != null) && (gM.esuBlocked.length > 0)) { esuCap = true; } gLbl = ((gM.distro || '') + ((gM.os == 'linux') ? (' ' + (gM.ver || '') + ((gM.codename != null) ? (' (' + gM.codename + ')') : '')) : '')); break; }
                         }
                     }
                 } catch (eM) { }
@@ -3638,8 +3609,8 @@ module.exports.pkgmanager = function (parent) {
                 if (mu != null) { stato = ((mu.missing == 0) ? '<span style="color:#080;font-weight:bold">Aggiornata</span>' : '<span style="color:#d00;font-weight:bold">Non Aggiornata</span>'); }
                 else { stato = ((mm.got == true) ? '<span style="color:#888">piano in calcolo…</span>' : '<span style="color:#888">in attesa…</span>'); }
                 var tail = '';
-                if (mm.wuMissing != null) { tail += '<div style="color:#080;font-size:11px">WUA offline: ' + ((mm.wuErr != null) ? ('errore — ' + EscapeHtml(String(mm.wuErr).slice(0, 80))) : (mm.wuMissing.length + ' mancanti')) + '</div>'; } // v2.31.0
                 if (mu != null) {
+                    if ((mu.missing == 0) && esuCap) { tail += '<div style="color:#888;font-size:11px">al tetto gratuito — licenza ESU assente</div>'; } // v2.29.0
                     if (mu.avail > 0) { tail += '<div style="color:#080;font-size:11px">' + mu.avail + ' pacchett' + ((mu.avail == 1) ? 'o disponibile' : 'i disponibili') + '</div>'; }
                     var miss2 = mu.missing - mu.avail;
                     if (miss2 > 0) { tail += '<div style="color:#d00;font-size:11px">' + miss2 + ' pacchett' + ((miss2 == 1) ? 'o mancante' : 'i mancanti') + '</div>'; }
@@ -3847,9 +3818,11 @@ module.exports.pkgmanager = function (parent) {
             // — i pacchetti degli altri gruppi NON si mischiano (stesso scope
             // di «Macchine scansionate», v2.10.1). Default: primo gruppo.
             var selG = ((window.pkgmanagerOsPlanSel != null) && (keys.indexOf(window.pkgmanagerOsPlanSel) >= 0)) ? window.pkgmanagerOsPlanSel : keys[0];
+            var selGrp = null; // v2.29.0: gruppo selezionato (per il riquadro «oltre il tetto ESU»)
             for (var gi = 0; gi < keys.length; gi++) {
                 if (keys[gi] != selG) { continue; }
                 var grp = plan.groups[keys[gi]];
+                selGrp = grp;
                 if ((grp == null) || (grp.updates == null) || (grp.updates.length == 0)) { continue; } // v2.2.5: anche windows
                 var fuRows = []; // v2.12.0: righe UPGRADE separate (non sono .msu)
                 for (var ui = 0; ui < grp.updates.length; ui++) {
@@ -3881,7 +3854,7 @@ module.exports.pkgmanager = function (parent) {
                     if (on) { sel++; selBytes += r.size; }
                     if (!r.inStore) { totBytes += r.size; }
                     x += '<tr><td style="padding:1px 4px"><input type=checkbox data-pkey="' + EscapeHtml(r.key) + '" ' + (r.inStore ? 'disabled ' : '') + (on ? 'checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsPkgsToggle(this)"></td>';
-                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.name === 'KB5072653') ? ' <span style="color:#c60;font-size:11px" title="Prerequisito ESU (ESU Licensing Preparation Package): va installato DOPO KB5066791 e PRIMA dei CU ESU.">prerequisito ESU</span>' : '') + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
+                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
                     x += '<td style="padding:1px 4px;color:#888">' + EscapeHtml(r.code) + '</td>';
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + r.nmach + ' macch.</td>';
                     var storeCell;
@@ -3911,6 +3884,21 @@ module.exports.pkgmanager = function (parent) {
                         x += '<div style="color:#a60;margin-bottom:4px">⚠ ISO assente dallo store: scarica la ISO MULTIEDIZIONE ufficiale di Microsoft — contiene anche la «Pro for Workstations» — da <b>www.microsoft.com/it-it/software-download/windows10iso</b> (lingua italiana, pulsante «a 64 bit», ~5,4 GB, SHA1 in pagina) e mettila in <b>store/' + ((f.isoDir != '') ? (EscapeHtml(f.isoDir) + '/') : '') + '</b> (nome con «10», piu di 100 MB) — il piano la trova da solo al ricalcolo.</div>';
                     }
                 }
+                x += '</div>';
+            }
+            // v2.29.0: TETTO PER LICENZA ESU — righe oltre l'ultimo CU
+            // gratuito: Windows Update non le offre senza licenza ESU, quindi
+            // non sono selezionabili né scaricabili. Mostrate come informazione
+            // (così la macchina al tetto risulta davvero «Aggiornata»).
+            if ((selGrp != null) && (selGrp.esuBlocked != null) && (selGrp.esuBlocked.length > 0)) {
+                x += '<div style="border:1px solid #c60;border-radius:4px;margin-top:10px;padding:6px">';
+                x += '<div style="margin-bottom:4px"><b>⛔ OLTRE IL TETTO — richiedono licenza ESU</b> <span style="color:#666;font-size:11px">(Windows Update non li offre senza licenza ESU: non selezionabili)</span></div>';
+                x += '<div style="color:#666;font-size:11px;margin-bottom:4px">' + EscapeHtml(String(selGrp.esuTier || '')) + '</div>';
+                for (var ei = 0; ei < Math.min(selGrp.esuBlocked.length, 8); ei++) {
+                    var eb = selGrp.esuBlocked[ei];
+                    x += '<div style="color:#666;font-size:12px">• <b>' + EscapeHtml(String(eb.kb || '')) + '</b> ' + EscapeHtml(String(eb.date || '')) + ' — ' + EscapeHtml(String(eb.title || '')) + '</div>';
+                }
+                if (selGrp.esuBlocked.length > 8) { x += '<div style="color:#666;font-size:11px">… e altre ' + (selGrp.esuBlocked.length - 8) + ' righe</div>'; }
                 x += '</div>';
             }
             if ((plan.skipped != null) && (plan.skipped.length > 0)) { x = '<div style="color:#a60;font-size:11px;margin-bottom:4px">Nota del piano: ' + EscapeHtml(plan.skipped.slice(0, 3).map(function (k2) { return k2.reason; }).join(' · ')) + ((plan.skipped.length > 3) ? ' (+' + (plan.skipped.length - 3) + ')' : '') + '</div>' + x; } // v2.2.5: errori piano visibili nel riquadro
@@ -3956,7 +3944,7 @@ module.exports.pkgmanager = function (parent) {
             for (var nid in run.machs) {
                 var m = run.machs[nid];
                 if (m.got !== true) { skipped++; continue; } // v2.6.2: senza risposta non entra nel piano (niente inventario vuoto)
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
             }
             if (machines.length == 0) { return; }
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osplan', machines: machines });
@@ -4062,7 +4050,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
             }
             // v2.2.1: SOLO i pacchetti SELEZIONATI nel riquadro di destra
             var fsel = [];
@@ -4120,21 +4108,10 @@ module.exports.pkgmanager = function (parent) {
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(grp.machines[nid]); }
             }
             if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
-            // v2.29.1: COSA si installa — i pacchetti TARGET delle macchine
-            // scelte + quelli SPUNTATI A MANO in «Pacchetti rilevati».
-            var selPk = (window.pkgmanagerOsSelPkg != null) ? window.pkgmanagerOsSelPkg : {};
-            var haveI = [];
-            for (var hi = 0; hi < have.length; hi++) {
-                var hu = have[hi]; var htg = hu.targets || {}; var hwant = false;
-                for (var hp = 0; hp < picked.length; hp++) { if (htg[picked[hp]] != null) { hwant = true; break; } }
-                if (!hwant && (selPk[grp.storeDirName + '/' + hu.file] === true)) { hwant = true; }
-                if (hwant) { haveI.push(hu); }
-            }
-            if (haveI.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessun .msu da installare per queste macchine: i pacchetti nello store non sono mancanti per loro — spunta a mano una riga in «Pacchetti rilevati» se vuoi forzarla.'); return; }
             var machBase = pluginHandler.pkgmanager.pkgMachBase();
             var base = machBase + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent(grp.storeDirName + '/');
             var fl = [];
-            for (var j = 0; j < haveI.length; j++) { var kbPat = ((String(haveI[j].file).match(/KB\d+/gi)) || [haveI[j].package]).join('|'); fl.push("@{n='" + haveI[j].file + "';s='" + haveI[j].sha384 + "';k='" + kbPat + "'}"); }
+            for (var j = 0; j < have.length; j++) { var kbPat = ((String(have[j].file).match(/KB\d+/gi)) || [have[j].package]).join('|'); fl.push("@{n='" + have[j].file + "';s='" + have[j].sha384 + "';k='" + kbPat + "'}"); }
             var hasD2Dialog = (typeof d2runBegin == 'function');
             var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
             var ps = [
@@ -4277,7 +4254,7 @@ module.exports.pkgmanager = function (parent) {
             } else {
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             }
-            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + haveI.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla CONSOLE della macchina (non in RDP) e va confermata lì; senza utente loggato la run viene rifiutata. Il log wusa e la verifica DISM arrivano qui.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla CONSOLE della macchina (non in RDP) e va confermata lì; senza utente loggato la run viene rifiutata. Il log wusa e la verifica DISM arrivano qui.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione Windows completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install Windows fallita: ' + e); }
             return; }
@@ -4547,117 +4524,6 @@ module.exports.pkgmanager = function (parent) {
         return out;
     };
 
-    // v2.31.0: SCANSIONE WUA OFFLINE (wsusscn2.cab) — chiede il verdetto di
-    // applicabilita' al Windows Update Agent, sul dispositivo, senza rete:
-    // AddScanPackageService(cab) + ServerSelection=3 + ServiceID -> Search.
-    obj.pkgOsWuScan = function () {
-        try {
-            var run = window.pkgmanagerOsScan;
-            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Prima «Scansiona macchine» (serve l inventario di base), poi «Scansione WUA offline».'); return; }
-            var ids = [];
-            for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
-            if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
-            if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
-            if ((window.pkgmanagerWuScan != null) && (window.pkgmanagerWuScan.running === true)) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA gia in corso: attendi che finisca.'); return; }
-            window.pkgmanagerWuScan = { running: false };
-            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline: preparo wsusscn2.cab nello store del server...');
-            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab' });
-        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
-    };
-
-    obj.pkgOsWuCab = function (server, message) {
-        try {
-            if (message.state == 'downloading') { pluginHandler.pkgmanager.pkgMsg(message.msg || 'wsusscn2.cab: download in corso...'); return; }
-            if (message.state != 'ready') { pluginHandler.pkgmanager.pkgMsg(message.msg || 'wsusscn2.cab non disponibile — scansione WUA annullata.'); window.pkgmanagerWuScan = null; return; }
-            var run = window.pkgmanagerOsScan;
-            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Scansione base assente: premi «Scansiona macchine» e poi riprova.'); return; }
-            var ids = [];
-            for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
-            if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
-            var size = (message.size != null) ? Number(message.size) : 0;
-            var base = pluginHandler.pkgmanager.pkgMachBase() + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent('os-updates-windows/wsusscn2.cab');
-            var lines = [
-                "$ErrorActionPreference='Continue'",
-                "$base='" + base + "'",
-                "$cab=Join-Path $env:TEMP 'wsusscn2.cab'",
-                "$need=$true",
-                "try{ $fi=Get-Item $cab -ErrorAction Stop; if($fi.Length -eq " + size + "){ $need=$false } }catch{ }",
-                "if($need){ Write-Output ('wsusscn2.cab: download in corso (' + [math]::Round(" + size + "/1MB) + ' MB)...'); & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $base; if($LASTEXITCODE -ne 0){ Write-Output ('__wumisserr:download curl '+$LASTEXITCODE); Write-Output '__wumissdone:0'; return } }",
-                "Write-Output 'wsusscn2.cab pronto: registrazione del servizio di scansione WUA...'",
-                "try {",
-                "  $sm=New-Object -ComObject Microsoft.Update.ServiceManager",
-                "  $svc=$sm.AddScanPackageService('pkgm-offline-scan',$cab)",
-                "  $se=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()",
-                "  $se.ServerSelection=3",
-                "  $se.ServiceID=[string]$svc.ServiceID",
-                "  Write-Output 'scansione WUA in corso (puo richiedere alcuni minuti)...'",
-                "  $res=$se.Search('IsInstalled=0')",
-                "  $n=0",
-                "  foreach($u in $res.Updates){ $n++; $kb=''; try{ $idsK=@($u.KBArticleIDs); if($idsK.Count -gt 0){ $kb=[string]$idsK[0] } }catch{ }; Write-Output ('__wumiss:'+$kb+'|'+$u.Title) }",
-                "  Write-Output ('__wumissdone:'+$n)",
-                "} catch {",
-                "  Write-Output ('__wumisserr:'+$_.Exception.Message)",
-                "  Write-Output '__wumissdone:0'",
-                "}"
-            ];
-            var rid = pluginHandler.pkgmanager.pkgD2Pending(ids);
-            window.pkgmanagerWuScan = { rid: rid, running: true, started: Date.now(), machs: {} };
-            for (var i2 = 0; i2 < ids.length; i2++) { window.pkgmanagerWuScan.machs[ids[i2]] = { name: run.machs[ids[i2]].name, got: false, missing: null, err: null }; }
-            meshserver.send({ action: 'runcommands', nodeids: ids, type: 2, cmds: lines.join('\r\n'), runAsUser: 0, reply: true, responseid: rid, timeout: 3600 });
-            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline avviata su ' + ids.length + ' macchina/e Windows: wsusscn2.cab (' + Math.round(size / 1048576) + ' MB) + verdetto di applicabilita\' del motore Windows Update. I risultati arrivano qui.');
-            pluginHandler.pkgmanager.pkgOsWuScanPoll();
-        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
-    };
-
-    obj.pkgOsWuScanParse = function (raw) {
-        var out = { missing: [], err: null, done: false };
-        try {
-            var lines = String(raw || '').split(/\r?\n/);
-            for (var i = 0; i < lines.length; i++) {
-                var t = lines[i].trim();
-                if (t.indexOf('__wumiss:') === 0) {
-                    var rest = t.slice(9);
-                    var cut = rest.indexOf('|');
-                    var kb = ((cut >= 0) ? rest.slice(0, cut) : rest).trim().toUpperCase();
-                    var title = ((cut >= 0) ? rest.slice(cut + 1) : '').trim();
-                    out.missing.push({ kb: kb, title: title });
-                } else if (t.indexOf('__wumisserr:') === 0) { out.err = t.slice(12); }
-                else if (t.indexOf('__wumissdone:') === 0) { out.done = true; }
-            }
-        } catch (e) { }
-        return out;
-    };
-
-    obj.pkgOsWuScanPoll = function () {
-        try {
-            var ws = window.pkgmanagerWuScan;
-            if ((ws == null) || (ws.running !== true)) { return; }
-            var p = ((window.pkgmanagerD2 != null) && (window.pkgmanagerD2[ws.rid] != null)) ? window.pkgmanagerD2[ws.rid] : null;
-            var got = 0, total = 0;
-            if (p != null) {
-                for (var nid in ws.machs) {
-                    if ((ws.machs[nid].got === true) || (p.results[nid] == null)) { continue; }
-                    var pr = pluginHandler.pkgmanager.pkgOsWuScanParse(p.results[nid]);
-                    ws.machs[nid].missing = pr.missing; ws.machs[nid].err = pr.err; ws.machs[nid].got = true;
-                    var run = window.pkgmanagerOsScan;
-                    if ((run != null) && (run.machs != null) && (run.machs[nid] != null)) { run.machs[nid].wuMissing = pr.missing; run.machs[nid].wuErr = pr.err; }
-                }
-            }
-            for (var nid2 in ws.machs) { total++; if (ws.machs[nid2].got === true) { got++; } }
-            if ((got < total) && ((Date.now() - ws.started) < 1800000)) {
-                setTimeout(function () { pluginHandler.pkgmanager.pkgOsWuScanPoll(); }, 2000);
-            } else {
-                ws.running = false;
-                var errN = 0, missTot = 0;
-                for (var nid3 in ws.machs) { if (ws.machs[nid3].err != null) { errN++; } if (ws.machs[nid3].missing != null) { missTot += ws.machs[nid3].missing.length; } }
-                try { delete window.pkgmanagerD2[ws.rid]; } catch (e2) { }
-                pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline completata: ' + got + '/' + total + ' macchine — ' + missTot + ' aggiornamenti mancanti in totale' + ((errN > 0) ? (' (' + errN + ' in errore)') : '') + '. Ricalcolo il piano col verdetto WUA.');
-                pluginHandler.pkgmanager.pkgOsMachinesRender();
-                pluginHandler.pkgmanager.pkgOsPlanRequest(true);
-            }
-        } catch (e) { console.log('pkgmanager wu scan poll failed: ' + e); }
-    };
-
     // Poll the pending scan (1s) until every machine answered or 180s cap.
     obj.pkgOsScanPoll = function () {
         try {
@@ -4721,7 +4587,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
             }
             var report = { tool: 'pkgmanager', pluginVersion: '1.8.0', generated: new Date().toISOString(), machines: machines };
             var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
@@ -4803,7 +4669,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
             }
             var xact = (xplat.trim() == 'wingui') ? 'winguiexport' : 'exportdownloader';
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: xact, platform: xplat.trim(), machines: machines });
@@ -5742,8 +5608,6 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                 groupsBy[gk].machVer[mid] = ((displayVer != null) ? displayVer[1] : '');
                 groupsBy[gk].machEsu = (groupsBy[gk].machEsu || {});
                 groupsBy[gk].machEsu[mid] = (mm.esu === true); // v2.29.0: licenza ESU dichiarata dalla scansione (__esu)
-                groupsBy[gk].machWu = (groupsBy[gk].machWu || {});
-                groupsBy[gk].machWu[mid] = (Array.isArray(mm.wu) ? mm.wu : null); // v2.31.0: verdetto WUA offline (wsusscn2.cab)
                 continue;
             }
             var codename = String(((mm != null) && (mm.osInfo != null) && (mm.osInfo.codename != null)) ? String(mm.osInfo.codename).trim().replace(/"/g, '') : '');
@@ -6048,7 +5912,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // 14/10/2025), non la piu' recente in assoluto; le righe ESU-era
             // restano informative (o target solo delle macchine licenziate).
             var fDk = function (dt) { var p = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(dt == null ? '' : dt).trim()); if (p == null) { var q = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dt)); if (q == null) { return 0; } return parseInt(q[1] + q[2] + q[3], 10); } return parseInt(p[3] + ('00' + p[1]).slice(-2) + ('00' + p[2]).slice(-2), 10); };
-            var fEsuGate = function (r) { if (/^Windows 10$/i.test(family) !== true) { return false; } if (dv !== '22H2') { return false; } if (r.kb === 'KB5072653') { return false; } /* v2.30.0: prerequisito ESU, gratuito e necessario (catalog: "Security Update" datato 9/8/2026 ma e' l'OOB del 17/11/2025) */ var dk = fDk(r.date); return ((dk > 0) && (dk > 20251014)); };
+            var fEsuGate = function (r) { if (/^Windows 10$/i.test(family) !== true) { return false; } if (dv !== '22H2') { return false; } var dk = fDk(r.date); return ((dk > 0) && (dk > 20251014)); };
             var query = family + ' Version ' + dv;
             obj.plog('catalogo windows [' + gk + ']: query="' + query + '"');
             // v2.3.0: la query generica "<family> Version <dv>" restituisce
@@ -6057,8 +5921,6 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // "Cumulative Update" (LCU + .NET CU) e "Servicing Stack Update".
             var html = null; var rows = [];
             var qList = ['"Cumulative Update" ' + query, '"Servicing Stack Update" ' + query];
-            // v2.30.0: PREREQUISITO ESU — il pacchetto di preparazione licenza (KB5072653) e' un articolo a se' ("Security Update ..."): senza query dedicata il piano non lo vedeva mai
-            if ((/^Windows 10$/i.test(family) === true) && (dv === '22H2')) { qList.push('KB5072653'); }
             var qErr = null;
             for (var qi = 0; qi < qList.length; qi++) {
                 try {
@@ -6139,29 +6001,15 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // l'installazione, quindi il check per-macchina usa ENTRAMBI
             // (KB catalogo + KB reale del file). Chi ha gia' il file non e'
             // target di quel file specifico.
-            // v2.30.0: catena ESU — KB5072653 (ESU Licensing Preparation Package)
-            // va installato DOPO KB5066791 (o un CU successivo). Target solo
-            // per le macchine gia' a quel livello; altrimenti resterebbe
-            // «non applicabile» (0x80240017) e finirebbe nel registro NA.
-            var kCU = null;
-            for (var ri7 = 0; ri7 < rowsAll.length; ri7++) { if (rowsAll[ri7].kb === 'KB5066791') { kCU = keyOf[rowsAll[ri7].guid]; break; } }
-            var fHasEsuBase = function (midB) {
-                var kbSB = ((grp.machKbs != null) && (grp.machKbs[midB] != null)) ? grp.machKbs[midB] : null;
-                if ((kbSB == null) || (kCU == null)) { return false; }
-                for (var ri8 = 0; ri8 < rowsAll.length; ri8++) {
-                    var r8 = rowsAll[ri8];
-                    if (keyOf[r8.guid] !== kCU) { continue; }
-                    if (kbSB[r8.kb] !== 1) { continue; }
-                    if (fDk(r8.date) >= 20251014) { return true; }
-                }
-                return false;
-            };
             var fTgt = function (rowC, realKb) {
                 var targetsT = {};
                 var kT = keyOf[rowC.guid];
                 for (var midT in grp.machines) {
-                    // v2.30.0: il prerequisito ESU va alle sole macchine gia' a KB5066791+ (catena: CU -> preparazione -> ESU)
-                    if ((rowC.kb === 'KB5072653') && (fHasEsuBase(midT) !== true)) { continue; }
+                    // v2.29.0: le righe ESU-era vanno SOLO alle macchine con licenza ESU attiva (scan __esu)
+                    if ((rowC.esu === true) && !((grp.machEsu != null) && (grp.machEsu[midT] === true))) { continue; }
+                    // v2.29.0: e per una macchina licenziata la riga gratuita della
+                    // stessa linea e' SUPERATA dalla riga ESU piu' recente (WU offre solo quella)
+                    if ((rowC.esu !== true) && (gatedByKey[kT] != null) && (grp.machEsu != null) && (grp.machEsu[midT] === true)) { continue; }
                     // v2.11.0: KB coperto dal registro non-applicabili (wusa ha
                     // detto NON APPLICABILE / gia installato su QUESTA macchina):
                     // la riga non e' «mancante» per lei, non e' un target.
@@ -6178,21 +6026,31 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                 return targetsT;
             };
             var cand = [];
-            var fAddCand = function (c5, fAncheSeVuoto) {
+            var fAddCand = function (c5) {
                 // v2.6.1: il vecchio skip su windowsInstalled (UNIONE dei KB di
                 // tutte le macchine) eliminava il pacchetto se ANCHE UNA SOLA
                 // macchina lo aveva — in un gruppo misto le altre restavano
                 // senza. Ora decide SOLO il target per-macchina (v2.8.0: per
                 // FILE): riga tenuta se almeno una macchina la vuole davvero.
                 c5.targets = fTgt(c5, null);
-                // v2.29.1 (Mauro): le righe ESU restano SEMPRE nel piano e
-                // selezionabili a mano, anche se nessuna macchina le ha come
-                // target (senza licenza ESU non contano tra i «mancanti»).
-                if ((Object.keys(c5.targets).length == 0) && (fAncheSeVuoto !== true)) { return; }
+                if (Object.keys(c5.targets).length == 0) { return; } // nessuna macchina interessata: niente download
                 cand.push(c5);
             };
             for (var k5 in bestByKey) { fAddCand(bestByKey[k5]); }
-            for (var k5e in gatedByKey) { if (bestByKey[k5e] !== gatedByKey[k5e]) { fAddCand(gatedByKey[k5e], true); } }
+            // v2.29.0: le righe ESU-era sono candidate solo per le macchine
+            // licenziate (fTgt le scarta per le altre). Se nessuna ha la
+            // licenza la riga non entra in cand e finisce in esuBlocked.
+            for (var k5e in gatedByKey) { if (bestByKey[k5e] !== gatedByKey[k5e]) { fAddCand(gatedByKey[k5e]); } }
+            var esuList = [];
+            for (var k5i in gatedByKey) { var g5 = gatedByKey[k5i]; esuList.push({ kb: g5.kb, title: g5.title, date: g5.date, ver: g5.ver }); }
+            esuList.sort(function (a, b) { return (fDk(b.date) - fDk(a.date)); });
+            var fAnyEsu = false;
+            for (var me5 in (grp.machEsu || {})) { if (grp.machEsu[me5] === true) { fAnyEsu = true; } }
+            if ((esuList.length > 0) && (fAnyEsu !== true)) {
+                grp.esuBlocked = esuList.slice(0, 30);
+                grp.esuBlockedTot = esuList.length;
+                grp.esuTier = ('Windows 10 22H2 SENZA licenza ESU: ultimo aggiornamento gratuito KB5066791 (19045.6456, 14/10/2025). Dal 15/10/2025 i CU richiedono licenza ESU (Windows Update non li offre senza licenza).');
+            }
             // v2.3.0: ordine di installazione — SSU PRIMA (il 0x80242017 nasce
             // dall LCU senza SSU aggiornata), poi LCU/.NET per data decrescente.
             cand.sort(function (a, b) {
@@ -6224,8 +6082,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                     var realKbM = /((?:KB|kb)\d+)/.exec(base2); var realKb = ((realKbM != null) ? realKbM[1].toUpperCase() : null); // v2.8.0: KB reale del FILE
                     var file2 = ((msuFiles.length == 1) ? (c.kb + '.msu') : (c.kb + '_f' + (fdx + 1) + '_' + base2));
                     var targetsF = fTgt(c, realKb); // v2.8.0: targets PER FILE (chi ha il KB reale non lo vuole)
-                    // v2.29.1: le righe ESU restano anche senza target (selezionabili a mano)
-                    if ((Object.keys(targetsF).length == 0) && (c.esu !== true)) { continue; } // nessuna macchina vuole QUESTO file
+                    if (Object.keys(targetsF).length == 0) { continue; } // nessuna macchina vuole QUESTO file
                     // v2.10.3: DEDUP PER URL (il caso di Mauro: «anche se scarico
                     // i pacchetti dice sempre che mancano»). Due righe del
                     // catalogo possono offrire LO STESSO .msu con DUE nomi
@@ -6266,69 +6123,10 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                         if (!stOk(kept.file) && stOk(file2)) { kept.file = file2; }
                         continue;
                     }
-                    var ent = { package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, esu: (c.esu === true), multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) };
+                    var ent = { package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) };
                     seenUrl[keyUrl] = ent;
                     grp.updates.push(ent);
                 }
-            }
-            // v2.31.0: VERDETTO WUA OFFLINE (wsusscn2.cab) — per le macchine che
-            // l'hanno eseguito i «mancanti» sono i SUOI KB (applicabilita' decisa
-            // dal motore di Windows Update sul dispositivo, non dall'euristica).
-            var wuMap = {}; var fWuAny = false;
-            for (var midW in (grp.machWu || {})) {
-                var wl = grp.machWu[midW]; if (wl == null) { continue; }
-                fWuAny = true;
-                for (var wi = 0; wi < wl.length; wi++) {
-                    var kbw = String((wl[wi] != null) ? (wl[wi].kb || '') : '').toUpperCase(); if (kbw == '') { continue; }
-                    if (wuMap[kbw] == null) { wuMap[kbw] = { title: String((wl[wi] != null) ? (wl[wi].title || '') : ''), targets: {} }; }
-                    wuMap[kbw].targets[midW] = 1;
-                }
-            }
-            if (fWuAny === true) {
-                var fWuMachine = function (midX) { return (grp.machWu != null) && (grp.machWu[midX] != null); };
-                var fWuHasKb = function (midX, kb) { var wl2 = grp.machWu[midX]; if (wl2 == null) { return false; } for (var iw2 = 0; iw2 < wl2.length; iw2++) { if (String((wl2[iw2] != null) ? (wl2[iw2].kb || '') : '').toUpperCase() === kb) { return true; } } return false; };
-                var coveredKb = {};
-                for (var ci2 = 0; ci2 < grp.updates.length; ci2++) {
-                    var u2w = grp.updates[ci2];
-                    if (u2w.package != null) { coveredKb[String(u2w.package).toUpperCase()] = 1; }
-                    if (u2w.realKb != null) { coveredKb[String(u2w.realKb).toUpperCase()] = 1; }
-                    for (var mt2 in (u2w.targets || {})) {
-                        if (fWuMachine(mt2) !== true) { continue; }
-                        var kbHas = ((u2w.package != null) && fWuHasKb(mt2, String(u2w.package).toUpperCase())) || ((u2w.realKb != null) && fWuHasKb(mt2, String(u2w.realKb).toUpperCase()));
-                        if (kbHas !== true) { delete u2w.targets[mt2]; }
-                    }
-                }
-                for (var kbw2 in wuMap) {
-                    if (coveredKb[kbw2] === 1) { continue; }
-                    var htmlW = null; var rowsW = [];
-                    try { htmlW = (await fget('https://www.catalog.update.microsoft.com/Search.aspx?q=' + encodeURIComponent(kbw2))).toString('utf8'); rowsW = fRows(htmlW); } catch (eWq) { rowsW = []; }
-                    var rW = null;
-                    for (var wi2 = 0; wi2 < rowsW.length; wi2++) {
-                        var rw = rowsW[wi2];
-                        if (!/x64/i.test(rw.title)) { continue; }
-                        if (/dynamic update/i.test(rw.title)) { continue; }
-                        var kbW2 = /\b(KB\d+)\b/i.exec(rw.title); if ((kbW2 == null) || (kbW2[1].toUpperCase() !== kbw2)) { continue; }
-                        if ((rw.kind != 'Security Updates') && (rw.kind != 'Update Rollups') && (rw.kind != 'Updates')) { continue; }
-                        if ((rW == null) || (rw.kind == 'Security Updates')) { rW = rw; if (rw.kind == 'Security Updates') { break; } }
-                    }
-                    if (rW == null) { fskipped.push({ file: kbw2, reason: 'WUA lo dice mancante ma il catalogo non offre un .msu x64 per quel KB' }); continue; }
-                    var filesW = []; try { filesW = await fDialogAll(rW.guid); } catch (eWd) { fskipped.push({ file: kbw2, reason: 'download URL non risolto: ' + eWd }); continue; }
-                    var msuW = []; for (var fwi = 0; fwi < filesW.length; fwi++) { if (/\.msu(\?|$)/i.test(filesW[fwi].url)) { msuW.push(filesW[fwi]); } }
-                    if (msuW.length == 0) { fskipped.push({ file: kbw2, reason: 'WUA dice mancante ma il catalogo non offre un .msu' }); continue; }
-                    for (var fwj = 0; fwj < msuW.length; fwj++) {
-                        var urlW = msuW[fwj].url; var realSizeW = await fHead(urlW);
-                        var baseW = String(urlW.split('?')[0].split('/').pop() || '');
-                        var realKbWm = /((?:KB|kb)\d+)/.exec(baseW); var realKbW = ((realKbWm != null) ? realKbWm[1].toUpperCase() : null);
-                        var fileW = ((msuW.length == 1) ? (kbw2 + '.msu') : (kbw2 + '_f' + (fwj + 1) + '_' + baseW));
-                        var tgtW = {};
-                        for (var midW2 in wuMap[kbw2].targets) { tgtW[midW2] = 1; }
-                        if (Object.keys(tgtW).length == 0) { continue; }
-                        var entW = { package: kbw2, version: (rW.date || ''), file: fileW, url: urlW, origUrl: urlW, size: realSizeW, installed: null, targets: tgtW, catalogGuid: rW.guid, title: rW.title, realKb: realKbW, multiIdx: ((msuW.length > 1) ? ((fwj + 1) + '/' + msuW.length) : null) };
-                        seenUrl[String(urlW).toLowerCase()] = entW;
-                        grp.updates.push(entW);
-                    }
-                }
-                obj.plog('catalogo windows [' + gk + ']: verdetto WUA su ' + Object.keys(grp.machWu || {}).length + ' macchina/e, KB WUA ' + Object.keys(wuMap).length);
             }
             if (cand.length > shown) { fskipped.push({ machine: '(windows ' + dv + ')', reason: 'mostrati i ' + shown + ' aggiornamenti piu recenti su ' + cand.length + ' mancanti nel catalogo' }); }
             obj.plog('catalogo windows [' + gk + ']: mancanti ' + cand.length + ' (mostrati ' + shown + ')');
@@ -7092,45 +6890,6 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // v2.0.8: «osplan» — CALCOLO del piano aggiornamenti SENZA download:
         // per ogni gruppo (codename/release) union dei mancanti con versione
         // massima e stato store (presente/mancante). Risponde pkgOsPlan.
-        // v2.31.0: «wuscab» — assicura wsusscn2.cab nello store (scansione WUA offline).
-        // Lo store Windows e' os-updates-windows/; se il cab manca lo scarica
-        // il server dal sito Microsoft (link ufficiale, ~705 MB).
-        if (command.pluginaction == 'wuscab') {
-            if (!isAdmin) { obj.plog('denied wuscab for user ' + command.userid + ' (not full site admin)'); deny(); return; }
-            (async function () {
-                try {
-                    var dirW = parent.path.join(obj.storePath, 'os-updates-windows');
-                    try { parent.fs.mkdirSync(dirW, { recursive: true }); } catch (e0) { }
-                    var fpW = parent.path.join(dirW, 'wsusscn2.cab');
-                    var needW = true; var szW = 0;
-                    try { var stW = parent.fs.statSync(fpW); szW = stW.size; if (stW.isFile() && (stW.size > 100000000)) { needW = false; } } catch (e1) { }
-                    if (needW) {
-                        try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'downloading', msg: 'wsusscn2.cab non e nello store: download dal sito Microsoft in corso (circa 705 MB) — attendi...' }); } catch (e2) { }
-                        var urlW = 'https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab';
-                        var rW = await fetch(urlW, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } });
-                        if (!rW.ok) { throw new Error('HTTP ' + rW.status); }
-                        var tmpW = fpW + '.part-' + process.pid;
-                        var wsW = parent.fs.createWriteStream(tmpW);
-                        var wsWerr = null; wsW.on('error', function (eW5) { wsWerr = eW5; try { wsW.destroy(); } catch (eW6) { } });
-                        for await (var chW of rW.body) {
-                            var bW = Buffer.from(chW);
-                            if (!wsW.write(bW)) { await new Promise(function (res) { wsW.once('drain', res); wsW.once('error', res); wsW.once('close', res); }); }
-                            if (wsWerr != null) { throw wsWerr; }
-                        }
-                        await new Promise(function (res) { wsW.end(res); });
-                        parent.fs.renameSync(tmpW, fpW);
-                        szW = parent.fs.statSync(fpW).size;
-                        obj.plog('wsusscn2.cab scaricato nello store: ' + szW + ' byte');
-                    }
-                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'ready', size: szW, name: 'wsusscn2.cab', msg: 'wsusscn2.cab pronto nello store (' + Math.round(szW / 1048576) + ' MB)' }); } catch (e3) { }
-                } catch (errW) {
-                    obj.plog('wuscab errore: ' + errW);
-                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'error', msg: 'wsusscn2.cab: ' + errW }); } catch (e4) { }
-                }
-            })();
-            return;
-        }
-
         if (command.pluginaction == 'osplan') {
             var pmachs = command.machines;
             if ((pmachs == null) || (Array.isArray(pmachs) !== true) || (pmachs.length === 0)) { obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine» dalla vista Aggiornamenti OS.'); return; }

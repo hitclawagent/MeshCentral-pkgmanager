@@ -99,23 +99,6 @@ function psBalance(src) {
 chk('.msu vista: script decodificato MULTI-RIGA (blocchi su righe vere)', psWinDec.split('\n').length > 10);
 chk('.msu vista: bilanciamento graffe/parentesi (semantica PS) su script finestra', psBalance(psWinDec));
 
-// ===== v2.29.1: filtro install — target + spunta manuale =====
-(function () {
-  var g = gWin();
-  g.updates = [
-    { package: 'KB5066791', file: 'KB5066791.msu', sha384: 'a'.repeat(96), inStore: true, targets: { m1: 1 }, title: 'CU gratuito' },
-    { package: 'KB5143583', file: 'KB5143583.msu', sha384: 'b'.repeat(96), inStore: true, targets: {}, esu: true, title: 'ESU' }
-  ];
-  setWindow(g, 'windows', false); clear(); obj.pkgOsPlanInstall();
-  var c = rc()[0].cmds;
-  chk('install: include il target KB5066791', c.indexOf("n='KB5066791.msu'") >= 0);
-  chk('install: file ESU in store non spuntato NON parte', c.indexOf("n='KB5143583.msu'") < 0);
-  global.window.pkgmanagerOsSelPkg = { 'os-updates-windows/KB5143583.msu': true };
-  clear(); obj.pkgOsPlanInstall();
-  c = rc()[0].cmds;
-  chk('install: riga ESU spuntata a mano -> parte', c.indexOf("n='KB5143583.msu'") >= 0);
-})();
-
 // ===== linux =====
 setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();
 chk('linux silent: senza set -x, runAsUser 0', rc().length === 1 && rc()[0].cmds.indexOf('set -x;') < 0 && rc()[0].runAsUser === 0);
@@ -132,22 +115,6 @@ chk('ISO vista: script bilanciato (semantica PS)', psBalance(rc()[0].cmds));
 chk('ISO vista: verdetto ignoto -> runcommand via FORK (wizard visibile, come 2.27)', (rc()[0].runAsUser === 2) && (rc()[0].timeout === 14400) && (rc()[0].cmds.indexOf('schtasks') < 0));
 setWindow(gFu(), 'windows', true); global.window.pkgmanagerForkVerdict = { m1: 'dead' }; clear(); obj.pkgOsFuInstall();
 chk('ISO vista: verdetto fork DEAD -> launcher via ATTIVITA PIANIFICATA SYSTEM', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('FromBase64String') >= 0));
-
-// ===== v2.31.0: scansione WUA offline (wsusscn2.cab) =====
-setWindow(gWin(), 'windows', false); clear();
-global.window.pkgmanagerOsScan.machs.m1.os = 'windows';
-obj.pkgOsWuScan();
-chk('WUA scan: click -> richiesta wuscab al server', sentCmds.some((m) => (m != null) && (m.pluginaction === 'wuscab')));
-clear(); obj.pkgOsWuCab({}, { state: 'ready', size: 705496632 });
-var rcw = rc()[0];
-chk('WUA scan: runcommands type 2, runAsUser 0, timeout 3600', (rcw != null) && (rcw.type === 2) && (rcw.runAsUser === 0) && (rcw.timeout === 3600));
-chk('WUA scan: script AddScanPackageService + ServerSelection=3 + Search IsInstalled=0', (rcw != null) && (rcw.cmds.indexOf('AddScanPackageService') >= 0) && (rcw.cmds.indexOf('$se.ServerSelection=3') >= 0) && (rcw.cmds.indexOf("$se.Search('IsInstalled=0')") >= 0));
-chk('WUA scan: script stampa __wumiss e __wumissdone', (rcw != null) && (rcw.cmds.indexOf('__wumiss:') >= 0) && (rcw.cmds.indexOf('__wumissdone:') >= 0));
-chk('WUA scan: cab scaricato dallo store se manca/size diversa', (rcw != null) && (rcw.cmds.indexOf("$env:TEMP 'wsusscn2.cab'") >= 0) && (rcw.cmds.indexOf('705496632') >= 0));
-obj.pkgD2Receive({ responseid: rcw.responseid, nodeid: 'm1', result: '__wumiss:KB5066791|2025-10 Cumulative Update\r\n__wumissdone:1' });
-obj.pkgOsWuScanPoll();
-chk('WUA scan: verdetto nel run base (wuMissing KB5066791)', (global.window.pkgmanagerOsScan.machs.m1.wuMissing || []).length === 1 && global.window.pkgmanagerOsScan.machs.m1.wuMissing[0].kb === 'KB5066791');
-chk('WUA scan: piano ricalcolato col verdetto', sentCmds.some((m) => (m != null) && (m.pluginaction === 'osplan')));
 
 // ===== rifiuto agente -> run chiusa + ping done (watch libero) =====
 setWindow(gWin(), 'windows', true); clear();
