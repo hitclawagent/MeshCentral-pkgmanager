@@ -144,6 +144,8 @@ chk('S: installazione sceglie la via col VERDETTO fork (fiI/fiF)', (src.indexOf(
 chk('S: ordine adattivo della scaletta (E primo in vista, ultimo in silent)', (src.indexOf('order: ordD') >= 0) && (src.indexOf('[4, 0, 1, 2, 3]') >= 0) && (src.indexOf('[0, 1, 2, 3, 4]') >= 0));
 chk('S: niente schtasks nella DIAGNOSI (la finestra della diag torna naturale via fork)', src.indexOf('FINESTRA DIAGNOSTICA') < 0);
 chk('S: installazione in vista = finestra CON -NoExit (resta aperta)', src.indexOf("Bypass -NoExit -File '+$f") >= 0);
+chk('S: 0x80240020 nella mappa dei verdetti con rimedio esplicito', src.indexOf('INSTALLAZIONE NON CONSENTITA: riavvio in sospeso o Windows Update occupato') >= 0);
+chk('S: pre-check riavvio in sospeso (3 chiavi) prima dei .msu', (src.indexOf('WindowsUpdate\\\\Auto Update\\\\RebootRequired') >= 0) && (src.indexOf('Component Based Servicing\\\\RebootPending') >= 0) && (src.indexOf('PendingFileRenameOperations') >= 0) && (src.indexOf('RIAVVIO IN SOSPESO su questa macchina') >= 0));
 chk('S: diag PASSO E con tetto 20s/25s dichiarati', (src.indexOf('timeout: (isE ? 20 : 90)') >= 0) && (src.indexOf("(isE ? '25' : '45')") >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');

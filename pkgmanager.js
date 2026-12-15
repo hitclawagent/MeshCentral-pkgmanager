@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.7'; };
-    obj.version = '2.28.7';
+    obj.pkgClientVersion = function () { return '2.28.8'; };
+    obj.version = '2.28.8';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4091,6 +4091,16 @@ module.exports.pkgmanager = function (parent) {
                 "if(-not $probeOk){ Write-Output ('PROBLEMA DI RETE: la macchina NON raggiunge il server a '+$morig+' ('+$probeErr+') — download .msu e ping passano da QUI: installazione annullata. Le macchine devono raggiungere l URL che il browser usa, oppure impostare pkgmanagerStoreUrl.'); PING ('PROBLEMA DI RETE: la macchina non raggiunge '+$morig+' ('+$probeErr+') — installazione annullata') }",
                 "PING ('__pkgmPhase: avvio installazione ('+$files.Count+' file)')",
                 (window.pkgmanagerOsVerbose === true) ? " PING ('sessione: '+$env:SESSIONNAME+' - utente: '+[Environment]::UserDomainName+'\\'+[Environment]::UserName+' - le finestre appaiono SOLO sulla CONSOLE (non in RDP)')" : null,
+                // v2.28.8: PRE-CHECK RIAVVIO IN SOSPESO — wusa rifiuta le
+                // installazioni con 0x80240020 finche' la macchina non
+                // riavvia (visto sui vbs il 2026-12-15): lo dichiariamo
+                // PRIMA, senza provare file per file. return = fine script,
+                // la finestra resta aperta (-NoExit).
+                "  $reboot=$false",
+                "  try{ Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired' -ErrorAction Stop | Out-Null; $reboot=$true }catch{ }",
+                "  try{ Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending' -ErrorAction Stop | Out-Null; $reboot=$true }catch{ }",
+                "  try{ $smP=Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager' -Name PendingFileRenameOperations -ErrorAction Stop; if(($smP.PendingFileRenameOperations -ne $null) -and ($smP.PendingFileRenameOperations.Count -gt 0)){ $reboot=$true } }catch{ }",
+                "  if($reboot){ Write-Output 'RIAVVIO IN SOSPESO su questa macchina: wusa rifiuta le installazioni (0x80240020) finche non si riavvia. NESSUN .msu provato — riavvia la macchina e rilancia l installazione.'; PING ('RIAVVIO IN SOSPESO: installazione rinviata — riavvia la macchina e rilancia'); Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; return }",
                 // v2.9.4: PROVA DI VITA dal motore di servicing — CBS.log cresce
                 // mentre wusa applica (Applying/Installed/errori): un job che
                 // lo polla ogni 15s e pinga la crescita fa vedere se la
@@ -4137,7 +4147,7 @@ module.exports.pkgmanager = function (parent) {
                     "  if($wP -ne $null){ $wP.WaitForExit(); $c=$wP.ExitCode } else { $c=87 }"
                 ].join('\r\n')),
                 "  $o2=''",
-                "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU'}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+') - riga: '+$wArgs)}",
+                "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU'}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}elseif($c -eq -2145124320){$o2='ERR 0x80240020 — INSTALLAZIONE NON CONSENTITA: riavvio in sospeso o Windows Update occupato — riavvia la macchina e rilancia'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+') - riga: '+$wArgs)}",
                 "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",
                 (window.pkgmanagerOsVerbose === true) ? "  try{ $wt=Get-Content (Join-Path $env:TEMP ('w-'+$f.n+'.log')) -Tail 12 -ErrorAction Stop; foreach($wtL in $wt){ Write-Output ('[wusa '+$f.n+'] '+$wtL); PING ('[wusa '+$f.n+'] '+$wtL) } }catch{}" : null, // v2.19.0: tail del log wusa (errori VERI, non solo exit code)
                 "  try{ PING ($f.n+': verifica DISM dello stato installato (tetto 30s)...'); $vJ=Start-Job -ScriptBlock { Dism /Online /English /Get-Packages /Format:Table 2>$null | Out-String }; if(Wait-Job $vJ -Timeout 30){ $dp=Receive-Job $vJ; $row=@($dp -split \"`n\" | Where-Object { $_ -match ('(?i)\\b('+$f.k+')\\b') }); if(($row.Count -gt 0) -and ((($row -join ' ') -match 'Installed'))){ Write-Output ($f.n+': CONFERMATO Installed (DISM)'); PING ($f.n+': CONFERMATO Installed (DISM)') } elseif($row.Count -gt 0){ Write-Output ($f.n+': presente in DISM con stato NON Installed'); PING ($f.n+': presente in DISM con stato NON Installed') } else { Write-Output ($f.n+': NON trovato in DISM (KB del pacchetto diverso? valere l esito wusa)'); PING ($f.n+': NON trovato in DISM (KB del pacchetto diverso? valere l esito wusa)') } } else { Stop-Job $vJ; Write-Output ($f.n+': verifica DISM oltre 30s — saltata (l esito wusa resta valido)'); PING ($f.n+': verifica DISM oltre 30s — saltata (l esito wusa resta valido)') }; Remove-Job $vJ -Force -ErrorAction SilentlyContinue }catch{ PING ($f.n+': verifica DISM non disponibile ('+$_.Exception.Message+')') }", // v2.23.3: DISM di verifica in job con tetto 30s (lo stesso muro che aveva zittito la diagnosi); l esito wusa resta la verita' primaria

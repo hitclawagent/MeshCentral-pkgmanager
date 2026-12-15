@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.7** — requires MeshCentral **1.3.1**
+Current version: **2.28.8** — requires MeshCentral **1.3.1**
+
+> **2.28.8**: the quoting fix worked and wusa now reports its REAL verdict — `0x80240020` (WU_E_INSTALL_NOT_ALLOWED) on every file: the machine refuses installs while a REBOOT IS PENDING (or Windows Update is busy). v2.28.8 makes it explicit: a pre-install check (WindowsUpdate\Auto Update\RebootRequired, CBS\RebootPending, PendingFileRenameOperations) declares «RIAVVIO IN SOSPESO» before touching any .msu, closes the run cleanly (marker + ping) and tells Mauro to reboot and relaunch; 0x80240020 is also added to the verdict map with the same remedy.
 
 > **2.28.7**: first REAL verdicts from the bella vista window — every .msu failed with `wusa 87 (0x57)` (invalid parameter). Root: `Start-Process -ArgumentList` in PS 5.1 re-quotes embedded quotes (`\"` reaches wusa → unreadable command line), and `/norestart` without `/quiet` is rejected in interactive mode. Fix: wusa is now launched via `System.Diagnostics.ProcessStartInfo` with the argument string passed VERBATIM (UseShellExecute=false, WaitForExit, ExitCode) in BOTH modes; in bella vista wusa runs with NO switches at all (the wizard handles the restart); the generic ERR verdict now echoes the exact argument line used.
 
