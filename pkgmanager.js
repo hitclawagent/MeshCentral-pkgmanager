@@ -14,6 +14,14 @@
  *     SoftwareLicensingProduct (licenza ESU attiva): per le macchine
  *     licenziate le righe ESU restano candidate come prima.
  *
+ *     v2.29.1 Mauro: «se possiedo gli aggiornamenti e posso installarli, perche'
+ *     non farmeli installare?» — le righe ESU restano nel piano con badge
+ *     «⚠ ESU» e selezionabili a mano (non sono piu' in un riquadro a parte
+ *     non selezionabile). Non contano tra i «mancanti» delle macchine senza
+ *     licenza (stato Aggiornata al tetto); l'installazione parte solo per i
+ *     target delle macchine scelte + le righe SPUNTATE a mano (cosi' un file
+ *     ESU in store non parte da solo).
+ *
  *     v2.2.24 DELTA FILTER + AUTO RESCAN: catalog rows titled "Delta" are
  *     excluded (they cannot install standalone -> wusa exit 2
  *     ERROR_FILE_NOT_FOUND); small positive exit codes are Win32 errors
@@ -828,8 +836,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.29.0'; };
-    obj.version = '2.29.0';
+    obj.pkgClientVersion = function () { return '2.29.1'; };
+    obj.version = '2.29.1';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3820,7 +3828,7 @@ module.exports.pkgmanager = function (parent) {
                 for (var ui = 0; ui < grp.updates.length; ui++) {
                     var u = grp.updates[ui];
                     if (u.fu === true) { fuRows.push(u); continue; } // v2.12.0: box dedicato, mai checkbox download
-                    rows.push({ key: grp.storeDirName + '/' + u.file, name: u.package, ver: u.version, code: ((grp.os == 'linux') ? grp.codename : ((grp.displayVer || grp.ver || grp.distro) + ' x64')), nmach: Object.keys(u.targets || {}).length, size: (u.size || 0), inStore: (u.inStore === true), title: u.title, storeState: (u.storeState || null), storeHave: (u.storeHave || null), storeExpect: (u.storeExpect || null) }); // v2.9.1: stato store con motivo
+                    rows.push({ key: grp.storeDirName + '/' + u.file, name: u.package, ver: u.version, code: ((grp.os == 'linux') ? grp.codename : ((grp.displayVer || grp.ver || grp.distro) + ' x64')), nmach: Object.keys(u.targets || {}).length, size: (u.size || 0), inStore: (u.inStore === true), title: u.title, esu: (u.esu === true), storeState: (u.storeState || null), storeHave: (u.storeHave || null), storeExpect: (u.storeExpect || null) }); // v2.9.1: stato store con motivo; v2.29.1: esu
                 }
             }
             window.pkgmanagerOsPkgsRows = rows;
@@ -3846,7 +3854,7 @@ module.exports.pkgmanager = function (parent) {
                     if (on) { sel++; selBytes += r.size; }
                     if (!r.inStore) { totBytes += r.size; }
                     x += '<tr><td style="padding:1px 4px"><input type=checkbox data-pkey="' + EscapeHtml(r.key) + '" ' + (r.inStore ? 'disabled ' : '') + (on ? 'checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsPkgsToggle(this)"></td>';
-                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
+                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.esu === true) ? ' <span style="color:#c60;font-weight:bold;font-size:11px" title="ESU-era: Windows Update non lo offre senza licenza ESU. Selezionabile a mano: sul lab il commit di KB5143583 e\' fallito con ESU AI installer 80072ee2 (rollback).">⚠ ESU</span>' : '') + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
                     x += '<td style="padding:1px 4px;color:#888">' + EscapeHtml(r.code) + '</td>';
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + r.nmach + ' macch.</td>';
                     var storeCell;
@@ -3884,7 +3892,7 @@ module.exports.pkgmanager = function (parent) {
             // (così la macchina al tetto risulta davvero «Aggiornata»).
             if ((selGrp != null) && (selGrp.esuBlocked != null) && (selGrp.esuBlocked.length > 0)) {
                 x += '<div style="border:1px solid #c60;border-radius:4px;margin-top:10px;padding:6px">';
-                x += '<div style="margin-bottom:4px"><b>⛔ OLTRE IL TETTO — richiedono licenza ESU</b> <span style="color:#666;font-size:11px">(Windows Update non li offre senza licenza ESU: non selezionabili)</span></div>';
+                x += '<div style="margin-bottom:4px"><b>⚠ TETTO ESU — righe ESU-era visibili e selezionabili a mano</b> <span style="color:#666;font-size:11px">(Windows Update non le offrirebbe senza licenza ESU; sono nel riquadro qui sotto con badge ⚠ ESU)</span></div>';
                 x += '<div style="color:#666;font-size:11px;margin-bottom:4px">' + EscapeHtml(String(selGrp.esuTier || '')) + '</div>';
                 for (var ei = 0; ei < Math.min(selGrp.esuBlocked.length, 8); ei++) {
                     var eb = selGrp.esuBlocked[ei];
@@ -3915,7 +3923,7 @@ module.exports.pkgmanager = function (parent) {
         try {
             if (window.pkgmanagerOsSelPkg == null) { window.pkgmanagerOsSelPkg = {}; }
             var rows = (window.pkgmanagerOsPkgsRows || []);
-            for (var i = 0; i < rows.length; i++) { if (!rows[i].inStore) { window.pkgmanagerOsSelPkg[rows[i].key] = (on === true); } }
+            for (var i = 0; i < rows.length; i++) { if ((rows[i].esu === true) && (on === true)) { continue; } /* v2.29.1: le ESU non sono «mancanti»: si spuntano a mano */ if (!rows[i].inStore) { window.pkgmanagerOsSelPkg[rows[i].key] = (on === true); } }
             pluginHandler.pkgmanager.pkgOsPkgsRender();
         } catch (e) { }
     };
@@ -4100,10 +4108,24 @@ module.exports.pkgmanager = function (parent) {
                 if (onlineMap[nid] != null) { picked.push(nid); } else { skippedOff.push(grp.machines[nid]); }
             }
             if (picked.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina da aggiornare: spunta le macchine in «Macchine scansionate»' + ((notSel.length > 0) ? (' — non selezionate: ' + notSel.join(', ')) : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»): ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — selezionate ma OFFLINE: ' + skippedOff.join(', ')) : '') + '.'); return; }
+            // v2.29.1: COSA si installa — i pacchetti TARGET delle macchine
+            // scelte + quelli SPUNTATI A MANO in «Pacchetti rilevati» (anche
+            // ⚠ ESU). Un file ESU rimasto in store non parte da solo se non
+            // e' spuntato (la riga ESU non e' target delle macchine senza
+            // licenza).
+            var selPk = (window.pkgmanagerOsSelPkg != null) ? window.pkgmanagerOsSelPkg : {};
+            var haveI = [];
+            for (var hi = 0; hi < have.length; hi++) {
+                var hu = have[hi]; var htg = hu.targets || {}; var hwant = false;
+                for (var hp = 0; hp < picked.length; hp++) { if (htg[picked[hp]] != null) { hwant = true; break; } }
+                if (!hwant && (selPk[grp.storeDirName + '/' + hu.file] === true)) { hwant = true; }
+                if (hwant) { haveI.push(hu); }
+            }
+            if (haveI.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessun .msu da installare per queste macchine: i pacchetti nello store non sono mancanti per loro — spunta a mano una riga in «Pacchetti rilevati» (es. ⚠ ESU) se vuoi forzarla.'); return; }
             var machBase = pluginHandler.pkgmanager.pkgMachBase();
             var base = machBase + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent(grp.storeDirName + '/');
             var fl = [];
-            for (var j = 0; j < have.length; j++) { var kbPat = ((String(have[j].file).match(/KB\d+/gi)) || [have[j].package]).join('|'); fl.push("@{n='" + have[j].file + "';s='" + have[j].sha384 + "';k='" + kbPat + "'}"); }
+            for (var j = 0; j < haveI.length; j++) { var kbPat = ((String(haveI[j].file).match(/KB\d+/gi)) || [haveI[j].package]).join('|'); fl.push("@{n='" + haveI[j].file + "';s='" + haveI[j].sha384 + "';k='" + kbPat + "'}"); }
             var hasD2Dialog = (typeof d2runBegin == 'function');
             var responseid = hasD2Dialog ? d2runBegin(picked) : pluginHandler.pkgmanager.pkgD2Pending(picked); // v2.7.0: PRIMA della script — il rid va nei ping HTTP
             var ps = [
@@ -4246,7 +4268,7 @@ module.exports.pkgmanager = function (parent) {
             } else {
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             }
-            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + have.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla CONSOLE della macchina (non in RDP) e va confermata lì; senza utente loggato la run viene rifiutata. Il log wusa e la verifica DISM arrivano qui.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
+            pluginHandler.pkgmanager.pkgMsg('Installazione Windows avviata su ' + picked.length + ' macchina/e (' + haveI.length + ' .msu, /norestart — il riavvio resta manuale)' + ((window.pkgmanagerOsVerbose === true) ? ' — BELLA VISTA: la finestra di wusa appare sulla CONSOLE della macchina (non in RDP) e va confermata lì; senza utente loggato la run viene rifiutata. Il log wusa e la verifica DISM arrivano qui.' : '') + ((skippedWatch.length > 0) ? (' — GIA\' IN CORSO (registro «da tenere d\'occhio»), saltate: ' + skippedWatch.join(', ')) : '') + ((skippedOff.length > 0) ? (' — offline saltate: ' + skippedOff.join(', ')) : '') + (hasD2Dialog ? ' — output nel dialogo dei risultati.' : ' — riepilogo qui a fine esecuzione.'));
             if (!hasD2Dialog) { pluginHandler.pkgmanager.pkgD2PollSummary(responseid, Date.now(), 'Installazione Windows completata', 2040000); }
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Install Windows fallita: ' + e); }
             return; }
@@ -6018,21 +6040,21 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                 return targetsT;
             };
             var cand = [];
-            var fAddCand = function (c5) {
+            var fAddCand = function (c5, fAncheSeVuoto) {
                 // v2.6.1: il vecchio skip su windowsInstalled (UNIONE dei KB di
                 // tutte le macchine) eliminava il pacchetto se ANCHE UNA SOLA
                 // macchina lo aveva — in un gruppo misto le altre restavano
                 // senza. Ora decide SOLO il target per-macchina (v2.8.0: per
                 // FILE): riga tenuta se almeno una macchina la vuole davvero.
                 c5.targets = fTgt(c5, null);
-                if (Object.keys(c5.targets).length == 0) { return; } // nessuna macchina interessata: niente download
+                // v2.29.1 (Mauro): le righe ESU restano SEMPRE nel piano e
+                // selezionabili a mano, anche se nessuna macchina le ha come
+                // target (senza licenza ESU non contano tra i «mancanti»).
+                if ((Object.keys(c5.targets).length == 0) && (fAncheSeVuoto !== true)) { return; }
                 cand.push(c5);
             };
             for (var k5 in bestByKey) { fAddCand(bestByKey[k5]); }
-            // v2.29.0: le righe ESU-era sono candidate solo per le macchine
-            // licenziate (fTgt le scarta per le altre). Se nessuna ha la
-            // licenza la riga non entra in cand e finisce in esuBlocked.
-            for (var k5e in gatedByKey) { if (bestByKey[k5e] !== gatedByKey[k5e]) { fAddCand(gatedByKey[k5e]); } }
+            for (var k5e in gatedByKey) { if (bestByKey[k5e] !== gatedByKey[k5e]) { fAddCand(gatedByKey[k5e], true); } }
             var esuList = [];
             for (var k5i in gatedByKey) { var g5 = gatedByKey[k5i]; esuList.push({ kb: g5.kb, title: g5.title, date: g5.date, ver: g5.ver }); }
             esuList.sort(function (a, b) { return (fDk(b.date) - fDk(a.date)); });
@@ -6041,7 +6063,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             if ((esuList.length > 0) && (fAnyEsu !== true)) {
                 grp.esuBlocked = esuList.slice(0, 30);
                 grp.esuBlockedTot = esuList.length;
-                grp.esuTier = ('Windows 10 22H2 SENZA licenza ESU: ultimo aggiornamento gratuito KB5066791 (19045.6456, 14/10/2025). Dal 15/10/2025 i CU richiedono licenza ESU (Windows Update non li offre senza licenza).');
+                grp.esuTier = ('Windows 10 22H2 senza licenza ESU: ultimo aggiornamento gratuito KB5066791 (19045.6456, 14/10/2025). Dal 15/10/2025 i CU sono ESU-era: Windows Update non li offrirebbe senza licenza — qui restano visibili e selezionabili a mano (badge ⚠ ESU).');
             }
             // v2.3.0: ordine di installazione — SSU PRIMA (il 0x80242017 nasce
             // dall LCU senza SSU aggiornata), poi LCU/.NET per data decrescente.
@@ -6074,7 +6096,8 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                     var realKbM = /((?:KB|kb)\d+)/.exec(base2); var realKb = ((realKbM != null) ? realKbM[1].toUpperCase() : null); // v2.8.0: KB reale del FILE
                     var file2 = ((msuFiles.length == 1) ? (c.kb + '.msu') : (c.kb + '_f' + (fdx + 1) + '_' + base2));
                     var targetsF = fTgt(c, realKb); // v2.8.0: targets PER FILE (chi ha il KB reale non lo vuole)
-                    if (Object.keys(targetsF).length == 0) { continue; } // nessuna macchina vuole QUESTO file
+                    // v2.29.1: le righe ESU restano anche senza target (selezionabili a mano)
+                    if ((Object.keys(targetsF).length == 0) && (c.esu !== true)) { continue; } // nessuna macchina vuole QUESTO file
                     // v2.10.3: DEDUP PER URL (il caso di Mauro: «anche se scarico
                     // i pacchetti dice sempre che mancano»). Due righe del
                     // catalogo possono offrire LO STESSO .msu con DUE nomi
@@ -6115,7 +6138,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                         if (!stOk(kept.file) && stOk(file2)) { kept.file = file2; }
                         continue;
                     }
-                    var ent = { package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) };
+                    var ent = { package: c.kb, version: ((c.ver != null) && (c.ver != '') && (c.ver != 'n/a')) ? c.ver : c.date, file: file2, url: url2, origUrl: url2, size: realSize, installed: null, targets: targetsF, catalogGuid: c.guid, title: c.title, realKb: realKb, esu: (c.esu === true), multiIdx: ((msuFiles.length > 1) ? ((fdx + 1) + '/' + msuFiles.length) : null) };
                     seenUrl[keyUrl] = ent;
                     grp.updates.push(ent);
                 }

@@ -72,16 +72,18 @@ const run = async function (family, licensed) {
     let r = await run('Windows 10 Pro', false);
     let pk = r.grp.updates.map((u) => u.package);
     chk('unlicensed: KB5066791 (ultimo CU gratuito) e nel piano', pk.indexOf('KB5066791') >= 0);
-    chk('unlicensed: KB5143583 (ESU dic 2026) NON e nel piano', pk.indexOf('KB5143583') < 0);
-    chk('unlicensed: KB5068781 (ESU nov 2025) NON e nel piano', pk.indexOf('KB5068781') < 0);
+    // v2.29.1: le righe ESU restano VISIBILI e selezionabili, ma senza target (non «mancanti»)
+    chk('unlicensed: KB5143583 (ESU dic 2026) e nel piano con badge esu', (pk.indexOf('KB5143583') >= 0) && (r.grp.updates.find((u) => u.package == 'KB5143583').esu === true));
+    chk('unlicensed: KB5143583 NON e target di m1 (non conta tra i mancanti)', Object.keys(r.grp.updates.find((u) => u.package == 'KB5143583').targets || {}).length === 0);
+    chk('unlicensed: KB5068781 (ESU nov 2025) non elencato (superato da KB5143583 sulla stessa linea)', pk.indexOf('KB5068781') < 0);
     chk('unlicensed: esuBlocked elenca KB5143583', (r.grp.esuBlocked != null) && r.grp.esuBlocked.some((b) => b.kb == 'KB5143583'));
-    chk('unlicensed: esuTier dice "SENZA licenza ESU"', (r.grp.esuTier != null) && r.grp.esuTier.indexOf('SENZA licenza ESU') >= 0);
+    chk('unlicensed: esuTier dice "senza licenza ESU"', (r.grp.esuTier != null) && r.grp.esuTier.indexOf('senza licenza ESU') >= 0);
     chk('unlicensed: target di KB5066791 = m1', (r.grp.updates.find((u) => u.package == 'KB5066791').targets || {}).m1 === 1);
 
     // 2) Win10 22H2 LICENZIATA
     r = await run('Windows 10 Pro', true);
     pk = r.grp.updates.map((u) => u.package);
-    chk('licensed: KB5143583 (ESU) e candidata', pk.indexOf('KB5143583') >= 0);
+    chk('licensed: KB5143583 (ESU) e candidata con target', (pk.indexOf('KB5143583') >= 0) && (r.grp.updates.find((u) => u.package == 'KB5143583').targets || {}).m1 === 1);
     chk('licensed: KB5066791 NON e target (superata dalla ESU piu recente)', (pk.indexOf('KB5066791') < 0));
     chk('licensed: nessun esuBlocked', (r.grp.esuBlocked == null) || (r.grp.esuBlocked.length === 0));
 

@@ -99,6 +99,23 @@ function psBalance(src) {
 chk('.msu vista: script decodificato MULTI-RIGA (blocchi su righe vere)', psWinDec.split('\n').length > 10);
 chk('.msu vista: bilanciamento graffe/parentesi (semantica PS) su script finestra', psBalance(psWinDec));
 
+// ===== v2.29.1: filtro install — target + spunta manuale =====
+(function () {
+  var g = gWin();
+  g.updates = [
+    { package: 'KB5066791', file: 'KB5066791.msu', sha384: 'a'.repeat(96), inStore: true, targets: { m1: 1 }, title: 'CU gratuito' },
+    { package: 'KB5143583', file: 'KB5143583.msu', sha384: 'b'.repeat(96), inStore: true, targets: {}, esu: true, title: 'ESU' }
+  ];
+  setWindow(g, 'windows', false); clear(); obj.pkgOsPlanInstall();
+  var c = rc()[0].cmds;
+  chk('install: include il target KB5066791', c.indexOf("n='KB5066791.msu'") >= 0);
+  chk('install: file ESU in store non spuntato NON parte', c.indexOf("n='KB5143583.msu'") < 0);
+  global.window.pkgmanagerOsSelPkg = { 'os-updates-windows/KB5143583.msu': true };
+  clear(); obj.pkgOsPlanInstall();
+  c = rc()[0].cmds;
+  chk('install: riga ESU spuntata a mano -> parte', c.indexOf("n='KB5143583.msu'") >= 0);
+})();
+
 // ===== linux =====
 setWindow(gLin(), 'linux', false); clear(); obj.pkgOsPlanInstall();
 chk('linux silent: senza set -x, runAsUser 0', rc().length === 1 && rc()[0].cmds.indexOf('set -x;') < 0 && rc()[0].runAsUser === 0);

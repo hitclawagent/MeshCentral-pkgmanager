@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.29.0** — requires MeshCentral **1.3.1**
+Current version: **2.29.1** — requires MeshCentral **1.3.1**
+
+> **2.29.1**: ESU rows are back in the plan, **selectable** with a «⚠ ESU» badge (Mauro: «se posso installarli, perche' non farmeli installare?»). They no longer count as «missing» for machines without an ESU licence (machine state stays «Aggiornata al tetto»), «Seleziona tutte le mancanti» skips them, and the Windows install now runs only on packages that are a target of the chosen machines OR explicitly ticked by hand (an ESU file left in the store no longer fires on its own).
 
 > **2.29.0**: ESU LICENSE CEILING — the Windows catalog no longer keeps only the newest row per product line (`bestByKey`): Windows 10 22H2 rows dated after 14/10/2025 are ESU-era (their CU carries the ESU AI installer, which checks licensing over the network and, airgapped, fails at commit with 0x800f0922 → rollback). The candidate is now the newest *applicable* update (last free CU **KB5066791**, 19045.6456) like Windows Update does; blocked rows are listed in a «OLTRE IL TETTO — richiedono licenza ESU» box (informative, not selectable). The Windows scan reports `__esu:` from SoftwareLicensingProduct: on licensed machines the ESU rows stay candidates as before.
 
