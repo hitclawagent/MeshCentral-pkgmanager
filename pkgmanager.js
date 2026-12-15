@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.8'; };
-    obj.version = '2.28.8';
+    obj.pkgClientVersion = function () { return '2.28.9'; };
+    obj.version = '2.28.9';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4129,23 +4129,19 @@ module.exports.pkgmanager = function (parent) {
                 // /norestart senza /quiet e' rifiutato in modalita' interattiva.
                 // FIX: argomenti passati VERBATIM via ProcessStartInfo e, in
                 // bella vista, wusa senza switch (il wizard gestisce tutto).
-                ((window.pkgmanagerOsVerbose === true) ? [
-                    "  $wArgs='\"'+$o+'\"'",
-                    "  $wsi=New-Object System.Diagnostics.ProcessStartInfo",
-                    "  $wsi.FileName=$env:windir+'\\system32\\wusa.exe'",
-                    "  $wsi.Arguments=$wArgs",
-                    "  $wsi.UseShellExecute=$false",
-                    "  $wP=[System.Diagnostics.Process]::Start($wsi)",
-                    "  if($wP -ne $null){ $wP.WaitForExit(); $c=$wP.ExitCode } else { $c=87 }"
-                ].join('\r\n') : [
-                    "  $wArgs='\"'+$o+'\" /quiet /norestart'",
-                    "  $wsi=New-Object System.Diagnostics.ProcessStartInfo",
-                    "  $wsi.FileName=$env:windir+'\\system32\\wusa.exe'",
-                    "  $wsi.Arguments=$wArgs",
-                    "  $wsi.UseShellExecute=$false",
-                    "  $wP=[System.Diagnostics.Process]::Start($wsi)",
-                    "  if($wP -ne $null){ $wP.WaitForExit(); $c=$wP.ExitCode } else { $c=87 }"
-                ].join('\r\n')),
+                // v2.28.9: il wizard wusa INTERATTIVO come SYSTEM non completa
+                // l installazione (visto sui vbs: wizard visibile ma «impossibile
+                // installare»), mentre l installazione MANUALE come utente va a
+                // buon fine. wusa silenzioso come SYSTEM e' la via standard
+                // (SCCM/MDT): /quiet /norestart + /log in ENTRAMBE le modalità.
+                // La bella vista = verdetti live in finestra + ping CBS.log.
+                "  $wArgs='\"'+$o+'\" /quiet /norestart /log:\"'+(Join-Path $env:TEMP ('w-'+$f.n+'.log'))+'\"'",
+                "  $wsi=New-Object System.Diagnostics.ProcessStartInfo",
+                "  $wsi.FileName=$env:windir+'\\system32\\wusa.exe'",
+                "  $wsi.Arguments=$wArgs",
+                "  $wsi.UseShellExecute=$false",
+                "  $wP=[System.Diagnostics.Process]::Start($wsi)",
+                "  if($wP -ne $null){ $wP.WaitForExit(); $c=$wP.ExitCode } else { $c=87 }",
                 "  $o2=''",
                 "  if($c -eq 0){$o2='OK'}elseif($c -eq 3010){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359302){$o2='OK - RIAVVIO NECESSARIO'}elseif($c -eq 2359297){$o2='gia installato'}elseif($c -ge 2359296){$o2=('OK (codice WU '+$c+')')}elseif($c -eq 2){$o2='ERR 2 — file non valido o non applicabile'}elseif($c -eq -2145116137){$o2='ERR 0x80242017 — richiede servicing stack (SSU) piu recente; installa prima l SSU'}elseif($c -eq -2145124329){$o2='NON APPLICABILE (0x80240017) - gia coperto da build piu recente oppure riavvio in sospeso'}elseif($c -eq -2145124320){$o2='ERR 0x80240020 — INSTALLAZIONE NON CONSENTITA: riavvio in sospeso o Windows Update occupato — riavvia la macchina e rilancia'}else{$o2=('ERR wusa '+$c+' ('+('0x{0:x}' -f $c)+') - riga: '+$wArgs)}",
                 "  Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2)",

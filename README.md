@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.8** — requires MeshCentral **1.3.1**
+Current version: **2.28.9** — requires MeshCentral **1.3.1**
+
+> **2.28.9**: decisive diagnosis from Mauro — manual (interactive, as the logged user) install of the same .msu SUCCEEDS, while our wusa (which on those agents runs as SYSTEM — the fork falls back to SYSTEM, see RIGEL\\SYSTEM verdicts) shows the wizard but never completes («impossibile installare i pacchetti»). Interactive wusa as SYSTEM is a dead end; SILENT wusa as SYSTEM is the battle-tested standard (SCCM/MDT). v2.28.9 runs wusa `/quiet /norestart /log:` in BOTH modes — the "bella vista" is now the live PowerShell window itself: per-file verdicts, CBS.log activity pings and wusa log tail, instead of the wizard.
 
 > **2.28.8**: the quoting fix worked and wusa now reports its REAL verdict — `0x80240020` (WU_E_INSTALL_NOT_ALLOWED) on every file: the machine refuses installs while a REBOOT IS PENDING (or Windows Update is busy). v2.28.8 makes it explicit: a pre-install check (WindowsUpdate\Auto Update\RebootRequired, CBS\RebootPending, PendingFileRenameOperations) declares «RIAVVIO IN SOSPESO» before touching any .msu, closes the run cleanly (marker + ping) and tells Mauro to reboot and relaunch; 0x80240020 is also added to the verdict map with the same remedy.
 
