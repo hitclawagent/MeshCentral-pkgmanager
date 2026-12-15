@@ -4543,6 +4543,14 @@ module.exports.pkgmanager = function (parent) {
 
     obj.pkgOsWuCab = function (server, message) {
         try {
+            // v2.36.1: l'errore del lock server-side arriva con state 'error' e il
+            // flag client va liberato subito (era il messaggio di osfetch: qui prima
+            // restava appeso a «in corso» per sempre, bloccando anche la scansione).
+            if (message.state == 'error') {
+                window.pkgmanagerWuCabBusy = false; window.pkgmanagerWuScanWanted = false; window.pkgmanagerWuScan = null;
+                pluginHandler.pkgmanager.pkgMsg(String(message.msg || 'wsusscn2.cab: errore'));
+                return;
+            }
             if (message.state == 'downloading') {
                 var mm2 = (message.msg != null) ? String(message.msg) : 'wsusscn2.cab: download in corso...';
                 if ((message.got != null) && (message.total != null) && (message.total > 0)) { mm2 = 'wsusscn2.cab: download ' + Math.floor((message.got / message.total) * 100) + '% (' + Math.round(message.got / 1048576) + ' MB su ' + Math.round(message.total / 1048576) + ' MB)...'; }
@@ -7058,6 +7066,13 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // ~705 MB) INVIANDO IL PROGRESSO al client (ogni 3s: percentuale + MB).
         if (command.pluginaction == 'wuscab') {
             if (!isAdmin) { obj.plog('denied wuscab for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            // v2.36.1: LOCK di re-entry SERVER-SIDE — due wuscab concorrenti (doppio
+            // click o due tab admin) facevano correre due loop sullo STESSO .part:
+            // tmpW = 'wsusscn2.cab.part-' + process.pid e' identico per il processo
+            // server, quindi due download sovrascrivevano lo stesso file e il cab
+            // finale poteva uscire corrotto (osfetch aveva gia' fetchBusy, v2.7.2).
+            if (obj.wuCabBusy === true) { obj.plog('wuscab rifiutato: download wsusscn2.cab gia in corso'); try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'error', msg: 'Download del catalogo gia in corso su questo server: attendi la fine.' }); } catch (eL) { } return; }
+            obj.wuCabBusy = true;
             (async function () {
                 try {
                     var dirW = parent.path.join(obj.storePath, 'os-updates-windows');
@@ -7095,6 +7110,8 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                 } catch (errW) {
                     obj.plog('wuscab errore: ' + errW);
                     try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'error', msg: 'wsusscn2.cab: ' + errW }); } catch (e4) { }
+                } finally {
+                    obj.wuCabBusy = false; // v2.36.1: lock rilasciato SEMPRE (come osfetch v2.7.2)
                 }
             })();
             return;
