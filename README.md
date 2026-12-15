@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.6** — requires MeshCentral **1.3.1**
+Current version: **2.28.7** — requires MeshCentral **1.3.1**
+
+> **2.28.7**: first REAL verdicts from the bella vista window — every .msu failed with `wusa 87 (0x57)` (invalid parameter). Root: `Start-Process -ArgumentList` in PS 5.1 re-quotes embedded quotes (`\"` reaches wusa → unreadable command line), and `/norestart` without `/quiet` is rejected in interactive mode. Fix: wusa is now launched via `System.Diagnostics.ProcessStartInfo` with the argument string passed VERBATIM (UseShellExecute=false, WaitForExit, ExitCode) in BOTH modes; in bella vista wusa runs with NO switches at all (the wizard handles the restart); the generic ERR verdict now echoes the exact argument line used.
 
 > **2.28.6**: v2.28.5's scheduled-task diagnosis window does NOT show on the desktop (SYSTEM tasks stay in session 0 — Mauro: «continuo a non vedere niente»). v2.28.6 makes "bella vista" ADAPTIVE on the fork verdict: in verbose mode the PASSO E (fork test, 20s cap) runs FIRST — if the fork answers, steps A-D use it again and the console windows return naturally (as 2.23-2.28.3); if it times out, the ladder continues as SYSTEM with the explicit "fork bloccata" verdict and the agent is never stuck twice. The verdict is remembered per machine (window.pkgmanagerForkVerdict) and the Windows .msu / UPGRADE launchers use it: fork alive/unknown → fork launcher (visible, like 2.27); fork declared dead → scheduled-task route (execution guaranteed, visibility not).
 

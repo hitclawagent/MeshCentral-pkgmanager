@@ -80,8 +80,9 @@ setWindow(gWin(), 'windows', true); global.window.pkgmanagerForkVerdict = { m1: 
 chk('.msu vista: verdetto fork DEAD -> launcher via ATTIVITA PIANIFICATA SYSTEM', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('/RU SYSTEM') >= 0) && (rc()[0].cmds.indexOf('dichiarata BLOCCATA') >= 0));
 const psWinDec = (function () { var mB = /\$b='([A-Za-z0-9+/=]+)'/.exec(rc()[0].cmds); try { return Buffer.from(mB[1], 'base64').toString('utf8'); } catch (eB64) { return ''; } })();
 chk('.msu vista: script decodificato contiene il titolo della finestra', psWinDec.indexOf('PKG Manager') >= 0);
-chk('.msu vista: script decodificato wusa SENZA /quiet (dialog visibile)', (psWinDec.indexOf('/quiet') < 0) && (psWinDec.indexOf('/norestart') >= 0));
-chk('.msu vista: script decodificato log wusa dedicato (/log:)', psWinDec.indexOf('/log:') >= 0);
+chk('.msu vista: script decodificato wusa SENZA /quiet (dialog visibile)', (psWinDec.indexOf('/quiet') < 0) && (psWinDec.indexOf('$wsi.Arguments=$wArgs') >= 0));
+chk('.msu vista: wusa via ProcessStartInfo VERBATIM (Start-Process wusa eliminato)', (psWinDec.indexOf('UseShellExecute=$false') >= 0) && (psWinDec.indexOf('WaitForExit()') >= 0) && (psWinDec.indexOf('$wArgs') >= 0));
+chk('.msu vista: wusa parte SENZA switch (niente /norestart né /log in interattivo)', psWinDec.indexOf("$wArgs='\"'+$o+'\"'") >= 0);
 chk('.msu vista: script decodificato ping di sessione/utente all avvio', psWinDec.indexOf('SESSIONNAME') >= 0);
 chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 12') >= 0);
 chk('.msu vista: script decodificato DISM verifica con tetto 30s', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
