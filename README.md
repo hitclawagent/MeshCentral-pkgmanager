@@ -2,9 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.32.0** — requires MeshCentral **1.3.1**
+Current version: **2.33.0** — requires MeshCentral **1.3.1**
 
-> **2.32.0**: ESU CEILING REMOVED on Mauro's request (`toglimi sto cazzo di tetto esu...`): the license gate is gone from catalog, targets, UI and scan. `osCatalogWindows` is back to the pre-2.29.0 behaviour — candidate = most recent row per product line (KB5143583 on Win10 22H2), every machine is target of what it lacks, no `machEsu`/`esuBlocked`/`esuTier`/ESU badges, no `__esu` in the scan, no dedicated KB5072653 query. WUA offline scan (2.31.0) stays.
+> **2.33.0**: ESU CEILING REMOVED on Mauro's request (`lascia tutte le modifiche TRANNE il tetto ESU`): everything else stays (free candidate KB5066791, ESU rows in the plan, KB5072653 prerequisite, `__esu` scan, WUA offline scan), but the licence gate is gone — ESU rows are normal targets for every machine that lacks them and count as missing. Removed: `esuBlocked`/`esuTier`, «al tetto gratuito», ⚠ ESU badge, TETTO ESU panel, select-all skip, the licence checks in `fTgt` and in the WUA verdict targets.
 
 > **2.31.0**: WUA OFFLINE SCAN (`wsusscn2.cab`) — the real Windows Update applicability verdict on the device, no network: server ensures `wsusscn2.cab` in the store (downloads the Microsoft-signed cab, ~705 MB), serves it over pkgstore; client button «Scansione WUA offline» runs `Microsoft.Update.ServiceManager.AddScanPackageService` + `ServerSelection = 3` (ssOthers) + `Search("IsInstalled=0")` on the Windows machines and collects the missing KBs (`__wumiss:KB|title`). `osCatalogWindows` then uses the verdict as the target list (`grp.machWu`) and adds the KBs missing from the heuristic plan via per-KB catalog queries. Heuristic stays as fallback for machines without a verdict.
 
