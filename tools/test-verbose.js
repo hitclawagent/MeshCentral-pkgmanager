@@ -74,9 +74,10 @@ chk('.msu silent: download curl SILENZIATO (2>$null) senza spunta', rc()[0].cmds
 chk('.msu silent: lista KB del file per il match DISM (campo k)', rc()[0].cmds.indexOf(";k='KB5143583'") >= 0);
 chk('.msu silent: NESSUN tail log (solo vista)', rc()[0].cmds.indexOf('Tail 12') < 0);
 setWindow(gWin(), 'windows', true); clear(); obj.pkgOsPlanInstall();
-chk('.msu vista: launcher runAsUser 0 (fork agente MAI toccata, v2.28.4)', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('/IT') >= 0) && (rc()[0].cmds.indexOf('/RU SYSTEM') >= 0));
-chk('.msu vista: NESSUN Start-Process diretto nel launcher (bypass fork)', rc()[0].cmds.indexOf('Start-Process powershell.exe') < 0);
-chk('.msu vista: launcher bilanciato (semantica PS)', psBalance(rc()[0].cmds));
+chk('.msu vista: verdetto ignoto -> launcher via FORK (finestra visibile, come 2.27)', (rc()[0].runAsUser === 2) && (rc()[0].cmds.indexOf('Start-Process powershell.exe') >= 0) && (rc()[0].cmds.indexOf('-NoExit') >= 0) && (rc()[0].cmds.indexOf('FromBase64String') >= 0));
+chk('.msu vista: launcher fork bilanciato (semantica PS)', psBalance(rc()[0].cmds));
+setWindow(gWin(), 'windows', true); global.window.pkgmanagerForkVerdict = { m1: 'dead' }; clear(); obj.pkgOsPlanInstall();
+chk('.msu vista: verdetto fork DEAD -> launcher via ATTIVITA PIANIFICATA SYSTEM', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('/RU SYSTEM') >= 0) && (rc()[0].cmds.indexOf('dichiarata BLOCCATA') >= 0));
 const psWinDec = (function () { var mB = /\$b='([A-Za-z0-9+/=]+)'/.exec(rc()[0].cmds); try { return Buffer.from(mB[1], 'base64').toString('utf8'); } catch (eB64) { return ''; } })();
 chk('.msu vista: script decodificato contiene il titolo della finestra', psWinDec.indexOf('PKG Manager') >= 0);
 chk('.msu vista: script decodificato wusa SENZA /quiet (dialog visibile)', (psWinDec.indexOf('/quiet') < 0) && (psWinDec.indexOf('/norestart') >= 0));
@@ -109,11 +110,11 @@ chk('linux vista: runAsUser resta 0 (sudo -n da agente)', rc()[0].runAsUser === 
 setWindow(gFu(), 'windows', false); clear(); obj.pkgOsFuInstall();
 chk('ISO silent: setup con /quiet, runAsUser 0', rc().length === 1 && rc()[0].cmds.indexOf("/auto upgrade /quiet /noreboot") >= 0 && rc()[0].runAsUser === 0);
 setWindow(gFu(), 'windows', true); clear(); obj.pkgOsFuInstall();
-const psFuDec = (function () { var mBF = /\$b='([A-Za-z0-9+\/=]+)'/.exec(rc()[0].cmds); try { return Buffer.from(mBF[1], 'base64').toString('utf8'); } catch (eB64F) { return ''; } })();
-chk('ISO vista: setup SENZA /quiet (wizard visibile) nello script decodificato', (rc().length === 1) && (psFuDec.indexOf('/quiet') < 0) && (psFuDec.indexOf('/auto upgrade /noreboot') >= 0));
-chk('ISO vista: script decodificato bilanciato (semantica PS)', psBalance(psFuDec));
-chk('ISO vista: launcher schtasks runAsUser 0 (fork bypassata)', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('/IT') >= 0));
-chk('ISO vista: il launcher porta lo script COMPLETO (base64) e PING di errore schtasks', (rc()[0].cmds.indexOf('FromBase64String') >= 0) && (rc()[0].cmds.indexOf('schtasks /Run ERRORE') >= 0));
+chk('ISO vista: setup SENZA /quiet (wizard visibile) nello script del runcommand', (rc().length === 1) && (rc()[0].cmds.indexOf('/quiet') < 0) && (rc()[0].cmds.indexOf('/auto upgrade /noreboot') >= 0));
+chk('ISO vista: script bilanciato (semantica PS)', psBalance(rc()[0].cmds));
+chk('ISO vista: verdetto ignoto -> runcommand via FORK (wizard visibile, come 2.27)', (rc()[0].runAsUser === 2) && (rc()[0].timeout === 14400) && (rc()[0].cmds.indexOf('schtasks') < 0));
+setWindow(gFu(), 'windows', true); global.window.pkgmanagerForkVerdict = { m1: 'dead' }; clear(); obj.pkgOsFuInstall();
+chk('ISO vista: verdetto fork DEAD -> launcher via ATTIVITA PIANIFICATA SYSTEM', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('FromBase64String') >= 0));
 
 // ===== rifiuto agente -> run chiusa + ping done (watch libero) =====
 setWindow(gWin(), 'windows', true); clear();
@@ -137,8 +138,10 @@ chk('S283: stato download persistente (handler osfetchstate + fetchState)', (src
 chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOsVerboseBox') >= 0);
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
-chk('S: fork user-only elimina dai flussi GUI (solo PASSO E la testa)', (src.indexOf('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)') < 0) && (src.indexOf('runAsUser: (isE ? 2 : 0)') >= 0) && (src.indexOf('cmds: launcher, runAsUser: 0') >= 0) && (src.indexOf('cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800') >= 0));
-chk('S: diag in vista = finestra via schtasks SENZA -NoExit (auto-chiusura)', (src.indexOf('FINESTRA DIAGNOSTICA') >= 0) && (src.indexOf("Bypass -File '+$f") >= 0));
+chk('S: diag usa asU adattivo (fork viva = 2, morta/ignota = 0)', (src.indexOf('var asU = (isE ? 2 : ((runL.forkAlive === true) ? 2 : 0));') >= 0) && (src.indexOf('runAsUser: asU') >= 0));
+chk('S: installazione sceglie la via col VERDETTO fork (fiI/fiF)', (src.indexOf("window.pkgmanagerForkVerdict[picked[fiI]] === 'dead'") >= 0) && (src.indexOf("window.pkgmanagerForkVerdict[picked[fiF]] === 'dead'") >= 0) && (src.indexOf("window.pkgmanagerForkVerdict[message.nodeid] = 'alive'") >= 0) && (src.indexOf('cmds: launcher, runAsUser: 0') >= 0) && (src.indexOf('cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800') >= 0));
+chk('S: ordine adattivo della scaletta (E primo in vista, ultimo in silent)', (src.indexOf('order: ordD') >= 0) && (src.indexOf('[4, 0, 1, 2, 3]') >= 0) && (src.indexOf('[0, 1, 2, 3, 4]') >= 0));
+chk('S: niente schtasks nella DIAGNOSI (la finestra della diag torna naturale via fork)', src.indexOf('FINESTRA DIAGNOSTICA') < 0);
 chk('S: installazione in vista = finestra CON -NoExit (resta aperta)', src.indexOf("Bypass -NoExit -File '+$f") >= 0);
 chk('S: diag PASSO E con tetto 20s/25s dichiarati', (src.indexOf('timeout: (isE ? 20 : 90)') >= 0) && (src.indexOf("(isE ? '25' : '45')") >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));

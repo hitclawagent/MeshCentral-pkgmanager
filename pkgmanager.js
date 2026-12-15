@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.5'; };
-    obj.version = '2.28.5';
+    obj.pkgClientVersion = function () { return '2.28.6'; };
+    obj.version = '2.28.6';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1207,7 +1207,11 @@ module.exports.pkgmanager = function (parent) {
                         if (isLadderDg && (window.pkgmanagerDiagRun != null) && (window.pkgmanagerDiagRun.active === true) && (window.pkgmanagerDiagSteps != null) && (window.pkgmanagerDiagSteps[pDg.step] != null)) {
                             var stDg = window.pkgmanagerDiagSteps[pDg.step];
                             pluginHandler.pkgmanager.pkgMsg('PASSO ' + stDg.id + ' ARRIVATO \u2713 — ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 500));
-                            if ((pDg.step + 1) < window.pkgmanagerDiagSteps.length) { window.pkgmanagerDiagRun.step = pDg.step + 1; pluginHandler.pkgmanager.pkgOsDiagStep(); }
+                            // v2.28.6: il verdetto della fork resta per macchina e
+                            // l'installazione in bella vista lo usa per scegliere la via
+                            if (stDg.id == 'E') { if (window.pkgmanagerDiagRun != null) { window.pkgmanagerDiagRun.forkAlive = true; } if ((window.pkgmanagerForkVerdict != null) && (message.nodeid != null)) { window.pkgmanagerForkVerdict[message.nodeid] = 'alive'; } }
+                            var posDg = (pDg.pos != null) ? pDg.pos : pDg.step;
+                            if ((posDg + 1) < window.pkgmanagerDiagRun.order.length) { window.pkgmanagerDiagRun.step = posDg + 1; pluginHandler.pkgmanager.pkgOsDiagStep(); }
                             else { window.pkgmanagerDiagRun.active = false; pluginHandler.pkgmanager.pkgMsg('SCALETTA COMPLETA (' + window.pkgmanagerDiagRun.mode + '): canale, processo figlio e DISM hanno risposto TUTTI — il canale runcommands e\' SANO. Se l\'installazione vera resta muta, il problema non e\' il canale: si va a guardare lo script di installazione.'); }
                         } else {
                             pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + String((message.nodeid != null) ? message.nodeid : '') + ': ' + resDg.replace(/\r?\n/g, ' | ').slice(0, 600));
@@ -3099,8 +3103,17 @@ module.exports.pkgmanager = function (parent) {
             // desktop loggato (visto a casa di Mauro, 2026-12-14). Il PASSO E
             // la testa DOPO con tetto 20s: verdetto senza bloccare niente di
             // utile. La bella vista NON usa piu' la fork (attivita' pianificata).
-            window.pkgmanagerDiagRun = { mach: nmD, mode: 'scaletta A-D come SYSTEM (sicura) + PASSO E per la fork user-only', step: 0, active: true, nodeids: picked.slice(), verbose: (window.pkgmanagerOsVerbose === true) };
-            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ': scaletta A→D come SYSTEM (canale, processo figlio, DISM, rete) + PASSO E che testa la fork user-only dell agente con tetto 20s. Se E tace = fork bloccata su questa macchina: la finestra di installazione la BYPASSA (attività pianificata) e l agente va riavviato per liberarlo.');
+            // v2.28.6: ORDINE ADATTIVO. In bella vista il PASSO E (test della
+            // fork user-only, tetto 20s) va PRIMO: se la fork e' viva i passi
+            // A-D la usano e le finestre si aprono come una volta; se e'
+            // bloccata la scaletta prosegue come SYSTEM, senza appendere
+            // l'agente. In silent: A-D come SYSTEM e E in coda (solo verdetto).
+            // Il verdetto resta in window.pkgmanagerForkVerdict[nodeid] e
+            // l'installazione in bella vista lo usa per scegliere la via.
+            window.pkgmanagerForkVerdict = ((window.pkgmanagerForkVerdict != null) ? window.pkgmanagerForkVerdict : {});
+            var ordD = ((window.pkgmanagerOsVerbose === true) ? [4, 0, 1, 2, 3] : [0, 1, 2, 3, 4]);
+            window.pkgmanagerDiagRun = { mach: nmD, mode: ((window.pkgmanagerOsVerbose === true) ? 'bella vista adattiva: PASSO E (fork) primo, poi A-D' : 'silent: A-D come SYSTEM + PASSO E di verifica in coda'), step: 0, active: true, nodeids: picked.slice(), order: ordD, forkAlive: null, verbose: (window.pkgmanagerOsVerbose === true) };
+            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI su ' + nmD + ((window.pkgmanagerOsVerbose === true) ? ': prima il PASSO E (test fork user-only, tetto 20s) — se la fork è viva i passi A-D si aprono in finestra come prima, se è bloccata la scaletta prosegue come SYSTEM senza bloccare l agente.' : ': scaletta A→D come SYSTEM + PASSO E di verifica della fork in coda (tetto 20s).'));
             pluginHandler.pkgmanager.pkgOsDiagStep();
         } catch (eDgF) { pluginHandler.pkgmanager.pkgMsg('Diagnosi fallita: ' + eDgF); }
     };
@@ -3113,10 +3126,11 @@ module.exports.pkgmanager = function (parent) {
             var runL = window.pkgmanagerDiagRun;
             if ((runL == null) || (runL.active !== true)) { return; }
             if ((window.pkgmanagerDiagSteps == null) || (window.pkgmanagerDiagSteps[runL.step] == null)) { runL.active = false; return; }
-            var stL = window.pkgmanagerDiagSteps[runL.step];
+            var idxL = (runL.order != null) ? runL.order[runL.step] : runL.step;
+            var stL = window.pkgmanagerDiagSteps[idxL];
             var ridL = 'pkgm-diag-' + stL.id + '-' + Date.now();
             if (window.pkgmanagerD2 == null) { window.pkgmanagerD2 = {}; }
-            window.pkgmanagerD2[ridL] = { ladder: true, step: runL.step, answered: false };
+            window.pkgmanagerD2[ridL] = { ladder: true, step: idxL, pos: runL.step, answered: false };
             if (window.pkgmanagerDiagLog == null) { window.pkgmanagerDiagLog = []; }
             var isE = (stL.id == 'E'); // v2.28.4: la fork si testa con tetto corto
             window.pkgmanagerDiagLog.unshift({ t: Date.now(), node: runL.mach, text: 'PASSO ' + stL.id + ' (' + stL.label + ') — IN ATTESA DI RISPOSTA (' + (isE ? '25' : '45') + 's)…' });
@@ -3125,35 +3139,26 @@ module.exports.pkgmanager = function (parent) {
                 try {
                     var pTo = (window.pkgmanagerD2 != null) ? window.pkgmanagerD2[ridL] : null;
                     if ((pTo != null) && (pTo.answered !== true)) {
-                        runL.active = false;
-                        if (isE) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO E SENZA risposta in 25s → FORK USER-ONLY BLOCCATA su questa macchina (il sintomo visto a casa anche col desktop loggato). Non è fatale: la finestra di installazione usa l ATTIVITÀ PIANIFICATA (bypass della fork). L agente va comunque riavviato per liberarlo.'); }
-                        else { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO ' + stL.id + ' SENZA risposta in 45s -> il canale muore ESATTAMENTE qui. Ingredienti del passo: ' + stL.label + '. ' + ((runL.step === 0) ? 'L\'agente non risponde nemmeno a un echo puro: controllare versione/health dell\'agente MeshCentral su questa macchina.' : 'I passi precedenti sono arrivati: e\' l\'INGREDIENTE di questo passo a bloccare il ritorno del risultato.')); }
+                        if (isE) {
+                            // v2.28.6: fork BLOCCATA = verdetto + proseguimento, non chiusura
+                            runL.forkAlive = false;
+                            var nidE = (runL.nodeids != null) ? runL.nodeids[0] : null;
+                            if (nidE != null) { window.pkgmanagerForkVerdict[nidE] = 'dead'; }
+                            var restaE = (runL.step < (runL.order.length - 1));
+                            if (restaE) { pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO E SENZA risposta in 25s → FORK USER-ONLY BLOCCATA su questa macchina (il sintomo visto a casa). Proseguo la scaletta come SYSTEM (runAsUser 0): l agente va comunque riavviato per liberarlo.'); runL.step = runL.step + 1; pluginHandler.pkgmanager.pkgOsDiagStep(); }
+                            else { runL.active = false; pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO E SENZA risposta in 25s → FORK USER-ONLY BLOCCATA su questa macchina (verdetto a fine scaletta). L agente va comunque riavviato per liberarlo.'); }
+                        } else {
+                            runL.active = false;
+                            pluginHandler.pkgmanager.pkgMsg('DIAGNOSI ' + runL.mach + ': PASSO ' + stL.id + ' SENZA risposta in 45s -> il canale muore ESATTAMENTE qui. Ingredienti del passo: ' + stL.label + '. ' + ((runL.step === 0) ? 'L\'agente non risponde nemmeno a un echo puro: controllare versione/health dell\'agente MeshCentral su questa macchina.' : 'I passi precedenti sono arrivati: e\' l\'INGREDIENTE di questo passo a bloccare il ritorno del risultato.'));
+                        }
                     }
                 } catch (eToL) { }
             }, (isE ? 25000 : 45000));
-            // v2.28.5: in bella vista i passi A-D aprono ANCHE la finestra
-            // visibile sulla CONSOLE via attivita' pianificata (fork agente
-            // mai toccata): la finestra mostra il passo in esecuzione e si
-            // richiude da sola a fine passo; lo stesso passo gira anche nel
-            // runcommand (SYSTEM) e la sua risposta alimenta scheda/chat.
-            // Il PASSO E resta puro: e' lui il test della fork.
-            var cmdsL = stL.cmds;
-            if ((window.pkgmanagerOsVerbose === true) && (!isE)) {
-                var winDiag = "$host.UI.RawUI.WindowTitle='PKG Manager — diagnostica (passo " + stL.id + ")';\r\n" + stL.cmds;
-                var tnD = 'pkgmdiag' + stL.id + String(Date.now() % 1000000);
-                cmdsL = [
-                    "$b='" + pluginHandler.pkgmanager.pkgB64u(winDiag) + "'",
-                    "$f=Join-Path $env:TEMP ('pkgm-diag-" + stL.id + "-" + String(Date.now() % 1000000) + ".ps1')",
-                    "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
-                    "$tn='" + tnD + "'",
-                    "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String); if($LASTEXITCODE -ne 0){ Write-Output ('SCHTASKS ERRORE: '+$ro.Trim()) }",
-                    "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String); if($LASTEXITCODE -ne 0){ Write-Output ('SCHTASKS RUN ERRORE: '+$ro.Trim()) }",
-                    "Start-Sleep -Seconds 1",
-                    "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
-                    "Write-Output 'FINESTRA DIAGNOSTICA aperta sulla CONSOLE (attivita pianificata, fork agente bypassata — si richiude da sola a fine passo)'"
-                ].join('; ') + '; ' + stL.cmds;
-            }
-            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: cmdsL, runAsUser: (isE ? 2 : 0), reply: true, responseid: ridL, timeout: (isE ? 20 : 90) });
+            // v2.28.6: quando la fork e' VIVA (verdetto del PASSO E) i passi
+            // A-D la usano direttamente: la finestra PowerShell si apre sulla
+            // console come nella versione 2.23-2.28.3. Niente schtasks qui.
+            var asU = (isE ? 2 : ((runL.forkAlive === true) ? 2 : 0));
+            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: stL.cmds, runAsUser: asU, reply: true, responseid: ridL, timeout: (isE ? 20 : 90) });
         } catch (eSdL) { pluginHandler.pkgmanager.pkgMsg('Diagnosi (passo) fallita: ' + eSdL); }
     };
 
@@ -4138,31 +4143,45 @@ module.exports.pkgmanager = function (parent) {
             // finestra resta aperta (-NoExit) e continua a pingare il pannello.
             if (window.pkgmanagerOsVerbose === true) {
                 var psWin = "$host.UI.RawUI.WindowTitle='PKG Manager — installazione (chiudi a fine lavoro)';\n" + ps;
-                var launcher = [
+                // v2.28.6: la via la sceglie il VERDETTO della fork (PASSO E
+                // della diagnosi, window.pkgmanagerForkVerdict). Fork viva o
+                // ignota → launcher via fork (finestra visibile, come 2.27).
+                // Fork DICHIARATA bloccata → attivita' pianificata SYSTEM:
+                // tutto esegue, l agente non si blocca, finestra non garantita.
+                var forkDeadI = false;
+                for (var fiI = 0; fiI < picked.length; fiI++) { if ((window.pkgmanagerForkVerdict != null) && (window.pkgmanagerForkVerdict[picked[fiI]] === 'dead')) { forkDeadI = true; } }
+                var preL = [
                     "$rid='" + responseid + "'",
                     "$b='" + pluginHandler.pkgmanager.pkgB64u(psWin) + "'",
                     "$f=Join-Path $env:TEMP ('pkgm-'+$rid+'.ps1')",
                     "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
-                    // v2.28.4: NIENTE fork user-only (anche col desktop loggato puo'
-                    // appendere l'agente — visto a casa di Mauro): la finestra
-                    // parte da un ATTIVITA' PIANIFICATA SYSTEM /IT, visibile sulla
-                    // CONSOLE. Il runcommand resta runAsUser 0: la fork non viene
-                    // MAI toccata. wusa/setup girano come SYSTEM = come il flusso
-                    // silent, ma con la finestra sott'occhio.
                     "$me=[Environment]::MachineName",
                     "$purl='" + base + "&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
-                    "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
-                    "$tn='pkgm-" + String(responseid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 22) + String(Date.now() % 100000) + "'",
-                    "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -NoExit -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String)",
-                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Create ERRORE: '+$ro.Trim()) }",
-                    "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String)",
-                    "if($LASTEXITCODE -ne 0){ PING ('schtasks /Run ERRORE: '+$ro.Trim()) }",
-                    "Start-Sleep -Seconds 2",
-                    "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
-                    "Write-Output ('FINESTRA APERTA sulla CONSOLE via ATTIVITA PIANIFICATA (fork agente bypassata): powershell esegue l installazione completa ('+$f+') — download con barra, wusa e verdetti visibili live.')",
-                    "PING ('bella vista: finestra aperta via attivita pianificata (fork agente bypassata)')"
-                ].join('; ');
-                meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 0, reply: true, responseid: responseid, timeout: 120 });
+                    "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}"
+                ];
+                var launcher;
+                if (forkDeadI) {
+                    launcher = preL.concat([
+                        "$tn='pkgm-" + String(responseid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 22) + String(Date.now() % 100000) + "'",
+                        "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -NoExit -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String)",
+                        "if($LASTEXITCODE -ne 0){ PING ('schtasks /Create ERRORE: '+$ro.Trim()) }",
+                        "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String)",
+                        "if($LASTEXITCODE -ne 0){ PING ('schtasks /Run ERRORE: '+$ro.Trim()) }",
+                        "Start-Sleep -Seconds 2",
+                        "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
+                        "Write-Output ('FINESTRA via ATTIVITA PIANIFICATA (fork dichiarata BLOCCATA da una diagnosi): esecuzione completa, visibilita NON garantita — ' + $f)",
+                        "PING ('bella vista: via attivita pianificata (fork dichiarata bloccata)')"
+                    ]).join('; ');
+                    meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 0, reply: true, responseid: responseid, timeout: 120 });
+                    pluginHandler.pkgmanager.pkgMsg('⚠ Fork user-only dichiarata BLOCCATA (da una diagnosi) su almeno una macchina: installazione via ATTIVITÀ PIANIFICATA — tutto esegue e l agente non si blocca, ma la finestra potrebbe non essere visibile.');
+                } else {
+                    launcher = preL.concat([
+                        "Start-Process powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-NoExit','-File',$f)",
+                        "Write-Output ('FINESTRA APERTA sulla CONSOLE: powershell esegue l installazione completa ('+$f+') — download con barra, wusa e verdetti visibili live. Ping al pannello attivi.')",
+                        "PING ('bella vista CLI: finestra powershell aperta con lo script completo')"
+                    ]).join('; ');
+                    meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launcher, runAsUser: 2, reply: true, responseid: responseid, timeout: 120 });
+                }
             } else {
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800 });
             }
@@ -4323,10 +4342,16 @@ module.exports.pkgmanager = function (parent) {
             pluginHandler.pkgmanager.pkgInstallRunBegin(responseid, 'Windows', picked, grp.machines, 'fu');
             // v2.16.0: bella vista = runAsUser 2 (UserOnly): wizard setup.exe
             // visibile; senza utente loggato l'agente rifiuta subito (run chiusa).
-            // v2.28.4: fork user-only bypassata — in bella vista lo script INTERO
-            // (ISO, setup.exe, pings) gira nella finestra via attivita'
-            // pianificata; il runcommand resta SYSTEM e torna subito.
+            // v2.28.6: anche qui il verdetto della fork sceglie la via: fork
+            // viva/ignota → runcommand via fork (wizard setup.exe visibile,
+            // come 2.27); fork dichiarata bloccata → attivita' pianificata
+            // SYSTEM (esegue tutto, finestra non garantita).
             if (window.pkgmanagerOsVerbose === true) {
+                var forkDeadF = false;
+                for (var fiF = 0; fiF < picked.length; fiF++) { if ((window.pkgmanagerForkVerdict != null) && (window.pkgmanagerForkVerdict[picked[fiF]] === 'dead')) { forkDeadF = true; } }
+                if (!forkDeadF) {
+                    meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 2, reply: true, responseid: responseid, timeout: 14400 });
+                } else {
                 var tnF = 'pkgm-fu-' + String(responseid).replace(/[^a-zA-Z0-9]/g, '').slice(0, 20) + String(Date.now() % 100000);
                 var launchF = [
                     "$tn='" + tnF + "'",
@@ -4346,6 +4371,8 @@ module.exports.pkgmanager = function (parent) {
                     "Write-Output ('WIZARD setup.exe nella finestra sulla CONSOLE via ATTIVITA PIANIFICATA (fork agente bypassata): ' + $f)"
                 ].join('; ');
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: launchF, runAsUser: 0, reply: true, responseid: responseid, timeout: 120 });
+                    pluginHandler.pkgmanager.pkgMsg('⚠ Fork user-only dichiarata BLOCCATA (da una diagnosi): wizard NON visibile, ma l upgrade esegue via ATTIVITÀ PIANIFICATA e l agente non si blocca.');
+                }
             } else {
                 meshserver.send({ action: 'runcommands', nodeids: picked, type: 2, cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 14400 });
             }

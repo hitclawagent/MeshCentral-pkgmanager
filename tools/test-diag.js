@@ -46,8 +46,7 @@ obj.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PA
 obj.pkgMsg = oldMsg;
 chk('D: risposta B -> parte passo C con DISM in job (tetto 15s)', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0) && (sentCmds[2].cmds.indexOf('Start-Job') >= 0) && (sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0));
 chk('D: passi A-D SEMPRE runAsUser 0 anche con spunta (fork mai toccata, v2.28.4)', sentCmds.every((m) => m.runAsUser === 0));
-chk('D: passo C in vista = finestra via ATTIVITA PIANIFICATA (fork bypassata)', (sentCmds[2].cmds.indexOf('schtasks.exe /Create') >= 0) && (sentCmds[2].cmds.indexOf('FINESTRA DIAGNOSTICA') >= 0) && (sentCmds[2].cmds.indexOf('-NoExit') < 0));
-chk('D: passo C in vista esegue ANCHE il passo nel runcommand (risposta a scheda/chat)', sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0);
+chk('D: passo C in vista = comandi PURI (niente schtasks: la finestra torna naturale via fork)', (sentCmds[2].cmds.indexOf('schtasks') < 0) && (sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0));
 chk('D: card popolata con PASSO A e PASSO B (nome macchina)', (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO A') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO B') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('VBS-101') >= 0));
 
 // ---- risposta C -> scaletta completa
@@ -75,10 +74,29 @@ chk('D: timeout agente 90s su A-D e 20s su E', sentCmds.slice(0, 4).every((m) =>
 // ---- secondo giro: la scaletta riparte pulita dal passo A
 sentCmds = []; msgs = [];
 global.window.pkgmanagerDiagLog = [];
+global.window.pkgmanagerOsVerbose = false; // il secondo giro riparte SILENT
 obj.pkgOsDiagnose();
 chk('D: secondo avvio -> riparte dal passo A', (sentCmds.length === 1) && (sentCmds[0].responseid.indexOf('pkgm-diag-A-') === 0));
 obj.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'PASSO A: canale ok' });
 chk('D: secondo giro -> passo B parte di nuovo', (sentCmds.length === 2) && (sentCmds[1].responseid.indexOf('pkgm-diag-B-') === 0));
+
+// ---- bella vista dal primo istante: PASSO E PRIMO, poi A-D via fork viva
+sentCmds = []; msgs = [];
+global.window.pkgmanagerDiagLog = [];
+global.window.pkgmanagerOsVerbose = true;
+global.window.pkgmanagerForkVerdict = {};
+obj.pkgOsDiagnose();
+chk('D: vista -> PASSO E PRIMO (test fork, tetto corto)', (sentCmds.length === 1) && (sentCmds[0].responseid.indexOf('pkgm-diag-E-') === 0) && (sentCmds[0].runAsUser === 2) && (sentCmds[0].timeout === 20));
+obj.pkgMsg = function (m) { msgs.push(String(m)); };
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[0].responseid, nodeid: 'm1', result: 'PASSO E: fine — la fork user-only ha RISPOSTO' });
+obj.pkgMsg = oldMsg;
+chk('D: fork VIVA -> passo A parte con runAsUser 2 (finestra naturale)', (sentCmds.length === 2) && (sentCmds[1].responseid.indexOf('pkgm-diag-A-') === 0) && (sentCmds[1].runAsUser === 2) && (sentCmds[1].timeout === 90));
+chk('D: verdetto fork VIVA registrato per la macchina', global.window.pkgmanagerForkVerdict['m1'] === 'alive');
+obj.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PASSO A: fine' });
+chk('D: fork viva -> passo B pure via fork', (sentCmds.length === 3) && (sentCmds[2].runAsUser === 2));
+global.window.pkgmanagerOsVerbose = false;
+global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[2].responseid, nodeid: 'm1', result: 'PASSO B: fine' });
+chk('D: scaletta prosegue (posizione, non indice)', sentCmds.length === 4);
 
 // ---- statici
 const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
@@ -86,6 +104,8 @@ chk('S: bottone Diagnostica macchina nel render', src.indexOf('Diagnostica macch
 chk('S: exports I5 (pkgOsDiagnose + pkgOsDiagStep)', (obj.exports.indexOf('pkgOsDiagnose') >= 0) && (obj.exports.indexOf('pkgOsDiagStep') >= 0));
 chk('S: silenzio 45s dichiarato nel codice', src.indexOf('SENZA risposta in 45s') >= 0);
 chk('S: silenzio 25s del PASSO E = verdetto fork bloccata', (src.indexOf('(isE ? 25000 : 45000)') >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0) && (src.indexOf("id: 'E', label: 'fork user-only") >= 0));
+chk('S: E morto = scaletta PROSEGUE come SYSTEM (non chiusa)', (src.indexOf('runL.forkAlive = false;') >= 0) && (src.indexOf("window.pkgmanagerForkVerdict[nidE] = 'dead';") >= 0));
+chk('S: ordine adattivo (E primo in vista, ultimo in silent)', (src.indexOf('order: ordD') >= 0) && (src.indexOf('[4, 0, 1, 2, 3]') >= 0));
 chk('S: scheda in tema scuro (testo bianco, niente nero su nero)', (src.indexOf('id=\"pkgmanagerOsDiag\" style=\"font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#fff') >= 0) && (src.indexOf('color:#111') < 0) && (src.indexOf('border-bottom:1px dashed #666') >= 0));
 chk('S: versione coerente con config.json', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 

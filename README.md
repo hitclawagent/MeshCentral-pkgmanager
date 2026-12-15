@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.5** — requires MeshCentral **1.3.1**
+Current version: **2.28.6** — requires MeshCentral **1.3.1**
+
+> **2.28.6**: v2.28.5's scheduled-task diagnosis window does NOT show on the desktop (SYSTEM tasks stay in session 0 — Mauro: «continuo a non vedere niente»). v2.28.6 makes "bella vista" ADAPTIVE on the fork verdict: in verbose mode the PASSO E (fork test, 20s cap) runs FIRST — if the fork answers, steps A-D use it again and the console windows return naturally (as 2.23-2.28.3); if it times out, the ladder continues as SYSTEM with the explicit "fork bloccata" verdict and the agent is never stuck twice. The verdict is remembered per machine (window.pkgmanagerForkVerdict) and the Windows .msu / UPGRADE launchers use it: fork alive/unknown → fork launcher (visible, like 2.27); fork declared dead → scheduled-task route (execution guaranteed, visibility not).
 
 > **2.28.5**: the diagnosis in "bella vista" shows its overlay window again (Mauro: with v2.28.4 the overlay disappeared) — each step A-D now opens its visible console window via a SYSTEM scheduled task (auto-close, no -NoExit, agent fork untouched) AND still executes in the runcommand so the card/chat keep receiving the real output; PASSO E stays a pure fork test with no window.
 
