@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.9** — requires MeshCentral **1.3.1**
+Current version: **2.28.10** — requires MeshCentral **1.3.1**
+
+> **2.28.10**: DISM FALLBACK for `wusa 0x80240020` — if wusa refuses a package (WU_E_INSTALL_NOT_ALLOWED: pending reboot / WU busy / SSU cache copy failure), the script retries that file with `DISM /Online /Add-Package /Quiet /NoRestart` (operates via CBS directly, bypasses the WU service). DISM verdicts mapped (OK / RIAVVIO NECESSARIO / not-applicable / error + dism.log pointer). Also: wusa log tail decoded as **UTF-16** with printable-only filtering — the previous ANSI read turned the wusa log into binary noise, hiding the real error lines.
 
 > **2.28.9**: decisive diagnosis from Mauro — manual (interactive, as the logged user) install of the same .msu SUCCEEDS, while our wusa (which on those agents runs as SYSTEM — the fork falls back to SYSTEM, see RIGEL\\SYSTEM verdicts) shows the wizard but never completes («impossibile installare i pacchetti»). Interactive wusa as SYSTEM is a dead end; SILENT wusa as SYSTEM is the battle-tested standard (SCCM/MDT). v2.28.9 runs wusa `/quiet /norestart /log:` in BOTH modes — the "bella vista" is now the live PowerShell window itself: per-file verdicts, CBS.log activity pings and wusa log tail, instead of the wizard.
 
