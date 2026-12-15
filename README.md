@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.35.0** — requires MeshCentral **1.3.1**
+Current version: **2.36.0** — requires MeshCentral **1.3.1**
+
+> **2.36.0**: WUA OFFLINE SCAN REINTRODUCED on the 2.28.10 base (step 1 agreed with Mauro): the Windows Update Agent itself decides what is missing, on the device, using Microsoft's signed **wsusscn2.cab** offline catalog (`AddScanPackageService` + `Search("IsInstalled=0")`) — no network, no heuristics. The server keeps the cab in the store (`os-updates-windows/`) and **now shows download progress** (percentage + MB every 3s); new button **«Aggiorna catalogo Windows (wsuscab2)»** in the «Pacchetti rilevati» pane updates the cab without starting a scan; the «Scansione WUA offline» button runs the applicability scan on the selected Windows machines (`__wumiss:KB|title`). The plan merges the WUA verdict (`machWu`): missing KBs become targets and WUA-only KBs are fetched from the Microsoft catalog — **no license gate** (the ESU ceiling stays out).
 
 > **2.35.0**: ROLLBACK — code restored to **2.28.10** exactly (the last release BEFORE the ESU license ceiling). The whole 2.29.x–2.34.x block is out: ESU ceiling, selectable ESU rows, KB5072653 prerequisite, WUA offline scan (wsusscn2.cab). Only the version number advances so installed plugins update back to this state.
 
