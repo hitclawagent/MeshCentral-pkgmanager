@@ -9,6 +9,25 @@
  *     offline wsusscn2.cab). Avanza solo il numero di versione per
  *     consentire l'aggiornamento del plugin. Una modifica per volta da qui.
  *
+ *     v2.37.0 CONSEGNA CAB A 3 VIE (idea di Mauro, approvata [m:7697]): niente
+ *     piu' 705 MB copiati su OGNI macchina quando evitabile. Il plugin ora
+ *     serve wsusscn2.cab in 3 modi, con guard automatici e messaggio in chat
+ *     su quale via e' stata usata e perche':
+ *       1) URL DIRETTO Microsoft (https://catalog.s.download.windowsupdate.com/...)
+ *          — il client prova con curl SENZA -k: se il certificato e' attendibile
+ *          e la rete arriva a Microsoft, la via e' la piu' pulita;
+ *       2) SERVER HTTP del PLUGIN (modulo http nativo di Node, nessuna
+ *          dipendenza esterna, porta effimera del processo server) — serve il
+ *          cab dallo store del server con il token in query; WinHTTP/WUA puo'
+ *          puntare a un URL di questo tipo;
+ *       3) FALLBACK COPIA via pkgstore.ashx + curl -k — il comportamento di
+ *          oggi: garantito sempre (token valido, niente verifica certificato),
+ *          copia su ogni macchina una tantum.
+ *     WUA scarica il cab UNA volta per macchina e lo mette in cache: le
+ *     scansioni successive sono locali. L'URL del server interno viene
+ *     composto dall'IP LAN reale dell'agente (il server si scopre da solo,
+ *     senza override di configurazione).
+ *
  *     v2.36.0 SCANSIONE WUA OFFLINE su base 2.28.10 (Passo 1 concordato con
  *     Mauro dopo la diagnosi del 15/12: gli agenti erano congelati, il
  *     plugin no): il Windows Update Agent valuta l'applicabilita' SUL
@@ -839,8 +858,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.36.1'; };
-    obj.version = '2.36.1';
+    obj.pkgClientVersion = function () { return '2.37.0'; };
+    obj.version = '2.37.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1120,7 +1139,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate', 'pkgFileServerStart', 'pkgFileServerUrl'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2635,6 +2654,8 @@ module.exports.pkgmanager = function (parent) {
             window.pkgmanagerCatalog = message.catalog;
             window.pkgmanagerToken = message.token;
             if (message.storeUrl != null) { window.pkgmanagerStoreUrl = String(message.storeUrl); } // v2.25.0: override URL raggiungibile dalle macchine
+            window.pkgmanagerFileServerUrl = (message.fileServerUrl != null) ? String(message.fileServerUrl) : null; // v2.37.0: URL del server HTTP del plugin (cab via LAN, senza copia su ogni macchina)
+            window.pkgmanagerFileServerHint = ((typeof window.location != 'undefined') && (window.location != null) && (window.location.hostname != null)) ? String(window.location.hostname) : ''; // v2.37.0: host della pagina (di solito l'IP del server in LAN) — hint per l'URL del file server
             window.pkgmanagerBinMissing = message.binMissing;
             window.pkgmanagerBinBusy = message.binBusy;
             window.pkgmanagerBinAttempts = message.binAttempts;
@@ -4525,7 +4546,7 @@ module.exports.pkgmanager = function (parent) {
             window.pkgmanagerWuScanWanted = true;
             window.pkgmanagerWuScan = { running: false };
             pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline: preparo wsusscn2.cab nello store del server...');
-            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab' });
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab', fileServerHint: window.pkgmanagerFileServerHint });
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
     };
 
@@ -4537,7 +4558,7 @@ module.exports.pkgmanager = function (parent) {
             if (window.pkgmanagerWuCabBusy === true) { pluginHandler.pkgmanager.pkgMsg('Aggiornamento del catalogo gia in corso: attendi la fine del download.'); return; }
             window.pkgmanagerWuCabBusy = true;
             pluginHandler.pkgmanager.pkgMsg('Aggiorna catalogo Windows: controllo wsusscn2.cab nello store del server...');
-            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab' });
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab', fileServerHint: window.pkgmanagerFileServerHint });
         } catch (e) { window.pkgmanagerWuCabBusy = false; pluginHandler.pkgmanager.pkgMsg('Aggiornamento catalogo fallito: ' + e); }
     };
 
@@ -4568,13 +4589,44 @@ module.exports.pkgmanager = function (parent) {
             for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
             if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
             var base = pluginHandler.pkgmanager.pkgMachBase() + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent('os-updates-windows/wsusscn2.cab');
+            // v2.37.0 CONSEGNA CAB A 3 VIE (idea di Mauro, approvata [m:7697]):
+            // niente 705 MB copiati su ogni macchina quando si puo' evitare.
+            //   via 1: URL diretto Microsoft (catalog.s.download.windowsupdate.com)
+            //          con curl SENZA -k: se il certificato e' attendibile la via
+            //          e' la pulita, nessun download dal server del plugin;
+            //   via 2: server HTTP del plugin (stesso processo MeshCentral, modulo
+            //          http nativo di Node): serve il cab via LAN, una copia per
+            //          macchina la prima volta poi WUA lo mette in cache;
+            //   via 3: FALLBACK copia via pkgstore.ashx + curl -k: il comportamento
+            //          di oggi, garantito sempre (token valido, niente verifica
+            //          certificato) — non e' un peggioramento.
+            // Ogni via ha una guard e un messaggio in chat su quale e' stata usata
+            // e perche'. La size del cab e' quella del file nello store del server
+            // (stesso file, stessa dimensione).
+            var fsUrl = ((window.pkgmanagerFileServerUrl != null) && (window.pkgmanagerFileServerUrl !== '')) ? String(window.pkgmanagerFileServerUrl) : '';
             var lines = [
                 "$ErrorActionPreference='Continue'",
                 "$base='" + base + "'",
+                "$msUrl='https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab'",
+                "$fsUrl='" + fsUrl + "'",
                 "$cab=Join-Path $env:TEMP 'wsusscn2.cab'",
                 "$need=$true",
                 "try{ $fi=Get-Item $cab -ErrorAction Stop; if($fi.Length -eq " + size + "){ $need=$false } }catch{ }",
-                "if($need){ Write-Output ('wsusscn2.cab: download in corso (' + [math]::Round(" + size + "/1MB) + ' MB)...'); & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $base; if($LASTEXITCODE -ne 0){ Write-Output ('__wumisserr:download curl '+$LASTEXITCODE); Write-Output '__wumissdone:0'; return } }",
+                "$via=''",
+                "if($need){ Write-Output ('wsusscn2.cab: download in corso (' + [math]::Round(" + size + "/1MB) + ' MB)...') } else { Write-Output ('wsusscn2.cab gia in cache (' + $fi.Length + ' byte): nessuna via necessaria') }",
+                // v2.37.0 FIX: la via 3 e' il FALLBACK che DEVE partire sempre quando il cab
+                // manca (nessuna guard: se la 1 e la 2 non bastano, copia dal server).
+                // Il fallback e' garantito — mai dipendere da una via senza guard.
+                // VIA 1: URL diretto Microsoft — guard: HEAD senza -k (cert verificato),
+                // se passa e il download riesce la via e' la pulita.
+                "if($need -and ($msUrl -ne '')){ Write-Output 'via 1/3: provo il server Microsoft direttamente (cert verificato)...'; $c1=& curl.exe -sS -f -I --connect-timeout 10 --max-time 60 $msUrl 2>$null; $c1=$LASTEXITCODE; Write-Output ('  guard HEAD exit='+$c1); if($c1 -eq 0){ Write-Output '  cert attendibile: scarico da Microsoft...'; & curl.exe -sS -f --connect-timeout 10 --max-time 1800 -o $cab $msUrl; $c2=$LASTEXITCODE; Write-Output ('  download exit='+$c2); if(($c2 -eq 0) -and (Test-Path $cab)){ $via='Microsoft (URL diretto, cert attendibile)' } } if((Test-Path $cab) -and ((Get-Item $cab).Length -eq " + size + ")){ Write-Output ('VIA USATA: '+$via+' — cab scaricato da Microsoft, nessuna copia dal server del plugin') } }",
+                // VIA 2: server HTTP del plugin — guard: GET del primo byte, se
+                // risponde 200 la via e' raggiungibile.
+                "if(-not (Test-Path $cab) -or ((Get-Item $cab).Length -ne " + size + ")){ $need=$true }",
+                "if($need -and ($fsUrl -ne '')){ Write-Output 'via 2/3: provo il server HTTP del plugin (LAN)...'; $c3=& curl.exe -ksS -f -I --connect-timeout 10 --max-time 60 $fsUrl 2>$null; $c3=$LASTEXITCODE; Write-Output ('  guard HEAD exit='+$c3); if($c3 -eq 0){ Write-Output '  server raggiungibile: scarico via LAN...'; & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $fsUrl; $c4=$LASTEXITCODE; Write-Output ('  download exit='+$c4); if(($c4 -eq 0) -and (Test-Path $cab)){ $via='server HTTP del plugin (LAN)' } } if((Test-Path $cab) -and ((Get-Item $cab).Length -eq " + size + ")){ Write-Output ('VIA USATA: '+$via+' — cab scaricato dal server del plugin, niente copia da Microsoft') } }",
+                // VIA 3: FALLBACK copia via pkgstore.ashx + curl -k — garantito sempre.
+                "if(-not (Test-Path $cab) -or ((Get-Item $cab).Length -ne " + size + ")){ $need=$true }",
+                "if($need){ Write-Output 'via 3/3: copia del cab dal server (pkgstore.ashx)...'; & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $base; if($LASTEXITCODE -ne 0){ Write-Output ('__wumisserr:download curl '+$LASTEXITCODE); Write-Output '__wumissdone:0'; return }; if(-not (Test-Path $cab)){ Write-Output ('__wumisserr:download fallito (cab assente dopo il download)'); Write-Output '__wumissdone:0'; return }; Write-Output 'VIA USATA: copia dal server (pkgstore.ashx, fallback garantito) — il cab resta in cache per le scansioni successive' }",
                 "Write-Output 'wsusscn2.cab pronto: registrazione del servizio di scansione WUA...'",
                 "try {",
                 "  $sm=New-Object -ComObject Microsoft.Update.ServiceManager",
@@ -5061,6 +5113,87 @@ module.exports.pkgmanager = function (parent) {
     };
 
     // ---- Server-side ----
+    // v2.37.0: FILE SERVER HTTP del PLUGIN — serve wsusscn2.cab (e solo quel
+    // file, path FISSO) alla macchina senza che il plugin dipenda da nulla:
+    // solo il modulo http nativo di Node, nessuna porta privilegiata (il server
+    // MeshCentral gira come utente normale), nessuna dipendenza esterna. Il
+    // cab viene servito SOLO in questo percorso, solo col token giusto (il
+    // token è quello dei download, dlToken.txt persistente): niente path
+    // parametrico = niente traversal, niente listing, niente upload. L'URL si
+    // compone dall'IP LAN reale dell'agente (il server si scopre da sé).
+    obj.pkgFileServer = null;
+    obj.pkgFileServerStart = function (callback) {
+        try {
+            if ((obj.pkgFileServer != null) && (obj.pkgFileServer.listening === true)) { if (typeof callback == 'function') { callback(obj.pkgFileServerUrl()); } return; }
+            var httpMod = require('http');
+            var srv = httpMod.createServer(function (req, res) {
+                try {
+                    var u = new URL(req.url, 'http://127.0.0.1');
+                    var q = u.searchParams;
+                    if (q.get('t') !== obj.dlToken) { res.writeHead(403, { 'Content-Type': 'text/plain' }); res.end('Forbidden'); return; }
+                    if ((req.method !== 'GET') && (req.method !== 'HEAD')) { res.writeHead(405, { 'Content-Type': 'text/plain' }); res.end('Method Not Allowed'); return; }
+                    var fp = parent.path.join(obj.storePath, 'os-updates-windows', 'wsusscn2.cab');
+                    parent.fs.stat(fp, function (err, st) {
+                        if ((err != null) || (!st.isFile())) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return; }
+                        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(st.size), 'Cache-Control': 'no-store' });
+                        if (req.method === 'HEAD') { res.end(); return; }
+                        parent.fs.createReadStream(fp).pipe(res);
+                    });
+                } catch (e2) { try { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Error'); } catch (e3) { } }
+            });
+            srv.on('error', function (errS) {
+                obj.pkgFileServer = null;
+                obj.plog('pkgFileServer errore: ' + errS);
+                if (typeof callback == 'function') { callback(null); }
+            });
+            // Porta effimera: 0 = il sistema operativo sceglie una porta libera
+            // (sempre > 1024, niente root). L'IP di binding è 0.0.0.0: la
+            // macchina deve poter raggiungere il server sulla LAN.
+            srv.listen(0, '0.0.0.0', function () {
+                var addr = srv.address();
+                var port = ((addr != null) ? addr.port : 0);
+                obj.pkgFileServer = srv;
+                obj.pkgFileServerPort = port;
+                obj.plog('pkgFileServer in ascolto su 0.0.0.0:' + port + ' (serve wsusscn2.cab al token)');
+                if (typeof callback == 'function') { callback(obj.pkgFileServerUrl(null)); }
+            });
+        } catch (eF) {
+            obj.plog('pkgFileServer avvio fallito: ' + eF);
+            if (typeof callback == 'function') { callback(null); }
+        }
+    };
+    // URL del server HTTP del plugin per le macchine. L'host NON viene dalle
+    // impostazioni del server (nessun override da configurare): il server e'
+    // lo stesso processo Node, quindi usa l'IP LAN reale dell'host (IPv4 non
+    // interna). hintHost haPriorita' solo se e' un IP puro: il client puo'
+    // passargli location.hostname quando lo conosce (tipicamentegia' un IP in
+    // LAN). Niente DNS, IP puro, nessuna configurazione richiesta.
+    obj.pkgFileServerUrl = function (hintHost) {
+        try {
+            if ((obj.pkgFileServer == null) || (obj.pkgFileServer.listening !== true)) { return null; }
+            var addr = obj.pkgFileServer.address();
+            var port = ((addr != null) ? addr.port : 0);
+            var ipHost = null;
+            var h = (hintHost != null) ? String(hintHost) : '';
+            if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) { ipHost = h; }
+            if ((ipHost == null) || (ipHost === '')) {
+                try {
+                    var osm = require('os');
+                    var ifs = osm.networkInterfaces();
+                    for (var k in ifs) {
+                        var lst = ifs[k];
+                        for (var j = 0; j < lst.length; j++) {
+                            var it = lst[j];
+                            if ((it.family === 'IPv4') && (it.internal !== true) && (String(it.address).indexOf('127.') !== 0)) { ipHost = it.address; break; }
+                        }
+                        if (ipHost != null) { break; }
+                    }
+                } catch (eNI) { }
+            }
+            if ((ipHost == null) || (ipHost === '')) { return null; }
+            return 'http://' + String(ipHost) + ':' + String(port) + '/pkgmanager-cab?t=' + encodeURIComponent(obj.dlToken);
+        } catch (eU) { return null; }
+    };
     // AIRGAP STORE: artifacts are dropped manually on the server in
     // <datapath>/plugins/pkgmanager/store/<package-id>/<artifact-file> (or
     // uploaded from the management page) and are served to the AGENT over the
@@ -5320,6 +5453,7 @@ module.exports.pkgmanager = function (parent) {
     obj.server_startup = function () {
         try { parent.fs.mkdirSync(obj.storePath, { recursive: true }); } catch (e) { }
         obj.syncStoreLinks();
+        obj.pkgFileServerStart(function () { }); // v2.37.0: il server HTTP del plugin e' sempre pronto (cab via LAN, nessuna configurazione)
         obj.pkgConfigInvariantCheck(); // v2.0.4
         obj.pkgAutoRestartCheck(); // v2.1.6
         if (!obj.pkgPollStarted) { // v2.1.7: poll — copre anche l'install dalla
@@ -7066,6 +7200,11 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // ~705 MB) INVIANDO IL PROGRESSO al client (ogni 3s: percentuale + MB).
         if (command.pluginaction == 'wuscab') {
             if (!isAdmin) { obj.plog('denied wuscab for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            // v2.37.0: hint host della pagina (il client lo manda col comando): e'
+            // gia' l'IP con cui il browser raggiunge il server, il piu' affidabile
+            // per l'URL del file server (se non e' un IP si usa la discovery LAN).
+            obj.wuHintHost = (command.fileServerHint != null) ? String(command.fileServerHint) : null;
+            obj.wuFileServerUrl = null; // v2.37.0: stato per-run azzerato all'INIZIO (il finally non gira su deny/lock)
             // v2.36.1: LOCK di re-entry SERVER-SIDE — due wuscab concorrenti (doppio
             // click o due tab admin) facevano correre due loop sullo STESSO .part:
             // tmpW = 'wsusscn2.cab.part-' + process.pid e' identico per il processo
@@ -7082,6 +7221,10 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                     try { var stW = parent.fs.statSync(fpW); szW = stW.size; if (stW.isFile() && (stW.size > 100000000)) { needW = false; } } catch (e1) { }
                     if (needW) {
                         try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'downloading', msg: 'wsusscn2.cab non e nello store: download dal sito Microsoft in corso (circa 705 MB) — attendi...' }); } catch (e2) { }
+                        // v2.37.0: il server HTTP del plugin (via 2/3) si avvia SUBITO: il
+                        // client deve avere l'URL gia' nei messaggi precedenti al ready, per
+                        // che lo script PS lo veda sempre (anche se la scansione parte dopo).
+                        obj.pkgFileServerStart(function (fsu) { obj.wuFileServerUrl = fsu; });
                         var urlW = 'https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab';
                         var rW = await fetch(urlW, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } });
                         if (!rW.ok) { throw new Error('HTTP ' + rW.status); }
@@ -7106,12 +7249,16 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
                         szW = parent.fs.statSync(fpW).size;
                         obj.plog('wsusscn2.cab scaricato nello store: ' + szW + ' byte');
                     }
-                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'ready', size: szW, name: 'wsusscn2.cab', msg: 'wsusscn2.cab pronto nello store (' + Math.round(szW / 1048576) + ' MB)' }); } catch (e3) { }
+                    // v2.37.0: il server HTTP del plugin e' gia' attivo (avviato sopra prima
+                    // del download); se e' in ascolto l'URL viaggia col messaggio ready.
+                    // hintHost = host della pagina del client (IP del server in LAN).
+                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'ready', size: szW, name: 'wsusscn2.cab', fileServerUrl: (obj.wuFileServerUrl != null ? obj.wuFileServerUrl : obj.pkgFileServerUrl(obj.wuHintHost)), msg: 'wsusscn2.cab pronto nello store (' + Math.round(szW / 1048576) + ' MB)' }); } catch (e3) { }
                 } catch (errW) {
                     obj.plog('wuscab errore: ' + errW);
                     try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'error', msg: 'wsusscn2.cab: ' + errW }); } catch (e4) { }
                 } finally {
                     obj.wuCabBusy = false; // v2.36.1: lock rilasciato SEMPRE (come osfetch v2.7.2)
+                    obj.wuFileServerUrl = null; obj.wuHintHost = null; // v2.37.0: stato per-run azzerato
                 }
             })();
             return;
