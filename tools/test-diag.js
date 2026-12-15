@@ -46,6 +46,8 @@ obj.pkgD2Receive({ responseid: sentCmds[1].responseid, nodeid: 'm1', result: 'PA
 obj.pkgMsg = oldMsg;
 chk('D: risposta B -> parte passo C con DISM in job (tetto 15s)', (sentCmds.length === 3) && (sentCmds[2].responseid.indexOf('pkgm-diag-C-') === 0) && (sentCmds[2].cmds.indexOf('Start-Job') >= 0) && (sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0));
 chk('D: passi A-D SEMPRE runAsUser 0 anche con spunta (fork mai toccata, v2.28.4)', sentCmds.every((m) => m.runAsUser === 0));
+chk('D: passo C in vista = finestra via ATTIVITA PIANIFICATA (fork bypassata)', (sentCmds[2].cmds.indexOf('schtasks.exe /Create') >= 0) && (sentCmds[2].cmds.indexOf('FINESTRA DIAGNOSTICA') >= 0) && (sentCmds[2].cmds.indexOf('-NoExit') < 0));
+chk('D: passo C in vista esegue ANCHE il passo nel runcommand (risposta a scheda/chat)', sentCmds[2].cmds.indexOf('Wait-Job $dJ -Timeout 15') >= 0);
 chk('D: card popolata con PASSO A e PASSO B (nome macchina)', (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO A') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('PASSO B') >= 0) && (els['pkgmanagerOsDiag'].innerHTML.indexOf('VBS-101') >= 0));
 
 // ---- risposta C -> scaletta completa
@@ -59,6 +61,7 @@ global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[3].responsei
 obj.pkgMsg = oldMsg;
 chk('D: risposta D -> parte PASSO E (test fork user-only)', (sentCmds.length === 5) && (sentCmds[4].responseid.indexOf('pkgm-diag-E-') === 0) && (sentCmds[4].cmds.indexOf('fork user-only') >= 0) && (sentCmds[4].cmds.indexOf('Start-Process') < 0));
 chk('D: PASSO E = runAsUser 2 con timeout agente 20s', (sentCmds[4].runAsUser === 2) && (sentCmds[4].timeout === 20));
+chk('D: PASSO E puro — NESSUNA finestra (il PASSO E e il test della fork)', (sentCmds[4].cmds.indexOf('schtasks') < 0) && (sentCmds[4].cmds.indexOf('FINESTRA DIAGNOSTICA') < 0));
 obj.pkgMsg = function (m) { msgs.push(String(m)); };
 global.pluginHandler.pkgmanager.pkgD2Receive({ responseid: sentCmds[4].responseid, nodeid: 'm1', result: 'PASSO E: fine — la fork user-only ha RISPOSTO\nSESSIONE: Console — UTENTE: LAB\\mauro' });
 obj.pkgMsg = oldMsg;

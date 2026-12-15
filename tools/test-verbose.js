@@ -138,6 +138,8 @@ chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOs
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
 chk('S: fork user-only elimina dai flussi GUI (solo PASSO E la testa)', (src.indexOf('runAsUser: ((window.pkgmanagerOsVerbose === true) ? 2 : 0)') < 0) && (src.indexOf('runAsUser: (isE ? 2 : 0)') >= 0) && (src.indexOf('cmds: launcher, runAsUser: 0') >= 0) && (src.indexOf('cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800') >= 0));
+chk('S: diag in vista = finestra via schtasks SENZA -NoExit (auto-chiusura)', (src.indexOf('FINESTRA DIAGNOSTICA') >= 0) && (src.indexOf("Bypass -File '+$f") >= 0));
+chk('S: installazione in vista = finestra CON -NoExit (resta aperta)', src.indexOf("Bypass -NoExit -File '+$f") >= 0);
 chk('S: diag PASSO E con tetto 20s/25s dichiarati', (src.indexOf('timeout: (isE ? 20 : 90)') >= 0) && (src.indexOf("(isE ? '25' : '45')") >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');

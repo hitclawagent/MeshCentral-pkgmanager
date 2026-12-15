@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.28.4** — requires MeshCentral **1.3.1**
+Current version: **2.28.5** — requires MeshCentral **1.3.1**
+
+> **2.28.5**: the diagnosis in "bella vista" shows its overlay window again (Mauro: with v2.28.4 the overlay disappeared) — each step A-D now opens its visible console window via a SYSTEM scheduled task (auto-close, no -NoExit, agent fork untouched) AND still executes in the runcommand so the card/chat keep receiving the real output; PASSO E stays a pure fork test with no window.
 
 > **2.28.4**: "bella vista" no longer uses the agent's USER-ONLY fork — the fork can HANG the whole agent even with a desktop user logged in (seen on Mauro's home machine, 2026-12-14: diagnosis in bella vista froze the agent while the silent mode worked). Now: the visible window is launched from a SYSTEM scheduled task (`schtasks /Create /IT /RU SYSTEM` — visible on the console, runcommand stays runAsUser 0, the fork is never touched) for the Windows .msu launcher AND the UPGRADE (setup.exe) flow; the diagnosis ladder always runs as SYSTEM (steps A-D) and a NEW PASSO E tests the user-only fork last with a 20s cap — silence = "fork bloccata su questa macchina", explicit verdict instead of a dead agent.
 

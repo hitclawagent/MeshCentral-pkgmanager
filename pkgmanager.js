@@ -815,8 +815,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.28.4'; };
-    obj.version = '2.28.4';
+    obj.pkgClientVersion = function () { return '2.28.5'; };
+    obj.version = '2.28.5';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3131,7 +3131,29 @@ module.exports.pkgmanager = function (parent) {
                     }
                 } catch (eToL) { }
             }, (isE ? 25000 : 45000));
-            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: stL.cmds, runAsUser: (isE ? 2 : 0), reply: true, responseid: ridL, timeout: (isE ? 20 : 90) });
+            // v2.28.5: in bella vista i passi A-D aprono ANCHE la finestra
+            // visibile sulla CONSOLE via attivita' pianificata (fork agente
+            // mai toccata): la finestra mostra il passo in esecuzione e si
+            // richiude da sola a fine passo; lo stesso passo gira anche nel
+            // runcommand (SYSTEM) e la sua risposta alimenta scheda/chat.
+            // Il PASSO E resta puro: e' lui il test della fork.
+            var cmdsL = stL.cmds;
+            if ((window.pkgmanagerOsVerbose === true) && (!isE)) {
+                var winDiag = "$host.UI.RawUI.WindowTitle='PKG Manager — diagnostica (passo " + stL.id + ")';\r\n" + stL.cmds;
+                var tnD = 'pkgmdiag' + stL.id + String(Date.now() % 1000000);
+                cmdsL = [
+                    "$b='" + pluginHandler.pkgmanager.pkgB64u(winDiag) + "'",
+                    "$f=Join-Path $env:TEMP ('pkgm-diag-" + stL.id + "-" + String(Date.now() % 1000000) + ".ps1')",
+                    "Set-Content -Path $f -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b))) -Encoding UTF8",
+                    "$tn='" + tnD + "'",
+                    "$ro=(& schtasks.exe /Create /TN $tn /TR ('powershell.exe -NoProfile -ExecutionPolicy Bypass -File '+$f) /SC ONCE /ST 23:59 /IT /RU SYSTEM /F 2>&1 | Out-String); if($LASTEXITCODE -ne 0){ Write-Output ('SCHTASKS ERRORE: '+$ro.Trim()) }",
+                    "$ro=(& schtasks.exe /Run /TN $tn 2>&1 | Out-String); if($LASTEXITCODE -ne 0){ Write-Output ('SCHTASKS RUN ERRORE: '+$ro.Trim()) }",
+                    "Start-Sleep -Seconds 1",
+                    "try{ & schtasks.exe /Delete /TN $tn /F | Out-Null }catch{ }",
+                    "Write-Output 'FINESTRA DIAGNOSTICA aperta sulla CONSOLE (attivita pianificata, fork agente bypassata — si richiude da sola a fine passo)'"
+                ].join('; ') + '; ' + stL.cmds;
+            }
+            meshserver.send({ action: 'runcommands', nodeids: runL.nodeids, type: 2, cmds: cmdsL, runAsUser: (isE ? 2 : 0), reply: true, responseid: ridL, timeout: (isE ? 20 : 90) });
         } catch (eSdL) { pluginHandler.pkgmanager.pkgMsg('Diagnosi (passo) fallita: ' + eSdL); }
     };
 
