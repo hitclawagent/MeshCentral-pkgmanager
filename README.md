@@ -2,7 +2,9 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.29.1** — requires MeshCentral **1.3.1**
+Current version: **2.30.0** — requires MeshCentral **1.3.1**
+
+> **2.30.0**: ESU PREREQUISITE CHAIN — the Windows plan now knows the ESU chain: Windows 10 22H2 at KB5066791+ → **KB5072653** (ESU Licensing Preparation Package, needed before any ESU update) → ESU entitlement → ESU CUs. The catalog does a dedicated `KB5072653` query for Win10 22H2, the row is not ESU-gated, and it becomes a target only for machines already at KB5066791+ (before that it is not applicable and would land in the NA registry). Labelled «prerequisito ESU» in the packages list.
 
 > **2.29.1**: ESU rows are back in the plan, **selectable** with a «⚠ ESU» badge (Mauro: «se posso installarli, perche' non farmeli installare?»). They no longer count as «missing» for machines without an ESU licence (machine state stays «Aggiornata al tetto»), «Seleziona tutte le mancanti» skips them, and the Windows install now runs only on packages that are a target of the chosen machines OR explicitly ticked by hand (an ESU file left in the store no longer fires on its own).
 

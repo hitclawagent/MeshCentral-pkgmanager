@@ -14,6 +14,15 @@
  *     SoftwareLicensingProduct (licenza ESU attiva): per le macchine
  *     licenziate le righe ESU restano candidate come prima.
  *
+ *     v2.30.0 PREREQUISITO ESU (Mauro: «se il problema e' la dipendenza da un
+ *     pacchetto precedente, perche' non rilevarlo e aggiungerlo?»): il piano
+ *     conosce ora la CATENA ESU: Windows 10 22H2 con KB5066791 (o successivo)
+ *     -> KB5072653 (ESU Licensing Preparation Package, OOB 17/11/2025) ->
+ *     licenza ESU -> CU ESU. Il catalogo Windows per Win10 22H2 fa anche la
+ *     query KB5072653; la riga non e' ESU-gated e diventa target SOLO delle
+ *     macchine gia' a KB5066791+ (prima non e' applicabile). Piani: riga
+ *     «prerequisito ESU» accanto al pacchetto.
+ *
  *     v2.29.1 Mauro: «se possiedo gli aggiornamenti e posso installarli, perche'
  *     non farmeli installare?» — le righe ESU restano nel piano con badge
  *     «⚠ ESU» e selezionabili a mano (non sono piu' in un riquadro a parte
@@ -836,8 +845,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.29.1'; };
-    obj.version = '2.29.1';
+    obj.pkgClientVersion = function () { return '2.30.0'; };
+    obj.version = '2.30.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -3854,7 +3863,7 @@ module.exports.pkgmanager = function (parent) {
                     if (on) { sel++; selBytes += r.size; }
                     if (!r.inStore) { totBytes += r.size; }
                     x += '<tr><td style="padding:1px 4px"><input type=checkbox data-pkey="' + EscapeHtml(r.key) + '" ' + (r.inStore ? 'disabled ' : '') + (on ? 'checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsPkgsToggle(this)"></td>';
-                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.esu === true) ? ' <span style="color:#c60;font-weight:bold;font-size:11px" title="ESU-era: Windows Update non lo offre senza licenza ESU. Selezionabile a mano: sul lab il commit di KB5143583 e\' fallito con ESU AI installer 80072ee2 (rollback).">⚠ ESU</span>' : '') + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
+                    x += '<td style="padding:1px 4px"><b>' + EscapeHtml(r.name) + '</b> ' + EscapeHtml(r.ver) + ((r.esu === true) ? ' <span style="color:#c60;font-weight:bold;font-size:11px" title="ESU-era: Windows Update non lo offre senza licenza ESU. Selezionabile a mano: sul lab il commit di KB5143583 e\' fallito con ESU AI installer 80072ee2 (rollback).">⚠ ESU</span>' : '') + ((r.name === 'KB5072653') ? ' <span style="color:#c60;font-size:11px" title="Prerequisito ESU (ESU Licensing Preparation Package): va installato DOPO KB5066791 e PRIMA dei CU ESU.">prerequisito ESU</span>' : '') + ((r.title != null) ? ' <span style="color:#666;font-size:11px">' + EscapeHtml(r.title) + '</span>' : '') + '</td>'; // v2.2.5: titolo catalogo per windows
                     x += '<td style="padding:1px 4px;color:#888">' + EscapeHtml(r.code) + '</td>';
                     x += '<td style="padding:1px 4px;text-align:right;color:#888">' + r.nmach + ' macch.</td>';
                     var storeCell;
@@ -5926,7 +5935,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // 14/10/2025), non la piu' recente in assoluto; le righe ESU-era
             // restano informative (o target solo delle macchine licenziate).
             var fDk = function (dt) { var p = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(dt == null ? '' : dt).trim()); if (p == null) { var q = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dt)); if (q == null) { return 0; } return parseInt(q[1] + q[2] + q[3], 10); } return parseInt(p[3] + ('00' + p[1]).slice(-2) + ('00' + p[2]).slice(-2), 10); };
-            var fEsuGate = function (r) { if (/^Windows 10$/i.test(family) !== true) { return false; } if (dv !== '22H2') { return false; } var dk = fDk(r.date); return ((dk > 0) && (dk > 20251014)); };
+            var fEsuGate = function (r) { if (/^Windows 10$/i.test(family) !== true) { return false; } if (dv !== '22H2') { return false; } if (r.kb === 'KB5072653') { return false; } /* v2.30.0: prerequisito ESU, gratuito e necessario (catalog: "Security Update" datato 9/8/2026 ma e' l'OOB del 17/11/2025) */ var dk = fDk(r.date); return ((dk > 0) && (dk > 20251014)); };
             var query = family + ' Version ' + dv;
             obj.plog('catalogo windows [' + gk + ']: query="' + query + '"');
             // v2.3.0: la query generica "<family> Version <dv>" restituisce
@@ -5935,6 +5944,8 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // "Cumulative Update" (LCU + .NET CU) e "Servicing Stack Update".
             var html = null; var rows = [];
             var qList = ['"Cumulative Update" ' + query, '"Servicing Stack Update" ' + query];
+            // v2.30.0: PREREQUISITO ESU — il pacchetto di preparazione licenza (KB5072653) e' un articolo a se' ("Security Update ..."): senza query dedicata il piano non lo vedeva mai
+            if ((/^Windows 10$/i.test(family) === true) && (dv === '22H2')) { qList.push('KB5072653'); }
             var qErr = null;
             for (var qi = 0; qi < qList.length; qi++) {
                 try {
@@ -6015,10 +6026,29 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
             // l'installazione, quindi il check per-macchina usa ENTRAMBI
             // (KB catalogo + KB reale del file). Chi ha gia' il file non e'
             // target di quel file specifico.
+            // v2.30.0: catena ESU — KB5072653 (ESU Licensing Preparation Package)
+            // va installato DOPO KB5066791 (o un CU successivo). Target solo
+            // per le macchine gia' a quel livello; altrimenti resterebbe
+            // «non applicabile» (0x80240017) e finirebbe nel registro NA.
+            var kCU = null;
+            for (var ri7 = 0; ri7 < rowsAll.length; ri7++) { if (rowsAll[ri7].kb === 'KB5066791') { kCU = keyOf[rowsAll[ri7].guid]; break; } }
+            var fHasEsuBase = function (midB) {
+                var kbSB = ((grp.machKbs != null) && (grp.machKbs[midB] != null)) ? grp.machKbs[midB] : null;
+                if ((kbSB == null) || (kCU == null)) { return false; }
+                for (var ri8 = 0; ri8 < rowsAll.length; ri8++) {
+                    var r8 = rowsAll[ri8];
+                    if (keyOf[r8.guid] !== kCU) { continue; }
+                    if (kbSB[r8.kb] !== 1) { continue; }
+                    if (fDk(r8.date) >= 20251014) { return true; }
+                }
+                return false;
+            };
             var fTgt = function (rowC, realKb) {
                 var targetsT = {};
                 var kT = keyOf[rowC.guid];
                 for (var midT in grp.machines) {
+                    // v2.30.0: il prerequisito ESU va alle sole macchine gia' a KB5066791+ (catena: CU -> preparazione -> ESU)
+                    if ((rowC.kb === 'KB5072653') && (fHasEsuBase(midT) !== true)) { continue; }
                     // v2.29.0: le righe ESU-era vanno SOLO alle macchine con licenza ESU attiva (scan __esu)
                     if ((rowC.esu === true) && !((grp.machEsu != null) && (grp.machEsu[midT] === true))) { continue; }
                     // v2.29.0: e per una macchina licenziata la riga gratuita della

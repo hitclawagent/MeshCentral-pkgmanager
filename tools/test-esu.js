@@ -21,6 +21,7 @@ const G4 = '44444444-4444-4444-4444-444444444444'; // SSU dic 2026
 const G5 = '55555555-5555-5555-5555-555555555555'; // SSU set 2025
 const G6 = '66666666-6666-6666-6666-666666666666'; // .NET CU dic 2026
 const G7 = '77777777-7777-7777-7777-777777777777'; // .NET CU set 2025
+const G8 = '88888888-8888-8888-8888-888888888888'; // KB5072653 ESU prep
 
 function row(guid, title, kind, date) {
     return '<tr><td><input type=checkbox></td><td><a onclick="goToDetails(\'' + guid + '\')">' + title + '</a></td><td>Windows 10 Version 22H2</td><td>' + kind + '</td><td>' + date + '</td><td>n/a</td><td><span originalSize="1000">1 MB</span></td></tr>';
@@ -31,13 +32,14 @@ const cuHtml = '<table>'
     + row(G2, '2025-10 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5066791)', 'Security Updates', '10/14/2025')
     + row(G6, '2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 22H2 for x64-based Systems (KB5137288)', 'Updates', '12/8/2026')
     + row(G7, '2025-09 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 22H2 for x64-based Systems (KB5064400)', 'Updates', '9/9/2025')
+    + row(G8, '2025-11 Security Update for Windows 10 Version 22H2 for x64-based Systems (KB5072653)', 'Security Updates', '9/8/2026')
     + '</table>';
 const ssuHtml = '<table>'
     + row(G4, '2026-12 Servicing Stack Update for Windows 10 Version 22H2 for x64-based Systems (KB5143000)', 'Updates', '12/8/2026')
     + row(G5, '2025-09 Servicing Stack Update for Windows 10 Version 22H2 for x64-based Systems (KB5064401)', 'Updates', '9/9/2025')
     + '</table>';
 
-const filesFor = { [G1]: 'windows10.0-kb5143583-x64.msu', [G2]: 'windows10.0-kb5066791-x64.msu', [G3]: 'windows10.0-kb5068781-x64.msu', [G4]: 'windows10.0-kb5143000-x64.msu', [G5]: 'windows10.0-kb5064401-x64.msu', [G6]: 'windows10.0-kb5137288-x64.msu', [G7]: 'windows10.0-kb5064400-x64.msu' };
+const filesFor = { [G1]: 'windows10.0-kb5143583-x64.msu', [G8]: 'windows10.0-kb5072653-x64.msu', [G2]: 'windows10.0-kb5066791-x64.msu', [G3]: 'windows10.0-kb5068781-x64.msu', [G4]: 'windows10.0-kb5143000-x64.msu', [G5]: 'windows10.0-kb5064401-x64.msu', [G6]: 'windows10.0-kb5137288-x64.msu', [G7]: 'windows10.0-kb5064400-x64.msu' };
 global.fetch = async function (url, opts) {
     if (opts != null && opts.method === 'HEAD') { return { headers: { get: () => '1000' } }; }
     const body = decodeURIComponent(String((opts != null) ? opts.body : ''));
@@ -55,7 +57,7 @@ const fget = async function (url) {
 const mk = function (family, licensed) {
     return {
         os: 'windows', distro: 'Microsoft Windows 10 Pro', ver: '22H2 (10.0.19045)', displayVer: '22H2',
-        machines: { m1: 'vbs-101' }, machKbs: { m1: { KB5134641: 1 } }, machEsu: { m1: licensed === true }, updates: []
+        machines: { m1: 'vbs-101', m2: 'vbs-102' }, machKbs: { m1: { KB5134641: 1 }, m2: { KB5134641: 1, KB5066791: 1 } }, machEsu: { m1: licensed === true, m2: licensed === true }, updates: []
     };
 };
 const run = async function (family, licensed) {
@@ -78,7 +80,11 @@ const run = async function (family, licensed) {
     chk('unlicensed: KB5068781 (ESU nov 2025) non elencato (superato da KB5143583 sulla stessa linea)', pk.indexOf('KB5068781') < 0);
     chk('unlicensed: esuBlocked elenca KB5143583', (r.grp.esuBlocked != null) && r.grp.esuBlocked.some((b) => b.kb == 'KB5143583'));
     chk('unlicensed: esuTier dice "senza licenza ESU"', (r.grp.esuTier != null) && r.grp.esuTier.indexOf('senza licenza ESU') >= 0);
-    chk('unlicensed: target di KB5066791 = m1', (r.grp.updates.find((u) => u.package == 'KB5066791').targets || {}).m1 === 1);
+    chk('unlicensed: target di KB5066791 = m1 (m2 ce l\'ha gia)', (r.grp.updates.find((u) => u.package == 'KB5066791').targets || {}).m1 === 1 && (r.grp.updates.find((u) => u.package == 'KB5066791').targets || {}).m2 == null);
+    // v2.30.0: prerequisito ESU — query dedicata + catena
+    chk('prereq: KB5072653 e nel piano (query dedicata)', pk.indexOf('KB5072653') >= 0);
+    chk('prereq: KB5072653 target SOLO di m2 (a KB5066791), non di m1 (a 2965)', ((r.grp.updates.find((u) => u.package == 'KB5072653').targets || {}).m2 === 1) && ((r.grp.updates.find((u) => u.package == 'KB5072653').targets || {}).m1 == null));
+    chk('prereq: KB5072653 NON e flagged esu', r.grp.updates.find((u) => u.package == 'KB5072653').esu !== true);
 
     // 2) Win10 22H2 LICENZIATA
     r = await run('Windows 10 Pro', true);
@@ -92,6 +98,11 @@ const run = async function (family, licensed) {
     pk = r.grp.updates.map((u) => u.package);
     chk('Win11: KB5143583 (riga piu recente) e candidata', pk.indexOf('KB5143583') >= 0);
     chk('Win11: nessun esuBlocked', (r.grp.esuBlocked == null) || (r.grp.esuBlocked.length === 0));
+
+    const src0 = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
+    chk('prereq: il catalogo Win10 22H2 fa la query KB5072653', src0.indexOf("qList.push('KB5072653')") >= 0);
+    chk('prereq: fEsuGate esenta KB5072653', src0.indexOf("if (r.kb === 'KB5072653') { return false; }") >= 0);
+    chk('prereq: client etichetta «prerequisito ESU»', src0.indexOf('prerequisito ESU') >= 0);
 
     // 4) sorgente: scan chiede __esu e il payload lo porta
     const src = fs.readFileSync(path.join(__dirname, '..', 'pkgmanager.js'), 'utf8');
