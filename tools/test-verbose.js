@@ -83,7 +83,7 @@ chk('.msu vista: script decodificato contiene il titolo della finestra', psWinDe
 chk('.msu vista: wusa /quiet /norestart /log ANCHE in vista (wizard SYSTEM-interattivo non completa)', (psWinDec.indexOf('/quiet /norestart /log:') >= 0) && (psWinDec.indexOf('$wsi.Arguments=$wArgs') >= 0));
 chk('.msu vista: wusa via ProcessStartInfo VERBATIM (Start-Process wusa eliminato)', (psWinDec.indexOf('UseShellExecute=$false') >= 0) && (psWinDec.indexOf('WaitForExit()') >= 0) && (psWinDec.indexOf('$wArgs') >= 0));
 chk('.msu vista: script decodificato ping di sessione/utente all avvio', psWinDec.indexOf('SESSIONNAME') >= 0);
-chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 12') >= 0);
+chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 60') >= 0);
 chk('.msu vista: script decodificato DISM verifica con tetto 30s', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
 chk('.msu vista: script decodificato marker finale', psWinDec.indexOf('__pkgmInstallDone') >= 0);
 function psBalance(src) {
@@ -139,7 +139,8 @@ chk('S: checkbox nel render (pkgmanagerOsVerboseBox)', src.indexOf('pkgmanagerOs
 chk('S: box ripristina lo stato (checked dal flag)', src.indexOf("(window.pkgmanagerOsVerbose === true) ? ' checked' : ''") >= 0);
 chk('S: exports I5 (pkgOsVerboseToggle)', obj.exports.indexOf('pkgOsVerboseToggle') >= 0);
 chk('S: diag usa asU adattivo (fork viva = 2, morta/ignota = 0)', (src.indexOf('var asU = (isE ? 2 : ((runL.forkAlive === true) ? 2 : 0));') >= 0) && (src.indexOf('runAsUser: asU') >= 0));
-chk('S: DISM fallback su wusa 0x80240020 (bypass WU)', (src.count('DISM /Add-Package') >= 1) && (src.indexOf('-2146498530') >= 0));
+chk('S: tail wusa in UTF-16 + filtro stampabili', (src.indexOf('-Encoding Unicode') >= 0) && (src.indexOf("[^\\\\x20-\\\\x7E]") >= 0));
+chk('S: DISM fallback su wusa 0x80240020 (bypass WU)', ((src.split('DISM /Add-Package').length - 1) >= 1) && (src.indexOf('-2145124320') >= 0));
 chk('S: installazione sceglie la via col VERDETTO fork (fiI/fiF)', (src.indexOf("window.pkgmanagerForkVerdict[picked[fiI]] === 'dead'") >= 0) && (src.indexOf("window.pkgmanagerForkVerdict[picked[fiF]] === 'dead'") >= 0) && (src.indexOf("window.pkgmanagerForkVerdict[message.nodeid] = 'alive'") >= 0) && (src.indexOf('cmds: launcher, runAsUser: 0') >= 0) && (src.indexOf('cmds: ps, runAsUser: 0, reply: true, responseid: responseid, timeout: 1800') >= 0));
 chk('S: ordine adattivo della scaletta (E primo in vista, ultimo in silent)', (src.indexOf('order: ordD') >= 0) && (src.indexOf('[4, 0, 1, 2, 3]') >= 0) && (src.indexOf('[0, 1, 2, 3, 4]') >= 0));
 chk('S: niente schtasks nella DIAGNOSI (la finestra della diag torna naturale via fork)', src.indexOf('FINESTRA DIAGNOSTICA') < 0);
