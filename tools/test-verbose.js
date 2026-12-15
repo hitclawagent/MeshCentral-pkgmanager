@@ -133,6 +133,22 @@ chk('ISO vista: verdetto ignoto -> runcommand via FORK (wizard visibile, come 2.
 setWindow(gFu(), 'windows', true); global.window.pkgmanagerForkVerdict = { m1: 'dead' }; clear(); obj.pkgOsFuInstall();
 chk('ISO vista: verdetto fork DEAD -> launcher via ATTIVITA PIANIFICATA SYSTEM', (rc()[0].runAsUser === 0) && (rc()[0].cmds.indexOf('schtasks.exe /Create') >= 0) && (rc()[0].cmds.indexOf('FromBase64String') >= 0));
 
+// ===== v2.31.0: scansione WUA offline (wsusscn2.cab) =====
+setWindow(gWin(), 'windows', false); clear();
+global.window.pkgmanagerOsScan.machs.m1.os = 'windows';
+obj.pkgOsWuScan();
+chk('WUA scan: click -> richiesta wuscab al server', sentCmds.some((m) => (m != null) && (m.pluginaction === 'wuscab')));
+clear(); obj.pkgOsWuCab({}, { state: 'ready', size: 705496632 });
+var rcw = rc()[0];
+chk('WUA scan: runcommands type 2, runAsUser 0, timeout 3600', (rcw != null) && (rcw.type === 2) && (rcw.runAsUser === 0) && (rcw.timeout === 3600));
+chk('WUA scan: script AddScanPackageService + ServerSelection=3 + Search IsInstalled=0', (rcw != null) && (rcw.cmds.indexOf('AddScanPackageService') >= 0) && (rcw.cmds.indexOf('$se.ServerSelection=3') >= 0) && (rcw.cmds.indexOf("$se.Search('IsInstalled=0')") >= 0));
+chk('WUA scan: script stampa __wumiss e __wumissdone', (rcw != null) && (rcw.cmds.indexOf('__wumiss:') >= 0) && (rcw.cmds.indexOf('__wumissdone:') >= 0));
+chk('WUA scan: cab scaricato dallo store se manca/size diversa', (rcw != null) && (rcw.cmds.indexOf("$env:TEMP 'wsusscn2.cab'") >= 0) && (rcw.cmds.indexOf('705496632') >= 0));
+obj.pkgD2Receive({ responseid: rcw.responseid, nodeid: 'm1', result: '__wumiss:KB5066791|2025-10 Cumulative Update\r\n__wumissdone:1' });
+obj.pkgOsWuScanPoll();
+chk('WUA scan: verdetto nel run base (wuMissing KB5066791)', (global.window.pkgmanagerOsScan.machs.m1.wuMissing || []).length === 1 && global.window.pkgmanagerOsScan.machs.m1.wuMissing[0].kb === 'KB5066791');
+chk('WUA scan: piano ricalcolato col verdetto', sentCmds.some((m) => (m != null) && (m.pluginaction === 'osplan')));
+
 // ===== rifiuto agente -> run chiusa + ping done (watch libero) =====
 setWindow(gWin(), 'windows', true); clear();
 obj.pkgInstallRunBegin('rT', 'Windows', ['m1'], { m1: 'PC1' }, 'wua');

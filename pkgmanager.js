@@ -14,6 +14,17 @@
  *     SoftwareLicensingProduct (licenza ESU attiva): per le macchine
  *     licenziate le righe ESU restano candidate come prima.
  *
+ *     v2.31.0 SCANSIONE WUA OFFLINE (wsusscn2.cab) — il metodo corretto per
+ *     Windows: il Windows Update Agent valuta l'applicabilita' SUL
+ *     dispositivo usando il cab Microsoft firmato (AddScanPackageService,
+ *     ServerSelection=3/ssOthers, ServiceID, Search("IsInstalled=0")), senza
+ *     rete. Il server assicura wsusscn2.cab nello store (lo scarica dal
+ *     link ufficiale MS, ~705 MB), lo serve via pkgstore; il client
+ *     «Scansione WUA offline» esegue lo script sulle macchine Windows e
+ *     raccoglie i KB mancanti (__wumiss:KB|title). osCatalogWindows usa il
+ *     verdetto per i target (machWu) e aggiunge al piano i KB WUA non gia'
+ *     presenti (query catalogo per KB). Fallback: la solita euristica.
+ *
  *     v2.30.0 PREREQUISITO ESU (Mauro: «se il problema e' la dipendenza da un
  *     pacchetto precedente, perche' non rilevarlo e aggiungerlo?»): il piano
  *     conosce ora la CATENA ESU: Windows 10 22H2 con KB5066791 (o successivo)
@@ -845,8 +856,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.30.0'; };
-    obj.version = '2.30.0';
+    obj.pkgClientVersion = function () { return '2.31.0'; };
+    obj.version = '2.31.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1126,7 +1137,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2880,7 +2891,7 @@ module.exports.pkgmanager = function (parent) {
             // VISIBILE sulla macchina (wusa/setup.exe senza /quiet, runAsUser
             // UserOnly) invece che silenziose; richiede utente loggato.
             x += '<div style="margin-bottom:6px"><label style="cursor:pointer;font-size:13px"><input type=checkbox id="pkgmanagerOsVerboseBox"' + ((window.pkgmanagerOsVerbose === true) ? ' checked' : '') + ' onchange="pluginHandler.pkgmanager.pkgOsVerboseToggle(this)"> <b>Bella vista</b> (non silenzioso)</label> <span style="color:#888;font-size:12px">— se spuntata: le finestre di installazione appaiono sulla <b>CONSOLE fisica</b> della macchina (chi guarda via RDP non le vede) e vanno confermate lì; richiede un utente loggato, altrimenti l\'installazione viene rifiutata subito. Linux e Windows Update online non hanno finestre: l\'output completo arriva qui nel pannello.</span></div>';
-            x += '<div style="margin-bottom:6px"><input type=button value="Scansiona macchine" onclick="pluginHandler.pkgmanager.pkgOsScan()"> ' + '<input type=button value="Aggiorna online (Windows Update)" onclick="pluginHandler.pkgmanager.pkgOsWuaInstall()" title="AGGIORNAMENTO COMPLETO via Windows Update Agent sulla macchina: e\' Windows stesso a cercare/scaricare/installare tutto cio\' che dichiara applicabile (LCU, SSU, .NET, Defender). Richiede macchine online. Riavvio manuale"> <input type=button value="Installa da store locale (airgap)" onclick="pluginHandler.pkgmanager.pkgOsPlanInstall()" title="Installa i .msu gia\' nello store del server (catalogo Microsoft) sulle macchine selezionate — la via per macchine senza internet"> <input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente (come le finestre); senza, come agente SYSTEM. Il risultato arriva in chat"> ' + (osfAdm ? '<input type=button value="Ricalcola piano" onclick="pluginHandler.pkgmanager.pkgOsPlanRequest()" title="Ricalcola il piano senza riscansionare le macchine"> ' : '') + (osfAdm ? '<input type=button value="Esporta downloader…" title="Genera il downloader COMPILATO per la piattaforma scelta con l inventario della scansione incorporato: eseguilo su una macchina con internet, copia os-updates/ nello store (My Files) e importa il manifest — LA via per i server airgap (py = script Python)" onclick="pluginHandler.pkgmanager.pkgOsExportDownloader()"> ' : '') + '<input type=button value="Esporta report (.json)" onclick="pluginHandler.pkgmanager.pkgOsScanExport()"> <span id="pkgmanagerPlanMsg" style="color:#888"></span></div>';
+            x += '<div style="margin-bottom:6px"><input type=button value="Scansiona macchine" onclick="pluginHandler.pkgmanager.pkgOsScan()"> ' + '<input type=button value="Scansione WUA offline" onclick="pluginHandler.pkgmanager.pkgOsWuScan()" title="Scansione di applicabilita\' del Windows Update Agent con wsusscn2.cab (cab Microsoft ~705 MB distribuito dallo store): il dispositivo dice DA SOLO quali aggiornamenti gli mancano, come Windows Update ma senza rete. Poi il piano si ricalcola coi suoi KB."> ' + '<input type=button value="Aggiorna online (Windows Update)" onclick="pluginHandler.pkgmanager.pkgOsWuaInstall()" title="AGGIORNAMENTO COMPLETO via Windows Update Agent sulla macchina: e\' Windows stesso a cercare/scaricare/installare tutto cio\' che dichiara applicabile (LCU, SSU, .NET, Defender). Richiede macchine online. Riavvio manuale"> <input type=button value="Installa da store locale (airgap)" onclick="pluginHandler.pkgmanager.pkgOsPlanInstall()" title="Installa i .msu gia\' nello store del server (catalogo Microsoft) sulle macchine selezionate — la via per macchine senza internet"> <input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="Prova MINIMA sulla macchina spuntata (solo la prima): canale runcommands, sessione/utente, powershell, curl.exe, wusa, DISM, lancio GUI reale. Con Bella vista attiva gira come utente (come le finestre); senza, come agente SYSTEM. Il risultato arriva in chat"> ' + (osfAdm ? '<input type=button value="Ricalcola piano" onclick="pluginHandler.pkgmanager.pkgOsPlanRequest()" title="Ricalcola il piano senza riscansionare le macchine"> ' : '') + (osfAdm ? '<input type=button value="Esporta downloader…" title="Genera il downloader COMPILATO per la piattaforma scelta con l inventario della scansione incorporato: eseguilo su una macchina con internet, copia os-updates/ nello store (My Files) e importa il manifest — LA via per i server airgap (py = script Python)" onclick="pluginHandler.pkgmanager.pkgOsExportDownloader()"> ' : '') + '<input type=button value="Esporta report (.json)" onclick="pluginHandler.pkgmanager.pkgOsScanExport()"> <span id="pkgmanagerPlanMsg" style="color:#888"></span></div>';
             // v2.2.1: DUE RIQUADRI — sinistra macchine scansionate, destra pacchetti
             // rilevati (unici per release, deduplicati tra macchine) con selezione
             // e scarico di SOLO i selezionati.
@@ -3618,6 +3629,7 @@ module.exports.pkgmanager = function (parent) {
                 if (mu != null) { stato = ((mu.missing == 0) ? '<span style="color:#080;font-weight:bold">Aggiornata</span>' : '<span style="color:#d00;font-weight:bold">Non Aggiornata</span>'); }
                 else { stato = ((mm.got == true) ? '<span style="color:#888">piano in calcolo…</span>' : '<span style="color:#888">in attesa…</span>'); }
                 var tail = '';
+                if (mm.wuMissing != null) { tail += '<div style="color:#080;font-size:11px">WUA offline: ' + ((mm.wuErr != null) ? ('errore — ' + EscapeHtml(String(mm.wuErr).slice(0, 80))) : (mm.wuMissing.length + ' mancanti')) + '</div>'; } // v2.31.0
                 if (mu != null) {
                     if ((mu.missing == 0) && esuCap) { tail += '<div style="color:#888;font-size:11px">al tetto gratuito — licenza ESU assente</div>'; } // v2.29.0
                     if (mu.avail > 0) { tail += '<div style="color:#080;font-size:11px">' + mu.avail + ' pacchett' + ((mu.avail == 1) ? 'o disponibile' : 'i disponibili') + '</div>'; }
@@ -3953,7 +3965,7 @@ module.exports.pkgmanager = function (parent) {
             for (var nid in run.machs) {
                 var m = run.machs[nid];
                 if (m.got !== true) { skipped++; continue; } // v2.6.2: senza risposta non entra nel piano (niente inventario vuoto)
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             if (machines.length == 0) { return; }
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'osplan', machines: machines });
@@ -4059,7 +4071,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             // v2.2.1: SOLO i pacchetti SELEZIONATI nel riquadro di destra
             var fsel = [];
@@ -4547,6 +4559,117 @@ module.exports.pkgmanager = function (parent) {
         return out;
     };
 
+    // v2.31.0: SCANSIONE WUA OFFLINE (wsusscn2.cab) — chiede il verdetto di
+    // applicabilita' al Windows Update Agent, sul dispositivo, senza rete:
+    // AddScanPackageService(cab) + ServerSelection=3 + ServiceID -> Search.
+    obj.pkgOsWuScan = function () {
+        try {
+            var run = window.pkgmanagerOsScan;
+            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Prima «Scansiona macchine» (serve l inventario di base), poi «Scansione WUA offline».'); return; }
+            var ids = [];
+            for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
+            if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
+            if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
+            if ((window.pkgmanagerWuScan != null) && (window.pkgmanagerWuScan.running === true)) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA gia in corso: attendi che finisca.'); return; }
+            window.pkgmanagerWuScan = { running: false };
+            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline: preparo wsusscn2.cab nello store del server...');
+            meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: 'wuscab' });
+        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
+    };
+
+    obj.pkgOsWuCab = function (server, message) {
+        try {
+            if (message.state == 'downloading') { pluginHandler.pkgmanager.pkgMsg(message.msg || 'wsusscn2.cab: download in corso...'); return; }
+            if (message.state != 'ready') { pluginHandler.pkgmanager.pkgMsg(message.msg || 'wsusscn2.cab non disponibile — scansione WUA annullata.'); window.pkgmanagerWuScan = null; return; }
+            var run = window.pkgmanagerOsScan;
+            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Scansione base assente: premi «Scansiona macchine» e poi riprova.'); return; }
+            var ids = [];
+            for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
+            if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
+            var size = (message.size != null) ? Number(message.size) : 0;
+            var base = pluginHandler.pkgmanager.pkgMachBase() + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent('os-updates-windows/wsusscn2.cab');
+            var lines = [
+                "$ErrorActionPreference='Continue'",
+                "$base='" + base + "'",
+                "$cab=Join-Path $env:TEMP 'wsusscn2.cab'",
+                "$need=$true",
+                "try{ $fi=Get-Item $cab -ErrorAction Stop; if($fi.Length -eq " + size + "){ $need=$false } }catch{ }",
+                "if($need){ Write-Output ('wsusscn2.cab: download in corso (' + [math]::Round(" + size + "/1MB) + ' MB)...'); & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $base; if($LASTEXITCODE -ne 0){ Write-Output ('__wumisserr:download curl '+$LASTEXITCODE); Write-Output '__wumissdone:0'; return } }",
+                "Write-Output 'wsusscn2.cab pronto: registrazione del servizio di scansione WUA...'",
+                "try {",
+                "  $sm=New-Object -ComObject Microsoft.Update.ServiceManager",
+                "  $svc=$sm.AddScanPackageService('pkgm-offline-scan',$cab)",
+                "  $se=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()",
+                "  $se.ServerSelection=3",
+                "  $se.ServiceID=[string]$svc.ServiceID",
+                "  Write-Output 'scansione WUA in corso (puo richiedere alcuni minuti)...'",
+                "  $res=$se.Search('IsInstalled=0')",
+                "  $n=0",
+                "  foreach($u in $res.Updates){ $n++; $kb=''; try{ $idsK=@($u.KBArticleIDs); if($idsK.Count -gt 0){ $kb=[string]$idsK[0] } }catch{ }; Write-Output ('__wumiss:'+$kb+'|'+$u.Title) }",
+                "  Write-Output ('__wumissdone:'+$n)",
+                "} catch {",
+                "  Write-Output ('__wumisserr:'+$_.Exception.Message)",
+                "  Write-Output '__wumissdone:0'",
+                "}"
+            ];
+            var rid = pluginHandler.pkgmanager.pkgD2Pending(ids);
+            window.pkgmanagerWuScan = { rid: rid, running: true, started: Date.now(), machs: {} };
+            for (var i2 = 0; i2 < ids.length; i2++) { window.pkgmanagerWuScan.machs[ids[i2]] = { name: run.machs[ids[i2]].name, got: false, missing: null, err: null }; }
+            meshserver.send({ action: 'runcommands', nodeids: ids, type: 2, cmds: lines.join('\r\n'), runAsUser: 0, reply: true, responseid: rid, timeout: 3600 });
+            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline avviata su ' + ids.length + ' macchina/e Windows: wsusscn2.cab (' + Math.round(size / 1048576) + ' MB) + verdetto di applicabilita\' del motore Windows Update. I risultati arrivano qui.');
+            pluginHandler.pkgmanager.pkgOsWuScanPoll();
+        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
+    };
+
+    obj.pkgOsWuScanParse = function (raw) {
+        var out = { missing: [], err: null, done: false };
+        try {
+            var lines = String(raw || '').split(/\r?\n/);
+            for (var i = 0; i < lines.length; i++) {
+                var t = lines[i].trim();
+                if (t.indexOf('__wumiss:') === 0) {
+                    var rest = t.slice(9);
+                    var cut = rest.indexOf('|');
+                    var kb = ((cut >= 0) ? rest.slice(0, cut) : rest).trim().toUpperCase();
+                    var title = ((cut >= 0) ? rest.slice(cut + 1) : '').trim();
+                    out.missing.push({ kb: kb, title: title });
+                } else if (t.indexOf('__wumisserr:') === 0) { out.err = t.slice(12); }
+                else if (t.indexOf('__wumissdone:') === 0) { out.done = true; }
+            }
+        } catch (e) { }
+        return out;
+    };
+
+    obj.pkgOsWuScanPoll = function () {
+        try {
+            var ws = window.pkgmanagerWuScan;
+            if ((ws == null) || (ws.running !== true)) { return; }
+            var p = ((window.pkgmanagerD2 != null) && (window.pkgmanagerD2[ws.rid] != null)) ? window.pkgmanagerD2[ws.rid] : null;
+            var got = 0, total = 0;
+            if (p != null) {
+                for (var nid in ws.machs) {
+                    if ((ws.machs[nid].got === true) || (p.results[nid] == null)) { continue; }
+                    var pr = pluginHandler.pkgmanager.pkgOsWuScanParse(p.results[nid]);
+                    ws.machs[nid].missing = pr.missing; ws.machs[nid].err = pr.err; ws.machs[nid].got = true;
+                    var run = window.pkgmanagerOsScan;
+                    if ((run != null) && (run.machs != null) && (run.machs[nid] != null)) { run.machs[nid].wuMissing = pr.missing; run.machs[nid].wuErr = pr.err; }
+                }
+            }
+            for (var nid2 in ws.machs) { total++; if (ws.machs[nid2].got === true) { got++; } }
+            if ((got < total) && ((Date.now() - ws.started) < 1800000)) {
+                setTimeout(function () { pluginHandler.pkgmanager.pkgOsWuScanPoll(); }, 2000);
+            } else {
+                ws.running = false;
+                var errN = 0, missTot = 0;
+                for (var nid3 in ws.machs) { if (ws.machs[nid3].err != null) { errN++; } if (ws.machs[nid3].missing != null) { missTot += ws.machs[nid3].missing.length; } }
+                try { delete window.pkgmanagerD2[ws.rid]; } catch (e2) { }
+                pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline completata: ' + got + '/' + total + ' macchine — ' + missTot + ' aggiornamenti mancanti in totale' + ((errN > 0) ? (' (' + errN + ' in errore)') : '') + '. Ricalcolo il piano col verdetto WUA.');
+                pluginHandler.pkgmanager.pkgOsMachinesRender();
+                pluginHandler.pkgmanager.pkgOsPlanRequest(true);
+            }
+        } catch (e) { console.log('pkgmanager wu scan poll failed: ' + e); }
+    };
+
     // Poll the pending scan (1s) until every machine answered or 180s cap.
     obj.pkgOsScanPoll = function () {
         try {
@@ -4610,7 +4733,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             var report = { tool: 'pkgmanager', pluginVersion: '1.8.0', generated: new Date().toISOString(), machines: machines };
             var blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
@@ -4692,7 +4815,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
-                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true) });
+                machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), esu: (m.esu === true), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             var xact = (xplat.trim() == 'wingui') ? 'winguiexport' : 'exportdownloader';
             meshserver.send({ action: 'plugin', plugin: 'pkgmanager', pluginaction: xact, platform: xplat.trim(), machines: machines });
@@ -5631,6 +5754,8 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                 groupsBy[gk].machVer[mid] = ((displayVer != null) ? displayVer[1] : '');
                 groupsBy[gk].machEsu = (groupsBy[gk].machEsu || {});
                 groupsBy[gk].machEsu[mid] = (mm.esu === true); // v2.29.0: licenza ESU dichiarata dalla scansione (__esu)
+                groupsBy[gk].machWu = (groupsBy[gk].machWu || {});
+                groupsBy[gk].machWu[mid] = (Array.isArray(mm.wu) ? mm.wu : null); // v2.31.0: verdetto WUA offline (wsusscn2.cab)
                 continue;
             }
             var codename = String(((mm != null) && (mm.osInfo != null) && (mm.osInfo.codename != null)) ? String(mm.osInfo.codename).trim().replace(/"/g, '') : '');
@@ -6172,6 +6297,68 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
                     seenUrl[keyUrl] = ent;
                     grp.updates.push(ent);
                 }
+            }
+            // v2.31.0: VERDETTO WUA OFFLINE (wsusscn2.cab) — per le macchine che
+            // l'hanno eseguito i «mancanti» sono i SUOI KB (applicabilita' decisa
+            // dal motore di Windows Update sul dispositivo, non dall'euristica).
+            var wuMap = {}; var fWuAny = false;
+            for (var midW in (grp.machWu || {})) {
+                var wl = grp.machWu[midW]; if (wl == null) { continue; }
+                fWuAny = true;
+                for (var wi = 0; wi < wl.length; wi++) {
+                    var kbw = String((wl[wi] != null) ? (wl[wi].kb || '') : '').toUpperCase(); if (kbw == '') { continue; }
+                    if (wuMap[kbw] == null) { wuMap[kbw] = { title: String((wl[wi] != null) ? (wl[wi].title || '') : ''), targets: {} }; }
+                    wuMap[kbw].targets[midW] = 1;
+                }
+            }
+            if (fWuAny === true) {
+                var fWuMachine = function (midX) { return (grp.machWu != null) && (grp.machWu[midX] != null); };
+                var fWuHasKb = function (midX, kb) { var wl2 = grp.machWu[midX]; if (wl2 == null) { return false; } for (var iw2 = 0; iw2 < wl2.length; iw2++) { if (String((wl2[iw2] != null) ? (wl2[iw2].kb || '') : '').toUpperCase() === kb) { return true; } } return false; };
+                var coveredKb = {};
+                for (var ci2 = 0; ci2 < grp.updates.length; ci2++) {
+                    var u2w = grp.updates[ci2];
+                    if (u2w.package != null) { coveredKb[String(u2w.package).toUpperCase()] = 1; }
+                    if (u2w.realKb != null) { coveredKb[String(u2w.realKb).toUpperCase()] = 1; }
+                    for (var mt2 in (u2w.targets || {})) {
+                        if (fWuMachine(mt2) !== true) { continue; }
+                        var kbHas = ((u2w.package != null) && fWuHasKb(mt2, String(u2w.package).toUpperCase())) || ((u2w.realKb != null) && fWuHasKb(mt2, String(u2w.realKb).toUpperCase()));
+                        if (kbHas !== true) { delete u2w.targets[mt2]; }
+                    }
+                }
+                for (var kbw2 in wuMap) {
+                    if (coveredKb[kbw2] === 1) { continue; }
+                    var htmlW = null; var rowsW = [];
+                    try { htmlW = (await fget('https://www.catalog.update.microsoft.com/Search.aspx?q=' + encodeURIComponent(kbw2))).toString('utf8'); rowsW = fRows(htmlW); } catch (eWq) { rowsW = []; }
+                    var rW = null;
+                    for (var wi2 = 0; wi2 < rowsW.length; wi2++) {
+                        var rw = rowsW[wi2];
+                        if (!/x64/i.test(rw.title)) { continue; }
+                        if (/dynamic update/i.test(rw.title)) { continue; }
+                        var kbW2 = /\b(KB\d+)\b/i.exec(rw.title); if ((kbW2 == null) || (kbW2[1].toUpperCase() !== kbw2)) { continue; }
+                        if ((rw.kind != 'Security Updates') && (rw.kind != 'Update Rollups') && (rw.kind != 'Updates')) { continue; }
+                        if ((rW == null) || (rw.kind == 'Security Updates')) { rW = rw; if (rw.kind == 'Security Updates') { break; } }
+                    }
+                    if (rW == null) { fskipped.push({ file: kbw2, reason: 'WUA lo dice mancante ma il catalogo non offre un .msu x64 per quel KB' }); continue; }
+                    var filesW = []; try { filesW = await fDialogAll(rW.guid); } catch (eWd) { fskipped.push({ file: kbw2, reason: 'download URL non risolto: ' + eWd }); continue; }
+                    var msuW = []; for (var fwi = 0; fwi < filesW.length; fwi++) { if (/\.msu(\?|$)/i.test(filesW[fwi].url)) { msuW.push(filesW[fwi]); } }
+                    if (msuW.length == 0) { fskipped.push({ file: kbw2, reason: 'WUA dice mancante ma il catalogo non offre un .msu' }); continue; }
+                    for (var fwj = 0; fwj < msuW.length; fwj++) {
+                        var urlW = msuW[fwj].url; var realSizeW = await fHead(urlW);
+                        var baseW = String(urlW.split('?')[0].split('/').pop() || '');
+                        var realKbWm = /((?:KB|kb)\d+)/.exec(baseW); var realKbW = ((realKbWm != null) ? realKbWm[1].toUpperCase() : null);
+                        var fileW = ((msuW.length == 1) ? (kbw2 + '.msu') : (kbw2 + '_f' + (fwj + 1) + '_' + baseW));
+                        var tgtW = {}; var isEsuW = fEsuGate(rW); // il gate licenza vale anche col verdetto WUA
+                        for (var midW2 in wuMap[kbw2].targets) {
+                            if ((isEsuW === true) && !((grp.machEsu != null) && (grp.machEsu[midW2] === true))) { continue; }
+                            tgtW[midW2] = 1;
+                        }
+                        if (Object.keys(tgtW).length == 0) { continue; }
+                        var entW = { package: kbw2, version: (rW.date || ''), file: fileW, url: urlW, origUrl: urlW, size: realSizeW, installed: null, targets: tgtW, catalogGuid: rW.guid, title: rW.title, realKb: realKbW, esu: (isEsuW === true), multiIdx: ((msuW.length > 1) ? ((fwj + 1) + '/' + msuW.length) : null) };
+                        seenUrl[String(urlW).toLowerCase()] = entW;
+                        grp.updates.push(entW);
+                    }
+                }
+                obj.plog('catalogo windows [' + gk + ']: verdetto WUA su ' + Object.keys(grp.machWu || {}).length + ' macchina/e, KB WUA ' + Object.keys(wuMap).length);
             }
             if (cand.length > shown) { fskipped.push({ machine: '(windows ' + dv + ')', reason: 'mostrati i ' + shown + ' aggiornamenti piu recenti su ' + cand.length + ' mancanti nel catalogo' }); }
             obj.plog('catalogo windows [' + gk + ']: mancanti ' + cand.length + ' (mostrati ' + shown + ')');
@@ -6935,6 +7122,45 @@ log('prossimo passo: copia ' + OUT_DIR + '/ nello store del server (My Files -> 
         // v2.0.8: «osplan» — CALCOLO del piano aggiornamenti SENZA download:
         // per ogni gruppo (codename/release) union dei mancanti con versione
         // massima e stato store (presente/mancante). Risponde pkgOsPlan.
+        // v2.31.0: «wuscab» — assicura wsusscn2.cab nello store (scansione WUA offline).
+        // Lo store Windows e' os-updates-windows/; se il cab manca lo scarica
+        // il server dal sito Microsoft (link ufficiale, ~705 MB).
+        if (command.pluginaction == 'wuscab') {
+            if (!isAdmin) { obj.plog('denied wuscab for user ' + command.userid + ' (not full site admin)'); deny(); return; }
+            (async function () {
+                try {
+                    var dirW = parent.path.join(obj.storePath, 'os-updates-windows');
+                    try { parent.fs.mkdirSync(dirW, { recursive: true }); } catch (e0) { }
+                    var fpW = parent.path.join(dirW, 'wsusscn2.cab');
+                    var needW = true; var szW = 0;
+                    try { var stW = parent.fs.statSync(fpW); szW = stW.size; if (stW.isFile() && (stW.size > 100000000)) { needW = false; } } catch (e1) { }
+                    if (needW) {
+                        try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'downloading', msg: 'wsusscn2.cab non e nello store: download dal sito Microsoft in corso (circa 705 MB) — attendi...' }); } catch (e2) { }
+                        var urlW = 'https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab';
+                        var rW = await fetch(urlW, { headers: { 'User-Agent': 'MeshCentral-pkgmanager/2.0' } });
+                        if (!rW.ok) { throw new Error('HTTP ' + rW.status); }
+                        var tmpW = fpW + '.part-' + process.pid;
+                        var wsW = parent.fs.createWriteStream(tmpW);
+                        var wsWerr = null; wsW.on('error', function (eW5) { wsWerr = eW5; try { wsW.destroy(); } catch (eW6) { } });
+                        for await (var chW of rW.body) {
+                            var bW = Buffer.from(chW);
+                            if (!wsW.write(bW)) { await new Promise(function (res) { wsW.once('drain', res); wsW.once('error', res); wsW.once('close', res); }); }
+                            if (wsWerr != null) { throw wsWerr; }
+                        }
+                        await new Promise(function (res) { wsW.end(res); });
+                        parent.fs.renameSync(tmpW, fpW);
+                        szW = parent.fs.statSync(fpW).size;
+                        obj.plog('wsusscn2.cab scaricato nello store: ' + szW + ' byte');
+                    }
+                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'ready', size: szW, name: 'wsusscn2.cab', msg: 'wsusscn2.cab pronto nello store (' + Math.round(szW / 1048576) + ' MB)' }); } catch (e3) { }
+                } catch (errW) {
+                    obj.plog('wuscab errore: ' + errW);
+                    try { session.send({ action: 'plugin', plugin: 'pkgmanager', method: 'pkgOsWuCab', state: 'error', msg: 'wsusscn2.cab: ' + errW }); } catch (e4) { }
+                }
+            })();
+            return;
+        }
+
         if (command.pluginaction == 'osplan') {
             var pmachs = command.machines;
             if ((pmachs == null) || (Array.isArray(pmachs) !== true) || (pmachs.length === 0)) { obj.replyCatalog(session, null, 'Nessuna macchina nella scansione: prima fai «Scansiona macchine» dalla vista Aggiornamenti OS.'); return; }
