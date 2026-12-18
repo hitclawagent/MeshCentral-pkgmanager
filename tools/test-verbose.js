@@ -149,4 +149,5 @@ chk('S: pre-check riavvio in sospeso (3 chiavi) prima dei .msu', (src.indexOf('W
 chk('S: diag PASSO E con tetto 20s/25s dichiarati', (src.indexOf('timeout: (isE ? 20 : 90)') >= 0) && (src.indexOf("(isE ? '25' : '45')") >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
 console.log(FAIL ? 'VERBOSE: FAIL' : 'VERBOSE: TUTTI OK');
-process.exit(FAIL);
+process.exit(FAIL);// v2.38.4: le note di stato NON devono mai diventare commenti // dentro lo script PS generato (errore 'Termine ... non riconosciuto')
+chk('.msu silent: NESSUN commento // nello script PS generato', rc()[0].cmds.split('\n').every(function (l) { return l.trim().indexOf('//') !== 0; }));

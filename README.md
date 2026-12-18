@@ -2,7 +2,11 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.38.3** — requires MeshCentral **1.3.1**
+Current version: **2.38.4** — requires MeshCentral **1.3.1**
+
+> **2.38.4**: FIX my own v2.38.1/2.38.2 regressions seen in the field (Mauro: «KB5005412.msu: ERR Termine 'duplicava' non riconosciuto...»): two status-note lines had been left as STRING entries with `//` inside the generated PowerShell scripts — PowerShell comments are `#`, so every file hit a parser error before its real verdict (the .msu loop) and the ISO script carried the same junk. Removed the one in the .msu path, converted the ISO one to a real `#` comment; regression checks assert the generated install/upgrade scripts contain no `//` lines.
+
+> **2.38.3**:
 
 > **2.38.3**: «MACCHINE SCANSIONATE» SEEDED FROM MESHCENTRAL (Mauro: «le macchine connesse a MeshCentral sono già tutte potenziali macchine da aggiornare... il sistema operativo la versione e il resto è una informazione che già MeshCentral ha, basta solo prenderla e farla nostra»). The pane no longer waits for the scan: on every render the plugin seeds ALL connected machines from the node list MeshCentral already provides — OS family via `pkgTargetOs` (agent.id + os_title), OS description string (e.g. «Microsoft Windows 10 Pro for Workstations»), state «da scansionare». VERIFIED: OS family + description come from MeshCentral; what the deep scan still adds is the Windows build/release (needed for grouping) and the Linux package inventory — those do NOT exist in MeshCentral node data. Scan results overwrite seeded entries; seeded machines are excluded from the plan (no inventory) and from the scan export; with no plan yet the pane shows all connected machines (no group filter). Honest plan-request message when only seeded machines exist.
 

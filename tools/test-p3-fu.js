@@ -117,6 +117,7 @@ chk('T3: nodeids = [m1], type 2 PowerShell, timeout 4h', c3.nodeids.join(',') ==
 const ps3 = String(c3.cmds);
 chk('T3: setup.exe /auto upgrade con flag ufficiali + airgap', ps3.indexOf("'/auto upgrade /quiet /noreboot /eula accept /dynamicupdate disable'") >= 0);
 chk('T3: montaggio Mount-DiskImage + Get-Volume', ps3.indexOf('Mount-DiskImage') >= 0 && ps3.indexOf('Get-Volume -DiskImage') >= 0);
+chk('T3: NESSUN commento // nello script PS generato (v2.38.4)', ps3.split('\n').every(function (l) { return l.trim().indexOf('//') !== 0; }));
 chk('T3: base con p=os-updates-windows%2F (dir ISO)', ps3.indexOf("'https://mc.example/pkgstore.ashx?t=TOK&p=os-updates-windows%2F'") >= 0);
 chk('T3: ISO nello script, VERIFICA IMPRONTA RIMOSSA (v2.38.2: ISO vecchia/nuova accettata, sha384 solo informativo)', ps3.indexOf("$iso='" + isoName + "'") >= 0 && ps3.indexOf("$sha='") < 0 && ps3.indexOf('sha384 non corrisponde') < 0);
 chk('T3: ping instprog con rid della run', ps3.indexOf('op=instprog') >= 0 && ps3.indexOf("rid='+[uri]::EscapeDataString($rid)") >= 0);

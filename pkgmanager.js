@@ -872,8 +872,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.38.3'; };
-    obj.version = '2.38.3';
+    obj.pkgClientVersion = function () { return '2.38.4'; };
+    obj.version = '2.38.4';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4288,7 +4288,6 @@ module.exports.pkgmanager = function (parent) {
   // installato» cercava il KB del .msu dentro Dism /Get-Packages, ma i pacchetti si chiamano Package_for_RollupFix~19041.xxx: quel KB non appare MAI
   // e il blocco stampava «NON trovato in DISM» anche a installazione riuscita (e «CONFERMATO Installed» non poteva mai scattare). ELIMINATO.
                 "  if($c -eq -2145124320){ Write-Output ($f.n+': wusa 0x80240020 — riprovo con DISM: expand -F:* del .msu e DISM /Add-Package sul .cab (DISM NON accetta .msu)'); PING ($f.n+': riprovo con DISM (dopo expand)'); $dTmp=Join-Path $env:TEMP ('pkgm-'+$f.n+'-x'); New-Item -ItemType Directory -Path $dTmp -Force | Out-Null; & expand.exe -F:* $o $dTmp | Out-Null; $dCab=Get-ChildItem (Join-Path $dTmp '*.cab') -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 1; if($dCab -eq $null){ Write-Output ($f.n+': ERR retry DISM — nessun .cab dentro il .msu'); PING ($f.n+': ERR retry DISM — nessun .cab') } else { $dArgs=('/Online /Add-Package /PackagePath:\"'+$dCab.FullName+'\" /Quiet /NoRestart'); $dsi=New-Object System.Diagnostics.ProcessStartInfo; $dsi.FileName=$env:windir+'\\System32\\Dism.exe'; $dsi.Arguments=$dArgs; $dsi.UseShellExecute=$false; $dP=[System.Diagnostics.Process]::Start($dsi); if($dP -ne $null){ $dP.WaitForExit(); $c=$dP.ExitCode } else { $c=87 }; if($c -eq 0){ $o2='OK (DISM)' } elseif($c -eq 3010){ $o2='OK - RIAVVIO NECESSARIO (DISM)' } else { $o2=('ERR DISM '+$c+' ('+('0x{0:x}' -f $c)+') - vedi C:\\Windows\\Logs\\DISM\\dism.log') }; Write-Output ($f.n+': '+$o2); PING ($f.n+': '+$o2) }; Remove-Item $dTmp -Recurse -Force -ErrorAction SilentlyContinue }",
-                "  // v2.38.1: tolto il secondo print incondizionato del verdetto (duplicava la riga principale dopo il retry)",
                 (window.pkgmanagerOsVerbose === true) ? "  try{ $wt=Get-Content (Join-Path $env:TEMP ('w-'+$f.n+'.log')) -Tail 12 -ErrorAction Stop; foreach($wtL in $wt){ Write-Output ('[wusa '+$f.n+'] '+$wtL); PING ('[wusa '+$f.n+'] '+$wtL) } }catch{}" : null, // v2.19.0: tail del log wusa (errori VERI, non solo exit code)
                 "    } catch {",
                 "      Write-Output ($f.n+': ERR '+$_.Exception.Message)",
@@ -4474,7 +4473,7 @@ module.exports.pkgmanager = function (parent) {
                 "$me=[Environment]::MachineName",
                 "$iso='" + fu.file + "'",
                 "$exp=" + (fu.size || 0),
-                "// v2.38.2: VERIFICA IMPRONTA RIMOSSA (richiesta Mauro) — il piano puo registrare una ISO diversa da quella attuale nello store (es. release 22H2 piu vecchia che contiene comunque la famiglia): il sha384 del piano NON puo essere usato come condizione di blocco. La integrita del download resta coperta da curl/BITS + montaggio.",
+                "# v2.38.2: verifica impronta ISO rimossa (richiesta Mauro): sha384 del piano solo informativo, ISO diverse (piu vecchie/nuove) accettate",
                 "$purl=$base+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
                 "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
                 "function FAIL($x){ Write-Output ($iso+': '+$x); PING ($iso+': '+$x); Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit 1 }",
