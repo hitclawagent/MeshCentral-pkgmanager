@@ -872,8 +872,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.38.1'; };
-    obj.version = '2.38.1';
+    obj.pkgClientVersion = function () { return '2.38.2'; };
+    obj.version = '2.38.2';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -4401,7 +4401,7 @@ module.exports.pkgmanager = function (parent) {
             var fu = null;
             for (var fi = 0; fi < grp.updates.length; fi++) { if ((grp.updates[fi] != null) && (grp.updates[fi].fu === true)) { fu = grp.updates[fi]; break; } }
             if (fu == null) { pluginHandler.pkgmanager.pkgMsg('Nessun upgrade di sistema per questo gruppo: gia all ultima release della famiglia (o Windows Server).'); return; }
-            if ((fu.inStore !== true) || (fu.sha384 == null) || (fu.file == null)) { pluginHandler.pkgmanager.pkgMsg('ISO NON presente nello store: scarica la ISO multiedizione di Microsoft (www.microsoft.com/it-it/software-download/windows10iso — contiene anche la Pro for Workstations) e mettila in store/' + ((fu.isoDir != '') ? (fu.isoDir + '/') : '') + ' con «10» nel nome, poi ricalcola il piano.'); return; }
+            if ((fu.inStore !== true) || (fu.file == null)) { pluginHandler.pkgmanager.pkgMsg('ISO NON presente nello store: scarica la ISO multiedizione di Microsoft (www.microsoft.com/it-it/software-download/windows10iso — contiene anche la Pro for Workstations) e mettila in store/' + ((fu.isoDir != '') ? (fu.isoDir + '/') : '') + ' con «10» nel nome, poi ricalcola il piano.'); return; }
             if (window.pkgmanagerToken == null) { pluginHandler.pkgmanager.pkgMsg('Token store non disponibile — attendi il caricamento del catalogo e riprova.'); return; }
             // v2.12.0: SOLO le macchine TARGET dell'upgrade (sotto l'ultima
             // release), spuntate e online — le gia all'ultima release non
@@ -4431,7 +4431,7 @@ module.exports.pkgmanager = function (parent) {
                 "$me=[Environment]::MachineName",
                 "$iso='" + fu.file + "'",
                 "$exp=" + (fu.size || 0),
-                "$sha='" + fu.sha384 + "'",
+                "// v2.38.2: VERIFICA IMPRONTA RIMOSSA (richiesta Mauro) — il piano puo registrare una ISO diversa da quella attuale nello store (es. release 22H2 piu vecchia che contiene comunque la famiglia): il sha384 del piano NON puo essere usato come condizione di blocco. La integrita del download resta coperta da curl/BITS + montaggio.",
                 "$purl=$base+'&op=instprog&rid='+[uri]::EscapeDataString($rid)+'&m='+[uri]::EscapeDataString($me)+'&l='",
                 "function PING($x){try{& curl.exe -ksS --max-time 5 ($purl+[uri]::EscapeDataString($x)) 2>$null | Out-Null}catch{}}",
                 "function FAIL($x){ Write-Output ($iso+': '+$x); PING ($iso+': '+$x); Write-Output '__pkgmInstallDone'; PING '__pkgmInstallDone'; exit 1 }",
@@ -4445,10 +4445,8 @@ module.exports.pkgmanager = function (parent) {
                 "try{ Stop-Job $szJob -ErrorAction SilentlyContinue; Remove-Job $szJob -Force -ErrorAction SilentlyContinue }catch{}",
                 "if(-not $dl){ FAIL ('ERR download ISO fallito: '+$errD+'/bits') }",
                 "$is=0; try{ $is=(Get-Item $o -ErrorAction Stop).Length }catch{}",
-                "if($is -ne $exp){ FAIL ('ERR dimensione ISO '+$is+' != attesa '+$exp) }",
-                "$h=(Get-FileHash $o -Algorithm SHA384).Hash.ToLower()",
-                "if($h -ne $sha){ FAIL ('ERR sha384 ISO non corrisponde: '+$h) }",
-                "Write-Output ($iso+': download ok, sha384 ok — montaggio ISO'); PING ($iso+': download ok, sha384 ok — montaggio ISO')",
+                "if($is -ne $exp){ Write-Output ($iso+': ISO scaricata: '+[math]::Round(($is/1MB),0)+' MB — il piano indicava '+[math]::Round(($exp/1MB),0)+' MB: ISO nello store diversa da quella del piano (es. release piu vecchia o piu recente), uso quella scaricata'); PING ($iso+': dimensione '+[math]::Round(($is/1MB),0)+' MB != piano '+[math]::Round(($exp/1MB),0)+' MB — procedo con la ISO scaricata') }",
+                "Write-Output ($iso+': download ok — montaggio ISO'); PING ($iso+': download ok — montaggio ISO')",
                 "$img=$null; $merr=''",
                 "try{ $img=Mount-DiskImage -ImagePath $o -ErrorAction Stop }catch{ $merr=$_.Exception.Message }",
                 "if(($img -eq $null) -or ($merr -ne '')){ FAIL ('ERR montaggio ISO fallito: '+$merr) }",
@@ -6337,6 +6335,7 @@ obj.osPlanCompute = async function (fmachs, fget, fskipped) {
     // vale solo da basi 19041+ (2004+) — NON dalla 1909 (18363) come la
     // Workstations di Mauro. L'unica via airgap completa e' l'UPGRADE
     // IN-PLACE da ISO: l'ISO della release TARGET (es. Windows 10 22H2
+    // v2.38.2: NIENTE verifica impronta della ISO — la sha384 resta nel piano SOLO informativa: chi sostituisce la ISO con una release diversa (es. 22H2 piu vecchia) deve poterla usare senza ricalcolare il piano. La integrita del download e coperta da curl/BITS + montaggio (una ISO rotta fallisce al Mount-DiskImage con errore chiaro).
     // x64) va messa UNA volta nello store del server (store/ oppure
     // store/os-updates-windows/); il piano mostra una riga UPGRADE per
     // ogni gruppo Windows sotto l'ultima release nota della famiglia,

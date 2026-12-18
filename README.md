@@ -2,7 +2,11 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.38.1** — requires MeshCentral **1.3.1**
+Current version: **2.38.2** — requires MeshCentral **1.3.1**
+
+> **2.38.2**: ISO FINGERPRINT CHECK REMOVED (Mauro: «sto usando una ISO piu vecchia che comunque contiene la 22H2... anche se si trova nello store non la vede»). The plan records the ISO that was in the store at plan time (name/size/sha384); the machine script hard-FAILED on size or sha384 mismatch, so swapping the store ISO (older or newer 22H2 media) blocked the upgrade until a plan recompute. Now: the sha384 check is GONE (the plan's hash is informational only) and a size difference is a clear «ISO diversa da quella del piano — uso quella scaricata» notice, not a failure. Download integrity stays covered by curl/BITS exit codes and by the mount step (a broken ISO fails at Mount-DiskImage with a clear error).
+
+> **2.38.1**:
 
 > **2.38.1**: HONEST STATUS MESSAGES (Mauro: «messaggi privi di fondamento perché basati su controlli errati sono fuorvianti»). The post-install «verifica DISM» block that searched the MSU's KB string in `Dism /Get-Packages` is REMOVED — DISM package names are `Package_for_RollupFix~19041.xxx` and never carry the MSU's KB, so it printed «NON trovato in DISM» even on successful installs (and «CONFERMATO Installed» could never fire). The per-file verdict is the wusa exit code alone. The 0x80240020 retry is fixed for real: DISM does NOT accept .msu (0x80070032, seen on the vbs fleet 2026-12-15) — the script now does `expand -F:*` on the .msu and runs `DISM /Add-Package` on the LARGEST inner .cab (Mauro's validated manual procedure); the temp dir is cleaned up. Exit-2 and 0x80240017 texts now say what is documented/non-documented instead of guessing; 0x80240020 text mentions the documented cause (missing user token) alongside the field evidence (pending reboot). Removed the duplicate unconditional verdict print.
 
