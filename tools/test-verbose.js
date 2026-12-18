@@ -63,8 +63,8 @@ chk('WUA vista: runAsUser resta 0 (COM senza finestre)', rc()[0].runAsUser === 0
 setWindow(gWin(), 'windows', false); clear(); obj.pkgOsPlanInstall();
 chk('.msu silent: wusa con /quiet', rc().length === 1 && rc()[0].cmds.indexOf('/quiet /norestart') >= 0);
 chk('.msu silent: runAsUser 0', rc()[0].runAsUser === 0);
-chk('.msu silent: verifica DISM dello stato installato (Get-Packages)', rc()[0].cmds.indexOf('Get-Packages') >= 0);
-chk('.msu silent: verifica DISM in job con tetto 30s (non blocca la run)', rc()[0].cmds.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
+chk('.msu silent: la verifica DISM per KB-string FUORVIANTE e RIMOSSA (v2.38.1: i pacchetti DISM non portano il KB del .msu)', rc()[0].cmds.indexOf('verifica DISM dello stato installato') < 0 && rc()[0].cmds.indexOf('NON trovato in DISM') < 0);
+chk('.msu silent: retry 0x80240020 = expand -F:* e DISM sul .cab (il .msu non e accettato: 0x80070032)', rc()[0].cmds.indexOf('expand.exe -F:*') >= 0 && rc()[0].cmds.indexOf('$dCab.FullName') >= 0);
 chk('.msu silent: PROBE di raggiungibilita a inizio script', rc()[0].cmds.indexOf('$probeOk=$true') >= 0);
 chk('.msu silent: PROBE fallita -> messaggio PROBLEMA DI RETE + skip', rc()[0].cmds.indexOf('PROBLEMA DI RETE') >= 0);
 chk('.msu silent: download curl con tetto 600s', rc()[0].cmds.indexOf('--connect-timeout 8 --max-time 600') >= 0);
@@ -84,7 +84,7 @@ chk('.msu vista: wusa /quiet /norestart /log ANCHE in vista (wizard SYSTEM-inter
 chk('.msu vista: wusa via ProcessStartInfo VERBATIM (Start-Process wusa eliminato)', (psWinDec.indexOf('UseShellExecute=$false') >= 0) && (psWinDec.indexOf('WaitForExit()') >= 0) && (psWinDec.indexOf('$wArgs') >= 0));
 chk('.msu vista: script decodificato ping di sessione/utente all avvio', psWinDec.indexOf('SESSIONNAME') >= 0);
 chk('.msu vista: script decodificato tail del log wusa nel pannello', psWinDec.indexOf('Tail 12') >= 0);
-chk('.msu vista: script decodificato DISM verifica con tetto 30s', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') >= 0);
+chk('.msu vista: la verifica DISM per KB-string e RIMOSSA anche in vista (v2.38.1)', psWinDec.indexOf('Wait-Job $vJ -Timeout 30') < 0 && psWinDec.indexOf('verifica DISM dello stato installato') < 0);
 chk('.msu vista: script decodificato marker finale', psWinDec.indexOf('__pkgmInstallDone') >= 0);
 function psBalance(src) {
   let inQ = false, cb = 0, cp = 0;
@@ -144,7 +144,7 @@ chk('S: installazione sceglie la via col VERDETTO fork (fiI/fiF)', (src.indexOf(
 chk('S: ordine adattivo della scaletta (E primo in vista, ultimo in silent)', (src.indexOf('order: ordD') >= 0) && (src.indexOf('[4, 0, 1, 2, 3]') >= 0) && (src.indexOf('[0, 1, 2, 3, 4]') >= 0));
 chk('S: niente schtasks nella DIAGNOSI (la finestra della diag torna naturale via fork)', src.indexOf('FINESTRA DIAGNOSTICA') < 0);
 chk('S: installazione in vista = finestra CON -NoExit (resta aperta)', src.indexOf("Bypass -NoExit -File '+$f") >= 0);
-chk('S: 0x80240020 nella mappa dei verdetti con rimedio esplicito', src.indexOf('INSTALLAZIONE NON CONSENTITA: riavvio in sospeso o Windows Update occupato') >= 0);
+chk('S: 0x80240020 nella mappa dei verdetti con causa ONESTA (token utente mancante o riavvio in sospeso)', src.indexOf('token utente mancante o riavvio in sospeso') >= 0);
 chk('S: pre-check riavvio in sospeso (3 chiavi) prima dei .msu', (src.indexOf('WindowsUpdate\\\\Auto Update\\\\RebootRequired') >= 0) && (src.indexOf('Component Based Servicing\\\\RebootPending') >= 0) && (src.indexOf('PendingFileRenameOperations') >= 0) && (src.indexOf('RIAVVIO IN SOSPESO su questa macchina') >= 0));
 chk('S: diag PASSO E con tetto 20s/25s dichiarati', (src.indexOf('timeout: (isE ? 20 : 90)') >= 0) && (src.indexOf("(isE ? '25' : '45')") >= 0) && (src.indexOf('FORK USER-ONLY BLOCCATA') >= 0));
 chk('S: versione coerente', obj.version === (JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'), 'utf8')).version));
