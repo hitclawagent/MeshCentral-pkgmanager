@@ -9,6 +9,20 @@
  *     offline wsusscn2.cab). Avanza solo il numero di versione per
  *     consentire l'aggiornamento del plugin. Una modifica per volta da qui.
  *
+ *     v2.38.0 SCANSIONE DETACHED + SCHEDA STATO (Mauro: «il servizio di
+ *     scansione wsus non deve frizzare gli agenti, adesso ho 22 macchine
+ *     frizzate»): la scansione WUA NON gira piu' dentro la runcommand
+ *     dell'agente (era la causa del freeze: Search COM senza tetto agganciato
+ *     al figlio dell'agente). Ora la runcommand e' un lanciatore di 2-3s che
+ *     lancia un worker PowerShell DETACHED (ver .ps1, solo ASCII): il worker
+ *     scarica il cab a 3 vie (curl max-time 1800) e fa la Search in un JOB
+ *     con tetto 25 min (Wait-Job -Timeout) — se WUA si incastra il job muore,
+ *     il verdetto e' "timeout" e la macchina resta viva. Il client legge
+ *     status/result.txt con mini-runcommands ogni 10s: la scheda «Avanzamento
+ *     aggiornamenti» diventa «Stato» con feedback REALE per macchina (fase,
+ *     via del cab, percentuale, eta' dell'ultima risposta) al posto del solo
+ *     timer. Lotti di 4 macchine sfalsati di 45s.
+ *
  *     v2.37.0 CONSEGNA CAB A 3 VIE (idea di Mauro, approvata [m:7697]): niente
  *     piu' 705 MB copiati su OGNI macchina quando evitabile. Il plugin ora
  *     serve wsusscn2.cab in 3 modi, con guard automatici e messaggio in chat
@@ -858,8 +872,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.37.0'; };
-    obj.version = '2.37.0';
+    obj.pkgClientVersion = function () { return '2.38.0'; };
+    obj.version = '2.38.0';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1139,7 +1153,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate', 'pkgFileServerStart', 'pkgFileServerUrl'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate', 'pkgFileServerStart', 'pkgFileServerUrl', 'pkgOsWuScanRun', 'pkgOsWuStatusParse'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -2921,7 +2935,7 @@ module.exports.pkgmanager = function (parent) {
             // v2.21.0 (Mauro): AVANZAMENTO ridotto e a destra la scheda
             // DIAGNOSTICA (bottone + output monospace delle diagnosi).
             x += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:10px">';
-            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Avanzamento aggiornamenti') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
+            x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Stato') + '<div id="pkgmanagerOsSummary" style="font-size:12px;height:200px;overflow:auto"></div></div>';
             x += '<div style="flex:1;min-width:340px;border:1px solid #ddd;border-radius:6px;display:flex;flex-direction:column">' + secHead('Diagnostica') + '<div style="padding:6px 10px;border-bottom:1px solid #eee"><input type=button value="Diagnostica macchina" onclick="pluginHandler.pkgmanager.pkgOsDiagnose()" title="SCALETTA in 3 passi (solo la prima macchina spuntata): A canale+controlli istantanei, B processo figlio wusa, C DISM in job. Ogni passo 45s: se uno tace, si dichiara ESATTAMENTE dove muore il canale. Con Bella vista attiva gira come utente; senza, come agente SYSTEM."> <span style="color:#aaa;font-size:11px">spunta UNA macchina e premi: il risultato arriva qui e in chat</span></div><div id="pkgmanagerOsDiag" style="font-size:12px;font-family:Consolas,monospace;height:160px;overflow:auto;white-space:pre-wrap;padding:6px 10px;color:#fff;line-height:1.35"></div></div>';
             x += '</div>';
             x += '<div id="pkgmanagerMsg" style="margin-top:10px;color:#888"></div>';
@@ -3464,6 +3478,39 @@ module.exports.pkgmanager = function (parent) {
             var x2 = '';
             var nShow = 0;
             var seen = {};
+            // v2.38.0: SCHEDA «STATO» — feedback REALE dalle macchine (richiesta
+            // Mauro): la scansione WUA detached reporta per macchina la fase VIVA
+            // letta dal file di stato sulla macchina (download con via/percentuale,
+            // ricerca con tetto, verdetto); le installazioni mostrano l'eta' del
+            // loro ultimo segnale reale invece del solo timer.
+            var viaTxt = { microsoft: 'Microsoft URL diretto', lan: 'server HTTP del plugin', store: 'copia pkgstore', cache: 'cache locale' };
+            var wuS = window.pkgmanagerWuScan;
+            if ((wuS != null) && (wuS.machs != null)) {
+                for (var nidS in wuS.machs) {
+                    var mS = wuS.machs[nidS];
+                    if (mS == null) { continue; }
+                    nShow++;
+                    var lineS = '', colS = '#888';
+                    var viaS = (mS.via != null) ? (viaTxt[mS.via] || mS.via) : null;
+                    if (mS.done === true) {
+                        if (mS.err != null) { lineS = '<span style="color:#d00">\u2717 ' + EscapeHtml(mS.err) + '</span>'; colS = '#d00'; }
+                        else if (mS.missing != null) { lineS = '<span style="color:#080">\u2713 completata: ' + mS.missing.length + ' aggiornamenti mancanti' + ((viaS != null) ? (' (cab: ' + EscapeHtml(viaS) + ')') : '') + '</span>'; colS = '#080'; }
+                        else { lineS = '<span style="color:#080">completata</span>'; colS = '#080'; }
+                    } else if (mS.phase === 'download') {
+                        lineS = '<span style="color:#a60">\u23F3 download cab' + ((viaS != null) ? (' — via ' + EscapeHtml(viaS)) : '') + ((mS.pct != null) ? (' — ' + mS.pct + '%') : '') + '</span>';
+                    } else if (mS.phase === 'search') {
+                        lineS = '<span style="color:#a60">\u23F3 ricerca WUA in corso (tetto 25 min)</span>';
+                    } else if (mS.phase === 'worker') {
+                        lineS = '<span style="color:#a60">\u23F3 worker avviato, attendo il primo stato dalla macchina</span>';
+                    } else if (mS.phase === 'launcher') {
+                        lineS = '<span style="color:#a60">\u23F3 lanciatore inviato</span>';
+                    } else if (mS.phase === 'queued') {
+                        lineS = '<span style="color:#888">in coda (lotto successivo)</span>';
+                    }
+                    var ageS = (mS.lastAt != null) ? Math.round((Date.now() - mS.lastAt) / 1000) : null;
+                    x2 += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(mS.name || nidS) + '</b> <span style="color:#888;font-size:11px">· scansione WUA</span> — ' + lineS + ((ageS != null) ? (' <span style="color:#888;font-size:11px">· ultima risposta ' + ageS + 's fa</span>') : '') + '</div>';
+                }
+            }
             for (var wi = 0; wi < watch.length; wi++) {
                 var w = watch[wi];
                 if ((w == null) || (w.nid == null)) { continue; }
@@ -3476,7 +3523,8 @@ module.exports.pkgmanager = function (parent) {
                 var doneW = ((mm != null) && (mm.done === true));
                 nShow++;
                 var idleS = Math.round((Date.now() - (w.started || Date.now())) / 1000);
-                var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span> <span style="color:#888;font-size:11px">da ' + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>'));
+                var ageA = ((mm != null) && (mm.lastAt != null)) ? Math.round((Date.now() - mm.lastAt) / 1000) : null; // v2.38.0: età dell'ultimo segnale REALE dalla macchina
+                var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span>' + ((ageA != null) ? (' <span style="color:#888;font-size:11px">· ultima risposta ' + ageA + 's fa</span>') : (' <span style="color:#888;font-size:11px">da ' + Math.floor(idleS / 60) + 'm ' + (idleS % 60) + 's</span>'))));
                 // v2.18.0: NESSUN SEGNALE + CHIUSURA MANUALE — le run partite ma
                 // senza NESSUN ping da 10+ minuti (rifiutate dall'agente, macchina
                 // spenta) non devono restare «in corso» per sempre: il badge lo
@@ -3533,7 +3581,8 @@ module.exports.pkgmanager = function (parent) {
                     var doneW = (mmL.done === true);
                     nShow++;
                     var idleS2 = Math.round((Date.now() - (rL.started || Date.now())) / 1000);
-                    var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span> <span style="color:#888;font-size:11px">da ' + Math.floor(idleS2 / 60) + 'm ' + (idleS2 % 60) + 's</span>'));
+                    var ageA2 = ((mmL != null) && (mmL.lastAt != null)) ? Math.round((Date.now() - mmL.lastAt) / 1000) : null; // v2.38.0
+                    var stato = ((doneW) ? '<span style="color:#080">completata</span>' : ('<span style="color:#a60">in corso…</span>' + ((ageA2 != null) ? (' <span style="color:#888;font-size:11px">· ultima risposta ' + ageA2 + 's fa</span>') : (' <span style="color:#888;font-size:11px">da ' + Math.floor(idleS2 / 60) + 'm ' + (idleS2 % 60) + 's</span>'))));
                     x2 += '<div style="padding:3px 0;border-bottom:1px solid #f2f2f2"><b>' + EscapeHtml(mmL.name || nidL) + '</b> <span style="color:#888;font-size:11px">· avviata alle ' + new Date(rL.started || Date.now()).toLocaleTimeString() + ' (' + EscapeHtml(rL.kind || '?') + ')</span> — ' + stato;
                 if (chunk != '') {
                     var kbLines = []; // run locale non (ancora) nel registro
@@ -3633,7 +3682,7 @@ module.exports.pkgmanager = function (parent) {
                 if (mu != null) { stato = ((mu.missing == 0) ? '<span style="color:#080;font-weight:bold">Aggiornata</span>' : '<span style="color:#d00;font-weight:bold">Non Aggiornata</span>'); }
                 else { stato = ((mm.got == true) ? '<span style="color:#888">piano in calcolo…</span>' : '<span style="color:#888">in attesa…</span>'); }
                 var tail = '';
-                if (mm.wuMissing != null) { tail += '<div style="color:#080;font-size:11px">WUA offline: ' + ((mm.wuErr != null) ? ('errore — ' + EscapeHtml(String(mm.wuErr).slice(0, 80))) : (mm.wuMissing.length + ' mancanti')) + '</div>'; } // v2.36.0: verdetto WUA offline (wsusscn2.cab)
+                if (mm.wuMissing != null) { tail += '<div style="color:#080;font-size:11px">WUA offline: ' + ((mm.wuErr != null) ? ('errore — ' + EscapeHtml(String(mm.wuErr).slice(0, 80))) : (mm.wuMissing.length + ' mancanti')) + ((mm.wuVia != null) ? (' — via ' + EscapeHtml(({ microsoft: 'Microsoft URL diretto', lan: 'server HTTP del plugin', store: 'copia pkgstore', cache: 'cache locale' })[mm.wuVia] || mm.wuVia)) : '') + '</div>'; } // v2.36.0: verdetto WUA offline (wsusscn2.cab); v2.38.0: via usata
                 if (mu != null) {
                     if (mu.avail > 0) { tail += '<div style="color:#080;font-size:11px">' + mu.avail + ' pacchett' + ((mu.avail == 1) ? 'o disponibile' : 'i disponibili') + '</div>'; }
                     var miss2 = mu.missing - mu.avail;
@@ -4588,67 +4637,249 @@ module.exports.pkgmanager = function (parent) {
             var ids = [];
             for (var nid in run.machs) { if (run.machs[nid].os == 'windows') { ids.push(nid); } }
             if (ids.length == 0) { pluginHandler.pkgmanager.pkgMsg('Nessuna macchina Windows nella scansione.'); return; }
+            // v2.38.0: l'esecuzione della scansione e' estratta in pkgOsWuScanRun
+            // (il vecchio blocco inline con i 3-vie DENTRO la runcommand degli
+            // agenti e' quello che ha congelato 22 macchine). Da qui si chiama
+            // solo: la runcommand ora e' un lanciatore di 2-3s, il lavoro pesante
+            // (download + Search WUA) gira in un processo DETACHED con tetto duro.
+            pluginHandler.pkgmanager.pkgOsWuScanRun(ids, size);
+        } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
+    };
+
+    // v2.38.0: base64 per il worker della scansione (browser: btoa; harness Node: Buffer).
+    obj.wuB64 = function (s) {
+        try { return btoa(unescape(encodeURIComponent(s))); } catch (e) { try { return Buffer.from(s, 'utf8').toString('base64'); } catch (e2) { return ''; } }
+    };
+
+    // v2.38.0: ESECUZIONE SCANSIONE WUA DETACHED — fix del freeze (22 macchine
+    // congelate, segnalato da Mauro). Il vecchio design eseguiva TUTTO dentro la
+    // runcommand dell'agente: il Search COM senza tetto restava agganciato al
+    // figlio e l'agente non rispondeva piu' a niente. Ora:
+    //   1) la runcommand e' un LANCIA TORE di 2-3 secondi: scrive status/pid,
+    //      pre-controlli (wuauserv, riavvio in sospeso), killa un worker
+    //      precedente, lancia il worker PowerShell DETACHED e risponde SUBITO;
+    //   2) il worker (ver .ps1 multi-riga, mai one-giant-line) fa il download
+    //      a 3 vie (curl con max-time) e la Search WUA dentro un JOB con
+    //      Wait-Job -Timeout 1500 (25 min): se WUA si incastra il job viene
+    //      ammazzato e il verdetto e' "timeout" — il worker NON si incastra
+    //      mai, la macchina resta viva;
+    //   3) il client LEGGE status/result.txt con mini-runcommands ogni 10s:
+    //      la scheda «Stato» ha il feedback REALE dalla macchina (fase, via,
+    //      percentuale, eta' dell'ultima risposta), non un timer;
+    //   4) le macchine partono a LOTTI di 4 sfalsati di 45s (obj.wuBatchDelay,
+    //      sovrascrivibile negli harness): niente 22x705 MB in parallelo;
+    //   5) a capo tempo globale (45 min senza avanzamento) il client manda la
+    //      run di pulizia: Stop-Process del pid (belt and suspenders).
+    obj.wuBatchDelay = 45000;
+    obj.pkgOsWuScanRun = function (ids, size) {
+        try {
+            var run = window.pkgmanagerOsScan;
+            if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Scansione base assente: premi «Scansiona macchine» e poi riprova.'); return; }
+            if ((ids == null) || (ids.length === 0)) { return; }
             var base = pluginHandler.pkgmanager.pkgMachBase() + '/pkgstore.ashx?t=' + encodeURIComponent(window.pkgmanagerToken) + '&p=' + encodeURIComponent('os-updates-windows/wsusscn2.cab');
-            // v2.37.0 CONSEGNA CAB A 3 VIE (idea di Mauro, approvata [m:7697]):
-            // niente 705 MB copiati su ogni macchina quando si puo' evitare.
-            //   via 1: URL diretto Microsoft (catalog.s.download.windowsupdate.com)
-            //          con curl SENZA -k: se il certificato e' attendibile la via
-            //          e' la pulita, nessun download dal server del plugin;
-            //   via 2: server HTTP del plugin (stesso processo MeshCentral, modulo
-            //          http nativo di Node): serve il cab via LAN, una copia per
-            //          macchina la prima volta poi WUA lo mette in cache;
-            //   via 3: FALLBACK copia via pkgstore.ashx + curl -k: il comportamento
-            //          di oggi, garantito sempre (token valido, niente verifica
-            //          certificato) — non e' un peggioramento.
-            // Ogni via ha una guard e un messaggio in chat su quale e' stata usata
-            // e perche'. La size del cab e' quella del file nello store del server
-            // (stesso file, stessa dimensione).
             var fsUrl = ((window.pkgmanagerFileServerUrl != null) && (window.pkgmanagerFileServerUrl !== '')) ? String(window.pkgmanagerFileServerUrl) : '';
-            var lines = [
-                "$ErrorActionPreference='Continue'",
-                "$base='" + base + "'",
-                "$msUrl='https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab'",
-                "$fsUrl='" + fsUrl + "'",
-                "$cab=Join-Path $env:TEMP 'wsusscn2.cab'",
-                "$need=$true",
-                "try{ $fi=Get-Item $cab -ErrorAction Stop; if($fi.Length -eq " + size + "){ $need=$false } }catch{ }",
-                "$via=''",
-                "if($need){ Write-Output ('wsusscn2.cab: download in corso (' + [math]::Round(" + size + "/1MB) + ' MB)...') } else { Write-Output ('wsusscn2.cab gia in cache (' + $fi.Length + ' byte): nessuna via necessaria') }",
-                // v2.37.0 FIX: la via 3 e' il FALLBACK che DEVE partire sempre quando il cab
-                // manca (nessuna guard: se la 1 e la 2 non bastano, copia dal server).
-                // Il fallback e' garantito — mai dipendere da una via senza guard.
-                // VIA 1: URL diretto Microsoft — guard: HEAD senza -k (cert verificato),
-                // se passa e il download riesce la via e' la pulita.
-                "if($need -and ($msUrl -ne '')){ Write-Output 'via 1/3: provo il server Microsoft direttamente (cert verificato)...'; $c1=& curl.exe -sS -f -I --connect-timeout 10 --max-time 60 $msUrl 2>$null; $c1=$LASTEXITCODE; Write-Output ('  guard HEAD exit='+$c1); if($c1 -eq 0){ Write-Output '  cert attendibile: scarico da Microsoft...'; & curl.exe -sS -f --connect-timeout 10 --max-time 1800 -o $cab $msUrl; $c2=$LASTEXITCODE; Write-Output ('  download exit='+$c2); if(($c2 -eq 0) -and (Test-Path $cab)){ $via='Microsoft (URL diretto, cert attendibile)' } } if((Test-Path $cab) -and ((Get-Item $cab).Length -eq " + size + ")){ Write-Output ('VIA USATA: '+$via+' — cab scaricato da Microsoft, nessuna copia dal server del plugin') } }",
-                // VIA 2: server HTTP del plugin — guard: GET del primo byte, se
-                // risponde 200 la via e' raggiungibile.
-                "if(-not (Test-Path $cab) -or ((Get-Item $cab).Length -ne " + size + ")){ $need=$true }",
-                "if($need -and ($fsUrl -ne '')){ Write-Output 'via 2/3: provo il server HTTP del plugin (LAN)...'; $c3=& curl.exe -ksS -f -I --connect-timeout 10 --max-time 60 $fsUrl 2>$null; $c3=$LASTEXITCODE; Write-Output ('  guard HEAD exit='+$c3); if($c3 -eq 0){ Write-Output '  server raggiungibile: scarico via LAN...'; & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $fsUrl; $c4=$LASTEXITCODE; Write-Output ('  download exit='+$c4); if(($c4 -eq 0) -and (Test-Path $cab)){ $via='server HTTP del plugin (LAN)' } } if((Test-Path $cab) -and ((Get-Item $cab).Length -eq " + size + ")){ Write-Output ('VIA USATA: '+$via+' — cab scaricato dal server del plugin, niente copia da Microsoft') } }",
-                // VIA 3: FALLBACK copia via pkgstore.ashx + curl -k — garantito sempre.
-                "if(-not (Test-Path $cab) -or ((Get-Item $cab).Length -ne " + size + ")){ $need=$true }",
-                "if($need){ Write-Output 'via 3/3: copia del cab dal server (pkgstore.ashx)...'; & curl.exe -ksS -f --connect-timeout 10 --max-time 1800 -o $cab $base; if($LASTEXITCODE -ne 0){ Write-Output ('__wumisserr:download curl '+$LASTEXITCODE); Write-Output '__wumissdone:0'; return }; if(-not (Test-Path $cab)){ Write-Output ('__wumisserr:download fallito (cab assente dopo il download)'); Write-Output '__wumissdone:0'; return }; Write-Output 'VIA USATA: copia dal server (pkgstore.ashx, fallback garantito) — il cab resta in cache per le scansioni successive' }",
+            // ---- WORKER DETACHED (ver .ps1 multi-riga, solo ASCII) ----
+            var wL = [
+                '# pkgmanager WUA offline scan - worker DETACHED (v2.38.0)',
+                '# Questo processo NON blocca alcun agente: comunica SOLO tramite i',
+                '# file status.txt / result.txt nella sua directory.',
+                "$ErrorActionPreference = 'Continue'",
+                "$dir = 'C:\\Windows\\Temp\\pkgm-wuscan'",
+                "$stf = Join-Path $dir 'status.txt'",
+                "$resf = Join-Path $dir 'result.txt'",
+                "$cab = Join-Path $env:TEMP 'wsusscn2.cab'",
+                "$size = " + size,
+                "$base = '" + base + "'",
+                "$msUrl = 'https://catalog.s.download.windowsupdate.com/microsoftupdate/v6/wsusscan/wsusscn2.cab'",
+                "$fsUrl = '" + fsUrl + "'",
+                "function Set-St($phase, $extra)",
+                "{",
+                "    $t = (Get-Date).ToString('o')",
+                "    if ($extra)",
+                "    {",
+                "        Set-Content -Path $stf -Value ('phase:' + $phase + ';t:' + $t + ';' + $extra)",
+                "    }",
+                "    else",
+                "    {",
+                "        Set-Content -Path $stf -Value ('phase:' + $phase + ';t:' + $t)",
+                "    }",
+                "}",
+                "function Set-Res($line)",
+                "{",
+                "    Add-Content -Path $resf -Value $line",
+                "}",
+                "function Invoke-Download($u, $insec)",
+                "{",
+                "    # curl in processo separato: la percentuale si legge dalla size del .part",
+                "    $part = ($cab + '.part')",
+                "    Remove-Item $part -ErrorAction SilentlyContinue",
+                "    $sw = '-sS'",
+                "    if ($insec) { $sw = '-ksS' }",
+                "    $a = @($sw, '-f', '--connect-timeout', '10', '--max-time', '1800', '-o', $part)",
+                "    if ($u) { $a = $a + @($u) } else { $a = $a + @($base) }",
+                "    $pr = Start-Process -FilePath 'curl.exe' -ArgumentList $a -WindowStyle Hidden -PassThru",
+                "    while (-not $pr.HasExited)",
+                "    {",
+                "        Start-Sleep 5",
+                "        $b = 0",
+                "        try { $b = (Get-Item $part -ErrorAction Stop).Length } catch { }",
+                "        Set-St 'download' ('via:' + $via + ';pct:' + [math]::Round($b * 100.0 / $size) + ';bytes:' + $b)",
+                "    }",
+                "    return $pr.ExitCode",
+                "}",
+                "Set-St 'download'",
+                "$via = ''",
+                "$need = $true",
+                "try { $fi = Get-Item $cab -ErrorAction Stop; if ($fi.Length -eq $size) { $need = $false } } catch { }",
+                "if (-not $need)",
+                "{",
+                "    Write-Output ('wsusscn2.cab gia in cache (' + $fi.Length + ' byte): nessuna via necessaria')",
+                "    Set-St 'search' 'via:cache'",
+                "}",
+                "if ($need)",
+                "{",
+                "    # via 1/3: URL Microsoft diretto, cert VERIFICATO (niente -k)",
+                "    & curl.exe -sS -f -I --connect-timeout 10 --max-time 60 $msUrl 2>$null",
+                "    if ($LASTEXITCODE -eq 0)",
+                "    {",
+                "        $via = 'microsoft'",
+                "        $c1 = Invoke-Download $msUrl $false",
+                "        if (($c1 -eq 0) -and (Test-Path ($cab + '.part')))",
+                "        {",
+                "            Move-Item ($cab + '.part') $cab -Force",
+                "        }",
+                "    }",
+                "}",
+                "if ($need -and (-not (Test-Path $cab)))",
+                "{",
+                "    # via 2/3: server HTTP del plugin (LAN), cert auto-firmato ok (-k)",
+                "    if ($fsUrl -ne '')",
+                "    {",
+                "        $via = 'lan'",
+                "        $c2 = Invoke-Download $fsUrl $true",
+                "        if (($c2 -eq 0) -and (Test-Path ($cab + '.part')))",
+                "        {",
+                "            Move-Item ($cab + '.part') $cab -Force",
+                "        }",
+                "    }",
+                "}",
+                "if ($need -and (-not (Test-Path $cab)))",
+                "{",
+                "    # via 3/3: FALLBACK garantito - copia via pkgstore.ashx",
+                "    $via = 'store'",
+                "    $c3 = Invoke-Download $null $true",
+                "    if (($c3 -eq 0) -and (Test-Path ($cab + '.part')))",
+                "    {",
+                "        Move-Item ($cab + '.part') $cab -Force",
+                "    }",
+                "}",
+                "if ($need -and (-not (Test-Path $cab)))",
+                "{",
+                "    Set-Res '__wumisserr:download del cab non riuscito su nessuna via'",
+                "    Set-Res '__wumissdone:0'",
+                "    Set-St 'done'",
+                "    exit",
+                "}",
+                "if ($need -and ((Get-Item $cab).Length -ne $size))",
+                "{",
+                "    Set-Res '__wumisserr:cab scaricato con dimensione errata'",
+                "    Set-Res '__wumissdone:0'",
+                "    Set-St 'done'",
+                "    exit",
+                "}",
                 "Write-Output 'wsusscn2.cab pronto: registrazione del servizio di scansione WUA...'",
-                "try {",
-                "  $sm=New-Object -ComObject Microsoft.Update.ServiceManager",
-                "  $svc=$sm.AddScanPackageService('pkgm-offline-scan',$cab)",
-                "  $se=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()",
-                "  $se.ServerSelection=3",
-                "  $se.ServiceID=[string]$svc.ServiceID",
-                "  Write-Output 'scansione WUA in corso (puo richiedere alcuni minuti)...'",
-                "  $res=$se.Search('IsInstalled=0')",
-                "  $n=0",
-                "  foreach($u in $res.Updates){ $n++; $kb=''; try{ $idsK=@($u.KBArticleIDs); if($idsK.Count -gt 0){ $kb=[string]$idsK[0] } }catch{ }; Write-Output ('__wumiss:'+$kb+'|'+$u.Title) }",
-                "  Write-Output ('__wumissdone:'+$n)",
-                "} catch {",
-                "  Write-Output ('__wumisserr:'+$_.Exception.Message)",
-                "  Write-Output '__wumissdone:0'",
+                "Set-St 'search'",
+                "try",
+                "{",
+                "    $job = Start-Job -ScriptBlock {",
+                "        param($cabPath)",
+                "        $sm = New-Object -ComObject Microsoft.Update.ServiceManager",
+                "        $svc = $sm.AddScanPackageService('pkgm-offline-scan', $cabPath)",
+                "        $se = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()",
+                "        $se.ServerSelection = 3",
+                "        $se.ServiceID = [string]$svc.ServiceID",
+                "        $res = $se.Search('IsInstalled=0')",
+                "        $n = 0",
+                "        foreach ($u in $res.Updates)",
+                "        {",
+                "            $n++",
+                "            $kb = ''",
+                "            try",
+                "            {",
+                "                $idsK = @($u.KBArticleIDs)",
+                "                if ($idsK.Count -gt 0) { $kb = [string]$idsK[0] }",
+                "            }",
+                "            catch { }",
+                "            Write-Output ('__wumiss:' + $kb + '|' + $u.Title)",
+                "        }",
+                "        Write-Output ('__wumissdone:' + $n)",
+                "    } -ArgumentList $cab",
+                "    if (Wait-Job $job -Timeout 1500)",
+                "    {",
+                "        $out = Receive-Job $job",
+                "        Set-Content -Path $resf -Value $out",
+                "    }",
+                "    else",
+                "    {",
+                "        # tetto 25 min: ammazza il job e i suoi processi figli",
+                "        Stop-Job $job -ErrorAction SilentlyContinue",
+                "        Get-CimInstance Win32_Process -Filter ('ParentProcessId=' + $PID) -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'powershell.exe' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }",
+                "        Set-Content -Path $resf -Value '__wumisserr:timeout ricerca WUA (25 min) - processo fermato, macchina mai bloccata'",
+                "        Set-Res '__wumissdone:0'",
+                "    }",
+                "}",
+                "catch",
+                "{",
+                "    Set-Res ('__wumisserr:' + $_.Exception.Message)",
+                "    Set-Res '__wumissdone:0'",
+                "}",
+                "if ($need) { Set-Res ('__wuVia:' + $via) } else { Set-Res '__wuVia:cache locale' }",
+                "Set-St 'done'",
+                "[IO.File]::WriteAllText((Join-Path $dir 'done.flg'), 'x')"
+            ];
+            var b64 = obj.wuB64(wL.join('\r\n'));
+            // ---- LANCIATORE (runcommand breve, 2-3s, poi l'agente e' libero) ----
+            var d1 = 'C:\\Windows\\Temp\\pkgm-wuscan';
+            var launcherLines = [
+                "$ErrorActionPreference='Continue'",
+                "$dir='" + d1 + "'",
+                "New-Item -Path $dir -ItemType Directory -Force | Out-Null",
+                "$pidf=Join-Path $dir 'pid.txt'",
+                "if(Test-Path $pidf){ $old=Get-Content $pidf -EA SilentlyContinue; if($old -match '^\\d+$'){ try{ Stop-Process -Id ([int]$old) -Force -ErrorAction SilentlyContinue }catch{ } } }",
+                "Set-Content -Path (Join-Path $dir 'status.txt') -Value 'phase:launcher'",
+                "$wua=Get-Service wuauserv -ErrorAction SilentlyContinue",
+                "if(($wua -eq $null) -or ($wua.Status -ne 'Running')){ Set-Content -Path (Join-Path $dir 'result.txt') -Value '__wumisserr:wuauserv non in esecuzione su questa macchina'; Write-Output '__wumissdone:0'; return }",
+                "$pend=Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired' -ErrorAction SilentlyContinue",
+                "if($pend -ne $null){ Set-Content -Path (Join-Path $dir 'result.txt') -Value '__wumisserr:riavvio in sospeso - fare il reboot e rilanciare la scansione'; Write-Output '__wumissdone:0'; return }",
+                "try",
+                "{",
+                "    [IO.File]::WriteAllText((Join-Path $dir 'worker.ps1'), [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + b64 + "')), [System.Text.Encoding]::UTF8)",
+                "    $np=Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $dir 'worker.ps1') -WindowStyle Hidden -PassThru",
+                "    Set-Content -Path $pidf -Value ([string]$np.Id)",
+                "    Write-Output ('__wulaunch:pid=' + $np.Id)",
+                "}",
+                "catch",
+                "{",
+                "    Set-Content -Path (Join-Path $dir 'result.txt') -Value ('__wumisserr:avvio worker fallito: ' + $_.Exception.Message)",
+                "    Write-Output '__wumissdone:0'",
                 "}"
             ];
             var rid = pluginHandler.pkgmanager.pkgD2Pending(ids);
-            window.pkgmanagerWuScan = { rid: rid, running: true, started: Date.now(), machs: {} };
-            for (var i2 = 0; i2 < ids.length; i2++) { window.pkgmanagerWuScan.machs[ids[i2]] = { name: run.machs[ids[i2]].name, got: false, missing: null, err: null }; }
-            meshserver.send({ action: 'runcommands', nodeids: ids, type: 2, cmds: lines.join('\r\n'), runAsUser: 0, reply: true, responseid: rid, timeout: 3600 });
-            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline avviata su ' + ids.length + ' macchina/e Windows: wsusscn2.cab (' + Math.round(size / 1048576) + ' MB) + verdetto di applicabilita\' del motore Windows Update. I risultati arrivano qui.');
+            window.pkgmanagerWuScan = { rid: rid, running: true, started: Date.now(), pollRid: null, machs: {} };
+            for (var i2 = 0; i2 < ids.length; i2++) { window.pkgmanagerWuScan.machs[ids[i2]] = { name: run.machs[ids[i2]].name, phase: 'queued', via: null, pct: null, lastAt: null, workerAt: null, missing: null, err: null, done: false }; }
+            // LOTTI di 4, sfalsati: la runcommand del lanciatore parte per il primo
+            // lotto subito, i successivi ogni obj.wuBatchDelay (45s in produzione).
+            var queue = ids.slice(0);
+            var CHUNK = 4;
+            var sendBatch = function () {
+                var batch = queue.splice(0, CHUNK);
+                if (batch.length === 0) { return; }
+                for (var bi = 0; bi < batch.length; bi++) { window.pkgmanagerWuScan.machs[batch[bi]].phase = 'launcher'; window.pkgmanagerWuScan.machs[batch[bi]].sentAt = Date.now(); }
+                meshserver.send({ action: 'runcommands', nodeids: batch, type: 2, cmds: launcherLines.join('\r\n'), runAsUser: 0, reply: true, responseid: rid, timeout: 600 });
+                if (queue.length > 0) { setTimeout(sendBatch, obj.wuBatchDelay); }
+            };
+            sendBatch();
+            pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline avviata su ' + ids.length + ' macchina/e Windows (lotti di ' + CHUNK + ', worker DETACHED: l agente non si blocca). Il feedback reale per macchina arriva nella scheda «Stato».');
             pluginHandler.pkgmanager.pkgOsWuScanPoll();
         } catch (e) { pluginHandler.pkgmanager.pkgMsg('Scansione WUA fallita: ' + e); }
     };
@@ -4668,6 +4899,31 @@ module.exports.pkgmanager = function (parent) {
                     out.missing.push({ kb: kb, title: title });
                 } else if (t.indexOf('__wumisserr:') === 0) { out.err = t.slice(12); }
                 else if (t.indexOf('__wumissdone:') === 0) { out.done = true; }
+                else if (t.indexOf('__wuVia:') === 0) { out.via = t.slice(8); } // v2.38.0: quale via ha consegnato il cab
+            }
+        } catch (e) { }
+        return out;
+    };
+
+    obj.pkgOsWuStatusParse = function (raw) {
+        // v2.38.0: righe "chiave:valore;..." del file di stato del worker detached.
+        var out = { phase: null, via: null, pct: null, bytes: null, t: null };
+        try {
+            var lines = String(raw || '').split(/\r?\n/);
+            for (var i = 0; i < lines.length; i++) {
+                var t = lines[i].trim();
+                if (t === '') { continue; }
+                var kv = t.split(';');
+                for (var j = 0; j < kv.length; j++) {
+                    var c = kv[j].indexOf(':');
+                    if (c <= 0) { continue; }
+                    var k = kv[j].slice(0, c), v = kv[j].slice(c + 1);
+                    if (k === 'phase') { out.phase = v; }
+                    else if (k === 'via') { out.via = v; }
+                    else if (k === 'pct') { out.pct = parseInt(v, 10); }
+                    else if (k === 'bytes') { out.bytes = parseInt(v, 10); }
+                    else if (k === 't') { out.t = v; }
+                }
             }
         } catch (e) { }
         return out;
@@ -4677,21 +4933,77 @@ module.exports.pkgmanager = function (parent) {
         try {
             var ws = window.pkgmanagerWuScan;
             if ((ws == null) || (ws.running !== true)) { return; }
-            var p = ((window.pkgmanagerD2 != null) && (window.pkgmanagerD2[ws.rid] != null)) ? window.pkgmanagerD2[ws.rid] : null;
-            var got = 0, total = 0;
-            if (p != null) {
-                for (var nid in ws.machs) {
-                    if ((ws.machs[nid].got === true) || (p.results[nid] == null)) { continue; }
-                    var pr = pluginHandler.pkgmanager.pkgOsWuScanParse(p.results[nid]);
-                    ws.machs[nid].missing = pr.missing; ws.machs[nid].err = pr.err; ws.machs[nid].got = true;
-                    var run = window.pkgmanagerOsScan;
-                    if ((run != null) && (run.machs != null) && (run.machs[nid] != null)) { run.machs[nid].wuMissing = pr.missing; run.machs[nid].wuErr = pr.err; }
+            // 1) incorpora le risposte del lanciatore (rid): ogni macchina con
+            //    __wulaunch:pid=N ha il worker PARTITO; senza marker = errore canale.
+            var pL = ((window.pkgmanagerD2 != null) && (window.pkgmanagerD2[ws.rid] != null)) ? window.pkgmanagerD2[ws.rid] : null;
+            if (pL != null) {
+                for (var nidL in ws.machs) {
+                    if (pL.results[nidL] == null) { continue; }
+                    var m1 = ws.machs[nidL];
+                    if (m1.done === true) { continue; }
+                    var rawL = String(pL.results[nidL]);
+                    var pidM = /__wulaunch:pid=(\d+)/.exec(rawL);
+                    if (pidM != null) { m1.phase = 'worker'; m1.workerAt = Date.now(); m1.lastAt = Date.now(); m1.pid = pidM[1]; }
+                    else { m1.err = 'lanciatore senza conferma worker (canale o script)'; m1.done = true; m1.phase = 'done'; m1.lastAt = Date.now(); }
                 }
             }
-            for (var nid2 in ws.machs) { total++; if (ws.machs[nid2].got === true) { got++; } }
-            if ((got < total) && ((Date.now() - ws.started) < 1800000)) {
-                setTimeout(function () { pluginHandler.pkgmanager.pkgOsWuScanPoll(); }, 2000);
-            } else {
+            // 2) incorpora le letture di stato del giro PRECEDENTE (pollRid):
+            //    status.txt = fase viva; result.txt = verdetto finale.
+            var pR = ((ws.pollRid != null) && (window.pkgmanagerD2 != null)) ? window.pkgmanagerD2[ws.pollRid] : null;
+            if (pR != null) {
+                for (var nidP in ws.machs) {
+                    if (pR.results[nidP] == null) { continue; }
+                    var m2 = ws.machs[nidP];
+                    if (m2.done === true) { continue; }
+                    var rawP = String(pR.results[nidP]);
+                    var parts = rawP.split(/---RES---/);
+                    var stP = pluginHandler.pkgmanager.pkgOsWuStatusParse(parts[0]);
+                    if (stP.phase != null) {
+                        m2.phase = stP.phase; m2.lastAt = Date.now();
+                        if (stP.via != null) { m2.via = stP.via; }
+                        if (stP.pct != null) { m2.pct = stP.pct; }
+                        if (stP.bytes != null) { m2.bytes = stP.bytes; }
+                        if (stP.phase === 'done') { m2.workerAt = null; }
+                    }
+                    var prP = pluginHandler.pkgmanager.pkgOsWuScanParse((parts.length > 1) ? parts.slice(1).join('---RES---') : '');
+                    if (prP.done === true) {
+                        m2.done = true; m2.phase = 'done'; m2.missing = prP.missing; m2.err = prP.err; m2.lastAt = Date.now();
+                        if (prP.via != null) { m2.via = prP.via; }
+                        var runP = window.pkgmanagerOsScan;
+                        if ((runP != null) && (runP.machs != null) && (runP.machs[nidP] != null)) { runP.machs[nidP].wuMissing = prP.missing; runP.machs[nidP].wuErr = prP.err; runP.machs[nidP].wuVia = prP.via; }
+                    }
+                }
+                try { delete window.pkgmanagerD2[ws.pollRid]; } catch (eD) { }
+                ws.pollRid = null;
+            }
+            // 3) macchine ancora vive = senza risultato finale
+            var running = [];
+            for (var nidR in ws.machs) { var m3 = ws.machs[nidR]; if ((m3.done !== true) && (m3.phase !== 'queued')) { running.push(nidR); } }
+            // 4) capo tempo globale: worker senza avanzamento per 45 min -> pulizia (kill pid)
+            var CAP = 45 * 60 * 1000;
+            var CAPL = 10 * 60 * 1000;
+            for (var nidC = 0; nidC < running.length; nidC++) {
+                var m4 = ws.machs[running[nidC]];
+                if ((m4.workerAt == null) && (m4.sentAt != null) && ((Date.now() - m4.sentAt) > CAPL)) { m4.err = 'lanciatore senza risposta in 10 min - agente non risponde (riavvio macchina)'; m4.done = true; m4.phase = 'done'; continue; }
+                if ((m4.workerAt != null) && ((Date.now() - m4.workerAt) > CAP)) {
+                    var killLines = [
+                        "$pidf=Join-Path 'C:\\Windows\\Temp\\pkgm-wuscan' 'pid.txt'",
+                        "if(Test-Path $pidf){ $old=Get-Content $pidf -EA SilentlyContinue; if($old -match '^\\d+$'){ try{ Stop-Process -Id ([int]$old) -Force -ErrorAction SilentlyContinue }catch{ } } }",
+                        "$resf=Join-Path 'C:\\Windows\\Temp\\pkgm-wuscan' 'result.txt'",
+                        "if(-not (Test-Path $resf)){ Set-Content -Path $resf -Value '__wumisserr:timeout globale - worker fermato dopo 45 min' }",
+                        "Write-Output '__wumissdone:0'"
+                    ];
+                    var ridK = pluginHandler.pkgmanager.pkgD2Pending([running[nidC]]);
+                    meshserver.send({ action: 'runcommands', nodeids: [running[nidC]], type: 2, cmds: killLines.join('\r\n'), runAsUser: 0, reply: true, responseid: ridK, timeout: 300 });
+                    m4.err = 'timeout globale - worker fermato dopo 45 min'; m4.done = true; m4.phase = 'done';
+                }
+            }
+            // ricompute running dopo i cap
+            running = [];
+            for (var nidR2 in ws.machs) { var m5 = ws.machs[nidR2]; if ((m5.done !== true) && (m5.phase !== 'queued')) { running.push(nidR2); } }
+            var total = Object.keys(ws.machs).length;
+            var got = total - running.length;
+            if (got >= total) {
                 ws.running = false;
                 var errN = 0, missTot = 0;
                 for (var nid3 in ws.machs) { if (ws.machs[nid3].err != null) { errN++; } if (ws.machs[nid3].missing != null) { missTot += ws.machs[nid3].missing.length; } }
@@ -4699,8 +5011,25 @@ module.exports.pkgmanager = function (parent) {
                 pluginHandler.pkgmanager.pkgMsg('Scansione WUA offline completata: ' + got + '/' + total + ' macchine — ' + missTot + ' aggiornamenti mancanti in totale' + ((errN > 0) ? (' (' + errN + ' in errore)') : '') + '. Ricalcolo il piano col verdetto WUA.');
                 pluginHandler.pkgmanager.pkgOsMachinesRender();
                 pluginHandler.pkgmanager.pkgOsPlanRequest(true);
+                return;
             }
-        } catch (e) { console.log('pkgmanager wu scan poll failed: ' + e); }
+            // 5) nuova lettura di stato (un solo comando per tutte le macchine attive)
+            if (running.length > 0) {
+                var readLines = [
+                    "$stf=Join-Path 'C:\\Windows\\Temp\\pkgm-wuscan' 'status.txt'",
+                    "$rsf=Join-Path 'C:\\Windows\\Temp\\pkgm-wuscan' 'result.txt'",
+                    "if(Test-Path $stf){ Get-Content $stf }",
+                    "Write-Output '---RES---'",
+                    "if(Test-Path $rsf){ Get-Content $rsf }"
+                ];
+                var rid2 = pluginHandler.pkgmanager.pkgD2Pending(running);
+                ws.pollRid = rid2;
+                meshserver.send({ action: 'runcommands', nodeids: running, type: 2, cmds: readLines.join('\r\n'), runAsUser: 0, reply: true, responseid: rid2, timeout: 120 });
+            }
+            // 6) la scheda «Stato» si rinfresca col feedback reale appena letto
+            pluginHandler.pkgmanager.pkgInstallProgressRender();
+            setTimeout(function () { pluginHandler.pkgmanager.pkgOsWuScanPoll(); }, 10000);
+        } catch (e) { console.log('pkgmanager wu scan poll failed: ' + e); window.pkgmanagerWuScan = (window.pkgmanagerWuScan || null); setTimeout(function () { pluginHandler.pkgmanager.pkgOsWuScanPoll(); }, 10000); }
     };
 
     // Poll the pending scan (1s) until every machine answered or 180s cap.
