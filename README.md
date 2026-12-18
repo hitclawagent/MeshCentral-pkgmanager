@@ -2,7 +2,11 @@
 
 A [MeshCentral](https://github.com/Ylianst/MeshCentral) plugin for **remote package installation** on Windows, Linux and macOS agents. Catalog-driven, with **airgap installs** (devices never touch the internet: artifacts are downloaded from the MeshCentral server itself over the LAN).
 
-Current version: **2.38.2** — requires MeshCentral **1.3.1**
+Current version: **2.38.3** — requires MeshCentral **1.3.1**
+
+> **2.38.3**: «MACCHINE SCANSIONATE» SEEDED FROM MESHCENTRAL (Mauro: «le macchine connesse a MeshCentral sono già tutte potenziali macchine da aggiornare... il sistema operativo la versione e il resto è una informazione che già MeshCentral ha, basta solo prenderla e farla nostra»). The pane no longer waits for the scan: on every render the plugin seeds ALL connected machines from the node list MeshCentral already provides — OS family via `pkgTargetOs` (agent.id + os_title), OS description string (e.g. «Microsoft Windows 10 Pro for Workstations»), state «da scansionare». VERIFIED: OS family + description come from MeshCentral; what the deep scan still adds is the Windows build/release (needed for grouping) and the Linux package inventory — those do NOT exist in MeshCentral node data. Scan results overwrite seeded entries; seeded machines are excluded from the plan (no inventory) and from the scan export; with no plan yet the pane shows all connected machines (no group filter). Honest plan-request message when only seeded machines exist.
+
+> **2.38.2**:
 
 > **2.38.2**: ISO FINGERPRINT CHECK REMOVED (Mauro: «sto usando una ISO piu vecchia che comunque contiene la 22H2... anche se si trova nello store non la vede»). The plan records the ISO that was in the store at plan time (name/size/sha384); the machine script hard-FAILED on size or sha384 mismatch, so swapping the store ISO (older or newer 22H2 media) blocked the upgrade until a plan recompute. Now: the sha384 check is GONE (the plan's hash is informational only) and a size difference is a clear «ISO diversa da quella del piano — uso quella scaricata» notice, not a failure. Download integrity stays covered by curl/BITS exit codes and by the mount step (a broken ISO fails at Mount-DiskImage with a clear error).
 

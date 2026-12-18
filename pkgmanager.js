@@ -872,8 +872,8 @@ module.exports.pkgmanager = function (parent) {
     // in memoria il pluginHandler vecchio dopo un update+restart del server
     // (la pagina non ri-scarica pluginHandler.js da sola). pkgList confronta
     // message.pluginVersion con questa costante e forza UN solo reload.
-    obj.pkgClientVersion = function () { return '2.38.2'; };
-    obj.version = '2.38.2';
+    obj.pkgClientVersion = function () { return '2.38.3'; };
+    obj.version = '2.38.3';
         globalThis.__pkgmanagerActiveVersion = obj.version; // v2.1.7: versione ATTIVA (il vecchio modulo in cache dopo un install resta a ZONA, il reloadplugin la aggiorna)
     obj.fs = parent.fs;
     obj.path = parent.path;
@@ -1153,7 +1153,7 @@ module.exports.pkgmanager = function (parent) {
     setTimeout(function () { try { obj.ensureBinaries(); } catch (e) { obj.plog('ensureBinaries errore: ' + e); } }, 15000);
 
     // ---- Client-side (stringified into the browser) ----
-    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate', 'pkgFileServerStart', 'pkgFileServerUrl', 'pkgOsWuScanRun', 'pkgOsWuStatusParse'];
+    obj.exports = ['onWebUIStartupEnd', 'pkgSidebarInject', 'pkgRequestList', 'pkgList', 'pkgCompose', 'pkgTableHtml', 'pkgTargetOs', 'pkgDevToggle', 'pkgDevSelectAll', 'pkgDevOsFilter', 'pkgDevListRender', 'pkgSelectedNodes', 'pkgSidebarOpen', 'pkgSidebarRenderDevices', 'pkgSidebarRender', 'pkgPkgToggle', 'pkgPkgSelectAll', 'pkgPkgSummary', 'pkgBatchRun', 'pkgOsScan', 'pkgOsImportManifest', 'pkgOsExportDownloader', 'pkgOsExportGo', 'pkgDownloaderReady', 'pkgOsScanPoll', 'pkgOsScanParse', 'pkgOsScanRender', 'pkgOsScanExport', 'pkgOsSidebarOpen', 'pkgOsRender', 'pkgOsMachinesRender', 'pkgOsPkgsRender', 'pkgOsPkgsToggle', 'pkgOsPkgsSelAll', 'pkgOsTable', 'pkgOsKind', 'pkgOsAdminOpen', 'pkgIsOsView', 'pkgInstall', 'pkgRunOn', 'goPageStart', 'pkgMsg', 'pkgTabSetActive', 'pkgAdminOpen', 'pkgAdminRender', 'pkgCreateOpen', 'pkgCreateRender', 'pkgCreateCurOs', 'pkgCreateDefaultType', 'pkgCreateFieldSync', 'pkgCreateDraftSync', 'pkgCreateOsChange', 'pkgCreateOsHint', 'pkgCreateUpload', 'pkgCreateArtifactDel', 'pkgCreatePreset', 'pkgCreateInsert', 'pkgCreateSave', 'pkgCreateCheckId', 'pkgCreateCatalogArrived', 'pkgAdminAdd', 'pkgAdminEdit', 'pkgAdminForm', 'pkgAdminCurOs', 'pkgAdminFieldSync', 'pkgAdminDraftSync', 'pkgAdminOsChange', 'pkgAdminOsHint', 'pkgAdminSave', 'pkgAdminDelete', 'pkgAdminUpload', 'pkgAdminUploadDo', 'pkgAdminArtifactDel', 'pkgAdminStatus', 'pkgAdminRefresh', 'pkgAdminOsFilter', 'pkgBinBanner', 'pkgOsPluginOpen', 'pkgOsPluginRender', 'pkgUpdateOnline', 'pkgUpdateFile', 'pkgRestartNow', 'pkgAgentBuild', 'pkgAgentBuildRequest', 'pkgBinStatus', 'pkgBinStatusRequest', 'pkgBinRetry', 'pkgLogTail', 'pkgLogTailRequest', 'pkgUpdateUpload', 'pkgUpdateInfo', 'pkgUpdateApplied', 'pkgDenied', 'pkgD2WrapOnMessage', 'pkgD2Pending', 'pkgD2Receive', 'pkgD2PollSummary', 'pkgWatchDonePing', 'pkgMachBase', 'pkgB64u', 'pkgOsPlan', 'pkgOsPlanRender', 'pkgOsPlanSelChange', 'pkgOsSummaryRender', 'pkgOsMachCountRefresh', 'pkgOsMachToggle', 'pkgOsMachSelAll', 'pkgOsFetchProgress', 'pkgOsFetchState', 'pkgOsFetchStateRequest', 'pkgClientVersion', 'pkgInstallRunBegin', 'pkgInstallProgressRender', 'pkgInstallProg', 'pkgInstallStateRequest', 'pkgInstallState', 'pkgInstallRunCompleted', 'pkgAutoRestartCheck', 'pkgConfigInvariantCheck', 'pkgArtifactInfo', 'pkgDownloaderBin', 'pkgOsFetchProgRender', 'pkgOsPlanRequest', 'pkgOsPlanDownload', 'pkgOsDiagnose', 'pkgOsDiagStep', 'pkgOsDiagRender', 'pkgOsMachMark', 'pkgOsMachUnmark', 'pkgOsVerboseToggle', 'pkgOsPlanInstall', 'pkgWatchSkip', 'pkgWatchClose', 'pkgWatchCloseAll', 'pkgOsWuaInstall', 'pkgOsFuInstall', 'pkgOsMachGroupFor', 'pkgOsMachGroupAutoSwitch', 'pkgOsMachsOfSel', 'pkgOsPlanMachToggle', 'pkgOsPlanMachSelAll', 'pkgOsStoreRequest', 'pkgOsStoreList', 'pkgOsStoreSelChange', 'pkgOsStoreDel', 'pkgOsWuScan', 'pkgOsWuCab', 'pkgOsWuScanPoll', 'pkgOsWuScanParse', 'pkgOsWuCabUpdate', 'pkgFileServerStart', 'pkgFileServerUrl', 'pkgOsWuScanRun', 'pkgOsWuStatusParse', 'pkgOsMachinesSeed'];
 
     obj.onWebUIStartupEnd = function () {
         try {
@@ -3637,12 +3637,48 @@ module.exports.pkgmanager = function (parent) {
     };
     // v2.2.1: RIQUADRO MACCHINE — elenco macchine della scansione con
     // OS/codename, numero mancanti e stato dpkg.
+    // v2.38.3: SEED DELLE MACCHINE CONNESSE (richiesta Mauro: «la scheda
+    // Macchine scansionate non si deve piu' popolare dopo la pressione del
+    // tasto scansiona macchine, le macchine connesse a meshcentral sono gia'
+    // tutte potenziali macchine da aggiornare... il sistema operativo la
+    // versione e il resto e' una informazione che gia' meshcentral ha, basta
+    // solo prenderla e farla nostra»). VERIFICATO: la famiglia OS (win/mac/
+    // linux) la da' pkgTargetOs su dati del nodo (agent.id + os_title/os)
+    // senza alcuna scansione; la stringa OS (es. «Microsoft Windows 10 Pro
+    // for Workstations») e' gia' nel nodo. Le macchine cosi' seminate entrano
+    // nella scheda con stato «da scansionare»: la scansione DEEP porta build/
+    // release Windows e inventario Linux (quello MeshCentral NON ce l'ha) e
+    // i suoi risultati SOVRASCRIVONO il seed. Le macchine seminate non
+    // entrano nel piano (pkgOsPlanRequest salta got!==true).
+    obj.pkgOsMachinesSeed = function () {
+        try {
+            if (window.pkgmanagerOsScan == null) { window.pkgmanagerOsScan = { machs: {}, running: false, done: false, seeded: true }; }
+            var run = window.pkgmanagerOsScan;
+            if ((run.machs == null) || (run.running === true)) { return; } // durante una scansione VERA il seed non tocca niente
+            var N = null; try { N = ((typeof nodes != 'undefined') && (nodes != null)) ? nodes : null; } catch (eN) { }
+            if (N == null) { return; }
+            var added = 0;
+            for (var i = 0; i < N.length; i++) {
+                var n = N[i];
+                if ((n == null) || (n._id == null)) { continue; }
+                if ((typeof n.conn == 'number') && ((n.conn & 1) == 0)) { continue; } // solo ONLINE
+                if (run.machs[n._id] != null) { continue; } // risultato di scansione vince
+                var osT = '';
+                try { osT = String((n.os_title != null) ? n.os_title : ((n.os != null) ? n.os : '')).trim(); } catch (eT) { }
+                run.machs[n._id] = { name: (n.name || n._id), os: pluginHandler.pkgmanager.pkgTargetOs(n), info: [osT], got: false, meshOnly: true };
+                added++;
+            }
+            return added;
+        } catch (eSd) { }
+    };
+
     obj.pkgOsMachinesRender = function () {
         try {
             var el = document.getElementById('pkgmanagerOsMachines');
             if (el == null) return;
+            pluginHandler.pkgmanager.pkgOsMachinesSeed(); // v2.38.3: le macchine CONNESSE si vedono SUBITO (MeshCentral le sa gia'), senza premere niente
             var run = window.pkgmanagerOsScan;
-            if ((run == null) || (run.machs == null)) { el.innerHTML = '<div style="color:#888">Premi «Scansiona macchine».</div>'; return; }
+            if ((run == null) || (run.machs == null)) { el.innerHTML = '<div style="color:#888">Nessuna macchina connessa.</div>'; return; }
             var x = '<div style="padding:2px 0 4px 0">Selezionate: <b id="pkgmanagerOsMachSelCount">0</b> — <a href=# onclick="pluginHandler.pkgmanager.pkgOsMachSelAll(true);return false">tutte</a> / <a href=# onclick="pluginHandler.pkgmanager.pkgOsMachSelAll(false);return false">nessuna</a></div>';
             // v2.5.0: avviso dpkg incoerente (prima era nel riassunto in fondo)
             try {
@@ -3660,7 +3696,8 @@ module.exports.pkgmanager = function (parent) {
                 n++;
                 var info = (mm.info != null) ? mm.info : [];
                 var osLabel = EscapeHtml(mm.os || '?');
-                if (mm.os == 'linux') { osLabel = ((info[0] || 'Linux') + ' ' + (info[1] || '') + ' (' + (info[2] || '?') + ')'); }
+                if (mm.meshOnly === true) { osLabel = EscapeHtml(((info != null) && (info.length > 0) && (info[0] != null) && (info[0] != '')) ? info[0] : (mm.os || 'sistema non riconosciuto')); } // v2.38.3: la stringa OS di MeshCentral
+                else if (mm.os == 'linux') { osLabel = ((info[0] || 'Linux') + ' ' + (info[1] || '') + ' (' + (info[2] || '?') + ')'); }
                 else if (((mm.os == 'windows') || (mm.os == 'macos')) && ((info != null) && (info.length > 1) && (info[1] != null) && (info[1] != ''))) { osLabel += ' ' + info[1]; } // v2.2.3: versione OS nella riga
                 var audit = ((mm.audit != null) && (mm.audit.length > 0)) ? ' <span style="color:#a60" title="' + EscapeHtml(mm.audit.join('; ')) + '">⚠ dpkg</span>' : '';
                 // v2.6.0: stato aggiornamento PER MACCHINA dal piano — le voci
@@ -3680,6 +3717,7 @@ module.exports.pkgmanager = function (parent) {
                 } catch (eM) { }
                 var stato;
                 if (mu != null) { stato = ((mu.missing == 0) ? '<span style="color:#080;font-weight:bold">Aggiornata</span>' : '<span style="color:#d00;font-weight:bold">Non Aggiornata</span>'); }
+                else if (mm.meshOnly === true) { stato = '<span style="color:#888">da scansionare — «Scansiona macchine» porta build/inventario</span>'; } // v2.38.3
                 else { stato = ((mm.got == true) ? '<span style="color:#888">piano in calcolo…</span>' : '<span style="color:#888">in attesa…</span>'); }
                 var tail = '';
                 if (mm.wuMissing != null) { tail += '<div style="color:#080;font-size:11px">WUA offline: ' + ((mm.wuErr != null) ? ('errore — ' + EscapeHtml(String(mm.wuErr).slice(0, 80))) : (mm.wuMissing.length + ' mancanti')) + ((mm.wuVia != null) ? (' — via ' + EscapeHtml(({ microsoft: 'Microsoft URL diretto', lan: 'server HTTP del plugin', store: 'copia pkgstore', cache: 'cache locale' })[mm.wuVia] || mm.wuVia)) : '') + '</div>'; } // v2.36.0: verdetto WUA offline (wsusscn2.cab); v2.38.0: via usata
@@ -3809,7 +3847,11 @@ module.exports.pkgmanager = function (parent) {
             var plan = window.pkgmanagerOsPlan;
             var run = window.pkgmanagerOsScan;
             var sel = ((window.pkgmanagerOsPlanSel != null) && (plan != null) && (plan.groups != null) && (plan.groups[window.pkgmanagerOsPlanSel] != null)) ? window.pkgmanagerOsPlanSel : (((plan != null) && (plan.groupKeys != null) && (plan.groupKeys.length > 0)) ? plan.groupKeys[0] : null);
-            if ((sel == null) || (run == null) || (run.machs == null)) { return {}; }
+            if (sel == null) { // v2.38.3: nessun piano/gruppo = tutte le macchine connesse (il seed le mette in run.machs)
+                if ((run == null) || (run.machs == null)) { return {}; }
+                return run.machs;
+            }
+            if ((run == null) || (run.machs == null)) { return {}; }
             var grp = plan.groups[sel];
             var out = {};
             if ((grp != null) && (grp.machines != null)) {
@@ -3995,7 +4037,7 @@ module.exports.pkgmanager = function (parent) {
         try {
             var run = window.pkgmanagerOsScan;
             if ((run == null) || (run.machs == null)) { pluginHandler.pkgmanager.pkgMsg('Nessuna scansione: prima fai «Scansiona macchine».'); return; }
-            if ((partial !== true) && (!run.done)) { pluginHandler.pkgmanager.pkgMsg('Scansione in corso: il piano parte da solo appena rispondono le macchine (parziale), definitivo a scansione finita.'); return; }
+            if ((partial !== true) && (!run.done)) { pluginHandler.pkgmanager.pkgMsg((run.running === true) ? 'Scansione in corso: il piano parte da solo appena rispondono le macchine (parziale), definitivo a scansione finita.' : 'Nessuna macchina scansionata: il piano ha bisogno di «Scansiona macchine» (build Windows e inventario Linux). Le macchine connesse sono gia’ in «Macchine scansionate» come candidate.'); return; } // v2.38.3: messaggio onesto anche con sole macchine seminate
             var machines = []; var skipped = 0;
             for (var nid in run.machs) {
                 var m = run.machs[nid];
@@ -4106,6 +4148,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
+                if (m.meshOnly === true) { continue; } // v2.38.3: seminate senza inventario non esportabili
                 machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             // v2.2.1: SOLO i pacchetti SELEZIONATI nel riquadro di destra
@@ -5095,6 +5138,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
+                if (m.meshOnly === true) { continue; } // v2.38.3: seminate senza inventario non esportabili
                 machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             var report = { tool: 'pkgmanager', pluginVersion: '1.8.0', generated: new Date().toISOString(), machines: machines };
@@ -5177,6 +5221,7 @@ module.exports.pkgmanager = function (parent) {
             var machines = [];
             for (var nid in run.machs) {
                 var m = run.machs[nid];
+                if (m.meshOnly === true) { continue; } // v2.38.3: seminate senza inventario non esportabili
                 machines.push({ id: nid, name: m.name, os: m.os, osInfo: { name: ((m.info != null) && (m.info.length > 0)) ? m.info[0] : '', version: ((m.info != null) && (m.info.length > 1)) ? m.info[1] : '', codename: ((m.info != null) && (m.info.length > 2)) ? m.info[2] : '' }, items: m.items.slice(0), wu: ((m.wuMissing != null) ? m.wuMissing : null) });
             }
             var xact = (xplat.trim() == 'wingui') ? 'winguiexport' : 'exportdownloader';
